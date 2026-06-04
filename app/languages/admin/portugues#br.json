@@ -1,0 +1,1308 @@
+{
+	"admin_pages_categories": {
+		"header"						: "Categorias de paginas",
+		"header_no_data"				: "Criar categoria de páginas",
+		"subheader_no_data"				: "Classifique suas páginas adicionais por categorias.",
+		"create"						: "Criar categoria",
+
+		"pages_categories": {
+			"pages_category"			: "Categoria",
+			"total_pages"				: "%s páginas"
+		},
+
+		"input": {
+			"url"						: "Tipo",
+			"url_placeholder"			: "sua-pagina-de-categoria",
+			"title"						: "Título da categoria",
+			"description"				: "Pequena descrição",
+			"icon"						: "Icone",
+			"icon_placeholder"			: "ex: fa fa-plane",
+			"icon_help"					: "Font Awesome icon, classe de ícone, deixe vazio para nenhum ícone.",
+			"order"						: "Ordem",
+			"order_help"				: "Organize facilmente as categorias das páginas com números. A exibição no site é crescente."
+		},
+
+		"error_message": {
+			"url_exists"				: "Esta URL já foi usado por outra categoria de página."
+		}
+	},
+
+	"admin_pages_category_create": {
+		"breadcrumb"                    : "Criar categoria",
+		"title"							: "Criar categoria de paginas",
+		"header"						: "Crie uma nova categoria"
+	},
+
+	"admin_pages_category_update": {
+		"breadcrumb"                    : "Atualizar paginas de categoria",
+		"title"							: "Atualizar categoria",
+		"header"						: "Atualizar categoria"
+	},
+
+	"admin_pages_category_delete_modal": {
+		"header"						: "Excluir categoria",
+		"subheader"						: "Todas as páginas desta categoria também serão excluídas. Essa ação não pode ser desfeita."
+	},
+
+	"admin_pages": {
+		"breadcrumb"                    : "Paginas",
+		"title"							: "Gestão de Páginas",
+		"menu"							: "Páginas",
+		"header"						: "Páginas",
+		"header_no_data"				: "Crie sua primeira página",
+		"subheader_no_data"				: "Crie páginas adicionais que você pode anexar à plataforma com facilidade.",
+		"create"						: "Criar Página",
+
+		"pages": {
+			"page"						: "Página",
+			"position"					: "Posição",
+			"position_top"				: "Menu superior",
+			"position_bottom"			: "Menu inferior",
+			"position_hidden"			: "Ocultar",
+			"total_views"				: "%s visualizações"
+		},
+
+		"input": {
+			"title"						: "Titulo da Página",
+			"description"				: "Pequena descrição",
+			"url"       				: "URL",
+			"url_internal_placeholder"	: "ex: page-url",
+			"url_external_placeholder"	: "ex: https://seu.site,com",
+			"editor"					: "Editor",
+			"editor_raw"				: "Sem editor",
+			"editor_wysiwyg"			: "WYSIWYG",
+			"content"					: "Conteúdo",
+			"position"					: "Posição",
+			"position_top"				: "Menu superior",
+			"position_bottom"			: "Rodapé",
+			"position_hidden"			: "Ocultar",
+			"type"						: "Tipo",
+			"type_internal"				: "Interna",
+			"type_external"				: "Externa",
+			"pages_category_id"			: "Categoria",
+			"pages_category_id_null"	: "Sem categoria",
+			"order"						: "Ordem",
+			"order_help"				: "Organize facilmente páginas com números. A exibição no site é crescente.",
+			"datetime"					: "Criada em",
+			"last_datetime"				: "Última edição em"
+		},
+
+		"error_message": {
+			"url_exists"				: "Esta URL já foi usado por outra página."
+		}
+	},
+
+	"admin_page_delete_modal": {
+		"header"						: "Excluir Página",
+		"subheader"						: "Essa ação não pode ser desfeita."
+	},
+
+	"admin_page_create": {
+		"breadcrumb"                    : "Criar páginas",
+		"title"							: "Adicionar Página",
+		"header"						: "Criar Página"
+	},
+
+	"admin_page_update": {
+		"breadcrumb"                    : "Atualizar Página",
+		"title"							: "Atualizar Página",
+		"header"						: "Atualizar Página"
+	},
+
+	"admin_plans": {
+		"breadcrumb"                    : "Administrar Planos",
+		"title"							: "Gestão de Planos",
+		"menu"							: "Planos",
+		"header"						: "Gestão de Planos",
+		"create"						: "Criar plano",
+
+		"table": {
+			"name"						: "Nome do Plano",
+			"custom_help"				: "Planos personalizados podem ser definidos diretamente na página de edição do Usuário.",
+			"price"						: "Valor",
+			"order"						: "Ordem",
+			"monthly"					: "Mensal",
+			"annual"					: "Anual",
+			"lifetime"					: "Vitalício",
+			"users"						: "Usuarios",
+			"status"					: "Estado"
+		},
+
+		"main": {
+			"name"						: "Nome do plano",
+			"description"				: "Descrição",
+			"price"						: "Valor",
+			"custom_contact_value"		: "Valor do botão de contato",
+			"custom_button_url"			: "URL do botão de contato",
+			"monthly_price"				: "Valor Mensal",
+			"annual_price"				: "Valor Anual",
+			"lifetime_price"			: "Valor do plano vitalício",
+			"price_help"				: "Defina 0 para desativar o %s",
+			"color"						: "Cor",
+			"color_help"				: "Defina uma cor para destacar o plano ou deixe em branco para a cor padrão.",
+			"status"					: "Estado",
+			"order" 					: "Ordem",
+			"taxes_ids"					: "Aplicar taxas/impostos",
+			"taxes_ids_help"			: "Selecione facilmente qual de suas %s taxas/impostos %s você deseja aplicar por plano.",
+			"codes_ids"					: "Aplicar Código",
+			"codes_ids_help"			: "Selecione facilmente qual do s% códigos ganhos %s você deseja aplicar por plano.",
+			"trial_days"				: "Dias de teste",
+			"trial_days_help"			: "Defina 0 se não quiser oferecer um teste para este plano."
+		},
+
+		"plan": {
+			"header"					: "Configurações do plano",
+			"per_month"					: "por mês, por site",
+
+			"biolink_blocks_limit"		: "Limite de blocos por página de Tonabio",
+			"biolink_blocks_limit_help"	: "Defina -1 para ilimitado.",
+			"projects_limit"			: "Limite total de projetos",
+			"projects_limit_help"		: "Defina -1 para ilimitado.",
+			"pixels_limit"				: "Limite total de pixels",
+			"pixels_limit_help"			: "Defina -1 para ilimitado.",
+			"qr_codes_limit"			: "Limite total de links qrcode para a Bio",
+			"qr_codes_limit_help"		: "Defina -1 para ilimitado.",
+			"biolinks_limit"			: "Defina -1 para ilimitado",
+			"biolinks_limit_help"		: "A quantidade total de páginas de links que um usuário pode criar. Defina -1 para ilimitado.",
+			"links_limit"				: "Limite total de links",
+			"links_limit_help"			: "A quantidade total de links que um usuário pode criar (links curtos). Defina -1 para ilimitado.",
+			"domains_limit"				: "Limite total de domínios personalizados",
+			"domains_limit_help"		: "Limite total de domínios personalizados.",
+			"track_links_retention"		    : "Retenção de estatísticas de links (dias)",
+			"track_links_retention_help"    : "Por quantos dias as estatísticas dos links serão mantidas no banco de dados.",
+			"additional_global_domains"		: "Domínios Globais Adicionais",
+			"additional_global_domains_help": "Habilitar isso fará com que todas as pessoas que possuem este plano possam usar todos os domínios globais adicionais.",
+			"custom_url"					: "Links Personalizados",
+			"custom_url_help"				: "Ativar isso permitirá ao usuário ter alias de URL personalizados, em vez de alias gerados automaticamente.",
+			"deep_links"					: "Links diretos",
+			"deep_links_help"				: "Ativar isso permitirá ao usuário usar links diretos para apontar para aplicativos específicos, em vez de apenas URLs http e https.",
+			"no_ads"					: "Sem anúncios",
+			"no_ads_help"				: "Ativar isso fará com que todas as pessoas que possuem este plano não vejam anúncios.",
+			"removable_branding"		: "Remover logomarca do rodapé",
+			"removable_branding_help"	: "Isso permite que as pessoas removam a marca do rodapé dos links.",
+			"custom_branding"			: "Marca de rodapé personalizada",
+			"custom_branding_help"		: "Isso permite que as pessoas adicionem sua marca personalizada ao rodapé dos links.",
+			"custom_colored_links"		: "Links coloridos",
+			"custom_colored_links_help"	: "Concede ao usuário a capacidade de personalizar a cor de seus links",
+			"statistics"				: "Estatísticas Avançadas",
+			"statistics_help"			: "Concede ao usuário a capacidade de verificar estatísticas mais detalhadas e selecionar o período",
+			"custom_backgrounds"		: "Plano de Fundos personalizados",
+			"custom_backgrounds_help"	: "Concede ao usuário a capacidade de adicionar planos de fundo personalizados em suas páginas de links (cores, gradientes e imagens reais).",
+			"verified"					: "Marca de Conta Verificada",
+			"verified_help"				: "Concede ao usuário a marca de seleção verificada em todas as suas páginas de links.",
+			"temporary_url_is_enabled"		: "Agendamento de Links",
+			"temporary_url_is_enabled_help"	: "Concede ao usuário a capacidade de agendar links.",
+			"seo"						: "SEO",
+			"seo_help"					: "Concede ao usuário a capacidade de alterar os Titulos e Descrições das páginas do Bio.",
+			"utm"						: "Parâmetros UTM",
+			"utm_help"					: "Concede ao usuário a capacidade de definir parâmetros UTM globais para todos os links dentro de uma página do Bio.",
+			"socials"					: "Redes Sociais",
+			"socials_help"				: "Concede ao usuário a capacidade de adicionar suas contas de mídia social e ser exibido abaixo dos links do Bio.",
+			"fonts"						: "Fontes",
+			"fonts_help"				: "Concede ao usuário a capacidade de escolher uma fonte do seu gosto na lista de fontes extras.",
+			"password"					: "Proteger por senha",
+			"password_help"				: "Concede ao usuário a capacidade de proteger seus links com senha.",
+			"sensitive_content"			: "Aviso de conteúdo sensível",
+			"sensitive_content_help"	: "Concede ao usuário a capacidade de ativar um aviso de conteúdo sensível em seus links.",
+			"leap_link"					: "Redirecionamento de link",
+			"leap_link_help"			: "Concede ao usuário a capacidade de redirecionar temporariamente as páginas para um URL específico.",
+			"dofollow_is_enabled"		: "Siga os links ToNaBio",
+			"dofollow_is_enabled_help"		: "Os links de Tonabio do usuário terão a propriedade Siga, caso contrário, será definido como nofollow por padrão.",
+			"enabled_biolink_blocks"		: "Blocos ToNaBio Ativados",
+			"enabled_biolink_blocks_help"	: "Selecione quais blocos de página estão habilitados para uso neste plano.",
+			"api_is_enabled"                : "Acesso API",
+			"api_is_enabled_help"           : "Concede ao usuário a capacidade de usar a API REST.",
+			"affiliate_is_enabled"          : "Afiliados",
+			"affiliate_is_enabled_help"     : "Habilite a capacidade do usuário de estar no programa de afiliados."
+		}
+	},
+
+	"admin_plan_delete_modal": {
+		"header"						: "Excluir plano",
+		"subheader"						: "Ao excluir o plano, todas as assinaturas recorrentes deste plano serão canceladas. Os usuários ainda terão seus recursos pelos quais pagaram até a Data de Vencimento do plano. Essa ação não pode ser desfeita."
+	},
+
+	"admin_plan_create": {
+		"breadcrumb"                    : "Criar plano",
+		"title"							: "Criar plano",
+		"menu"							: "Criar plano",
+		"header"						: "Criar um novo plano"
+	},
+
+	"admin_plan_update": {
+		"breadcrumb"                    : "Atualizar plano",
+		"title"							: "Atualizar plano",
+		"header"						: "Atualizar o plano %s",
+
+		"update_users_plan_settings": {
+			"button"					: "Atualizar assinantes deste plano",
+			"button_help"				: "Ao atualizar os assinantes do plano, você substituirá todas as suas configurações atuais com as novas configurações deste plano."
+		},
+
+		"error_message": {
+			"disabled_plans"			: "Ao atualizar os assinantes do plano, você substituirá todas as suas configurações atuais com as novas configurações deste plano."
+		}
+	},
+
+	"admin_codes": {
+		"breadcrumb"                    : "Criar Códigos",
+		"title"							: "Gerenciamento de Códigos",
+		"menu"							: "Códigos",
+		"header"						: "Gerenciamento de Códigos",
+		"header_no_data"				: "Criar códigos de desconto",
+		"subheader_no_data"				: "Crie códigos de desconto para compartilhar com seus Clientes/Usuários",
+		"create"						: "Criar Código",
+
+		"table": {
+			"code"						: "Código",
+			"type"						: "Tipo",
+			"discount"					: "Desconto",
+			"quantity"					: "Quantidade",
+			"redeemed_codes"			: "Resgate"
+		},
+
+		"main": {
+			"name"                      : "Nome",
+			"type"						: "Tipo",
+			"type_discount"				: "Desconto",
+			"type_redeemable"			: "Resgate",
+			"days"						: "Dias",
+			"days_help"					: "Por quantos dias o plano estará disponível.",
+			"code"						: "Código",
+			"discount"					: "Porcentagem de desconto",
+			"discount_help"				: "Escolha entre 1% e 99% de desconto para o código",
+			"quantity"					: "Quantidade",
+			"quantity_help"				: "Quantas vezes o código pode ser usado."
+		}
+
+	},
+
+	"admin_code_delete_modal": {
+		"header"						: "Excluir código",
+		"subheader"						: "Ao excluir o código, os planos de pagamento dos usuários não o farão. Essa ação não pode ser desfeita."
+	},
+
+	"admin_code_create": {
+		"breadcrumb"                    : "Criar código",
+		"title"							: "Criar código",
+		"menu"							: "Criar código",
+		"header"						: "Criar um novo código"
+	},
+
+	"admin_code_update": {
+		"breadcrumb"                    : "Atualizar código",
+		"title"							: "Editar Código",
+		"header"						: "Editar Código",
+		"subheader"						: "Alterar as configurações não afetará os códigos já resgatados ou usados.",
+		"subheader2"					: "Você pode compartilhar o código com um link compartilhável: %s"
+	},
+
+	"admin_taxes": {
+		"breadcrumb"                    : "Gestão Tributária",
+		"title"							: "Gestão Tributária",
+		"menu"							: "Taxas",
+		"header"						: "Gestão Tributária",
+		"header_no_data"				: "Crie seu primeiro imposto",
+		"subheader_no_data"				: "Crie taxas que você pode usar e aplicar a planos pagos.",
+		"create"						: "Criar Taxas",
+
+		"table": {
+			"tax"						: "Taxa",
+			"details"					: "Detalhes",
+			"billing_type"				: "Faturamento para"
+		},
+
+		"main": {
+			"name"						: "Nome Interno",
+			"description"				: "Descrição da taxa",
+			"value"						: "Valor",
+			"value_type"				: "Tipo de valor",
+			"value_type_percentage"		: "Porcentagem",
+			"value_type_fixed"			: "Fixa",
+			"type"						: "Tipo",
+			"type_inclusive"			: "Inclusa",
+			"type_exclusive"			: "Exclusiva",
+			"billing_type"				: "Faturamento para",
+			"billing_type_personal"		: "Pessoa Fisica",
+			"billing_type_business"		: "Apenas empresas",
+			"billing_type_both"			: "Pessoa Fisica & Empresas",
+			"billing_type_help"			: "Selecione para quem você deseja aplicar esta taxa.",
+			"countries"					: "Países",
+			"countries_help"			: "Selecione os países nos quais deseja aplicar essa taxa."
+		}
+
+	},
+
+	"admin_tax_create": {
+		"breadcrumb"                    : "Gestor de Taxa",
+		"title"							: "Criar Taxa",
+		"menu"							: "Gestor de Taxa",
+		"header"						: "Criar nova Taxa",
+		"subheader"						: "Depois que uma taxa é criada, ela não pode ser modificada ou excluída. Após a criação da taxa/imposto, você pode associá-la aos seus planos criados."
+	},
+
+	"admin_tax_update": {
+		"breadcrumb"                    : "Atualizar taxas",
+		"title"							: "Editar Taxa",
+		"header"						: "Editar Taxa"
+	},
+
+	"admin_affiliates_withdrawals": {
+		"title"							: "Retiradas de afiliados",
+		"menu"							: "Ret. afiliados",
+		"header"						: "Retiradas de afiliados",
+
+		"table": {
+			"user"						: "Usuário",
+			"amount"					: "Quantia",
+			"is_paid"					: "Está pago",
+			"is_paid_paid"				: "Pago!",
+			"is_paid_pending"			: "Pendente",
+			"datetime"					: "Data",
+			"action_pay_affiliate_withdrawal" : "Aprovar retirada"
+		},
+
+		"filters": {
+			"is_paid"					: "Está pago",
+			"is_paid_paid"				: "Pago!",
+			"is_paid_pending"			: "Pendente",
+			"order_by_amount"			: "Quantia"
+		}
+	},
+
+	"admin_affiliate_withdrawal_delete_modal": {
+		"header"						: "Excluir retirada de afiliado",
+		"subheader"						: "Essa ação não pode ser desfeita."
+	},
+
+	"admin_affiliate_withdrawal_approve_modal": {
+		"header"						: "Aprovar retirada",
+		"subheader"						: "Se você aprovar a retirada, a retirada do afiliado será considerada concluída e o usuário será notificado por e-mail. Não se esqueça de enviar o pagamento.",
+		"success_message"				: "Se você aprovar a retirada, a retirada do afiliado será considerada concluída e o usuário será notificado por e-mail. Não se esqueça de enviar o pagamento!"
+	},
+
+	"admin_payments": {
+		"title"							: "Gestão de Pagamentos",
+		"header"						: "Gestão de Pagamentos",
+		"menu"							: "Pagamentos",
+
+		"table": {
+			"type"						: "Tipo",
+			"plan"						: "Planos",
+			"user"						: "Usuários",
+			"total_amount"				: "Valor pago",
+			"action_view_proof"			: "Ver Comprovante",
+			"action_approve_proof"		: "Aprovar pagamento",
+			"invoice"					: "Fatura"
+		},
+
+		"filters": {
+			"status"					: "Estado",
+			"status_paid"				: "Pago",
+			"status_pending"			: "Pendente",
+			"plan_id"					: "Plano",
+			"search_by_id"              : "Pagamento ID",
+			"order_by_total_amount"		: "Valor pago"
+		}
+	},
+
+	"admin_payment_delete_modal": {
+		"header"						: "Excluir pagamento",
+		"subheader"						: "Essa ação não pode ser desfeita."
+	},
+
+	"admin_payment_approve_modal": {
+		"header"						: "Aprovar pagamento",
+		"subheader"						: "Se você aprovar o pagamento, o plano para o usuário começará.",
+		"success_message"				: "Se você aprovar o pagamento, o plano para o usuário começará!"
+	},
+
+	"admin_index": {
+		"title"							: "Painel Administrativo",
+		"menu"							: "Painel",
+		"header"						: "Painel",
+
+		"users"                         : "Últimos usuários",
+		"payments"                      : "Últimos pagamentos",
+
+		"display": {
+			"biolink_links"             : "Páginas Tonabio",
+			"shortened_links"           : "Links encurtados",
+			"track_links"               : "Audiência",
+			"projects"                  : "Projetos",
+			"domains"                   : "Domínios",
+			"users"                     : "Usuários",
+			"payments"                  : "Pagamentos",
+			"payments_total_amount"     : "Faturamento"
+		}
+	},
+
+	"admin_users": {
+		"breadcrumb"					: "Gestão de usuários",
+		"title"							: "Gestão de usuários",
+		"header"						: "Últimos usuários cadastrados",
+		"menu"							: "Usuários",
+
+		"table": {
+			"admin"						: "Admin",
+			"user"						: "Usuário",
+			"plan_id"					: "Plano",
+			"details"					: "Informações",
+			"datetime"					: "Data de registro: %s",
+			"last_activity"				: "Última atividade: %s",
+			"total_logins"				: "Total logins: %s",
+			"plan_expiration_date"		: "Vencimento do plano",
+			"country_unknown"           : "País desconhecido"
+		},
+
+		"main": {
+			"name"						: "Nome",
+			"email"						: "Email",
+			"type"						: "Privilegios",
+			"type_help"					: "Os usuários administradores terão os mesmos privilégios que você, tome cuidado!",
+			"type_admin"				: "Admin",
+			"type_user"					: "Usuário",
+			"status"				    : "Estado",
+			"status_active"			    : "Ativar",
+			"status_disabled"		    : "Desativar",
+			"status_unconfirmed"	    : "Não confirmado"
+		},
+
+		"filters": {
+			"plan_id"					: "Plano",
+			"country"					: "País",
+			"order_by_last_activity"	: "Ultima atividade",
+			"order_by_datetime" 		: "Data de registro",
+			"order_by_total_logins"		: "Total de logins"
+		},
+
+		"error_message": {
+			"self_delete"				: "Você não pode se deletar!",
+			"name_length"				: "O campo do nome deve ter entre 3 e 32 caracteres!",
+			"email_exists"				: "Este e-mail já está sendo usado por outra conta!",
+			"invalid_email"				: "Você digitou um e-mail inválido!",
+			"short_password"			: "Sua senha é muito curta, você deve ter pelo menos 6 caracteres!",
+			"passwords_not_matching"	: "Suas senhas inseridas não coincidem!"
+		}
+	},
+
+	"admin_user_delete_modal": {
+		"header"						: "Excluir usuário",
+		"subheader"						: "Ao excluir o usuário, tudo o que estiver vinculado ao usuário será excluído. Essa ação não pode ser desfeita."
+	},
+
+	"admin_user_login_modal": {
+		"header"						: "Faça login como este usuário",
+		"subheader"						: "Ao fazer login como outro usuário, você será desconectado da conta atual e totalmente logado neste usuário.",
+		"success_message"				: "Ao fazer login como outro usuário, você será desconectado da conta atual e totalmente logado neste usuário."
+	},
+
+	"admin_user_create": {
+		"breadcrumb"					: "Criar Usuário",
+		"title"							: "Criar Usuário",
+		"header"						: "Criar Usuário",
+		"menu"							: "Criar Usuário",
+
+		"form": {
+			"name"						: "Nome",
+			"name_placeholder"			: "Nome completo",
+			"email"						: "Email",
+			"email_placeholder"			: "e-mail@site.com.br",
+			"password"					: "Senha",
+			"password_placeholder"		: "Senha",
+			"repeat_password"			: "Repetir Senha"
+		}
+	},
+
+	"admin_user_update": {
+		"breadcrumb"					: "Editar Usuário",
+		"title"							: "Editar Usuário",
+		"header"						: "Editar Usuário",
+
+		"plan": {
+			"header"					: "Plano",
+			"plan_id"			    	: "Plano atual",
+			"plan_expiration_date"   	: "Validade do plano",
+			"plan_expiration_date_invalid"  : "Lembre-se de que a data de expiração deste plano já passou. Você ainda pode salvá-lo assim.",
+			"plan_trial_done"			: "Avaliação do plano concluída?"
+		},
+
+		"change_password": {
+			"header"					: "Mudar senha",
+			"subheader"					: "Deixe em branco se não quiser alterar a senha!",
+			"new_password"				: "Nova senha",
+			"repeat_password"			: "Repetir senha"
+		}
+	},
+
+	"admin_user_view": {
+		"breadcrumb"					: "Ver Usuário",
+		"title"							: "Ver Usuário",
+		"header"						: "Ver Usuário",
+
+		"main": {
+			"ip"						: "IP",
+			"country"					: "País",
+			"api_key"                   : "API chave",
+			"last_activity"				: "Atividade recente",
+			"last_user_agent"			: "Último agente do usuário",
+			"plan_trial_done"			: "Avaliação do plano concluída?",
+			"plan_id"					: "Plano atual",
+			"plan_expiration_date"		: "Válido até",
+			"payment_subscription_id"   : "Último id de inscrição",
+			"payment_processor"         : "Último processador de pagamento",
+			"payment_total_amount"      : "Último valor do pagamento",
+			"referral_key"              : "Chave de referência",
+			"referred_by"               : "Referido por",
+			"total_logins"				: "Total de acessos",
+			"language"					: "Idioma",
+			"timezone"					: "Fuso horário"
+		},
+
+		"biolink_links"            	 	: "Páginas Tonabio",
+		"shortened_links"           	: "URLs encurtados",
+		"projects"						: "Projetos",
+		"pixels"						: "Pixels",
+		"domains"						: "Domínios Personalizados",
+		"payments"	 					: "Pagamentos",
+		"qr_codes"						: "Código QR",
+		"users_logs"                    : "Logs",
+		"redeemed_codes"                : "Códigos resgatados",
+		"referred_by"					: "Referências"
+	},
+
+	"admin_users_logs": {
+		"title"							: "Logs dos usuários",
+		"header"						: "Logs dos usuários",
+		"menu"							: "Logs",
+
+		"table": {
+			"user"						: "Usuário",
+			"type"  					: "Tipo",
+			"ip"						: "IP",
+			"details"                   : "Detalhes",
+			"datetime"					: "Data"
+		}
+	},
+
+	"admin_user_log_delete_modal": {
+		"header"						: "Apagar log",
+		"subheader"						: "Esta ação não pode ser desfeita."
+	},
+
+	"admin_redeemed_codes": {
+		"title"							: "Códigos resgatados",
+		"header"						: "Códigos resgatados",
+		"menu"							: "Códigos resgatados",
+
+		"table": {
+			"user"						: "Usuário",
+			"code"  					: "Código",
+			"datetime"					: "Data"
+		}
+	},
+
+	"admin_redeemed_code_delete_modal": {
+		"header"						: "Excluir log do código resgatado",
+		"subheader"						: "Esta ação não pode ser desfeita."
+	},
+
+	"admin_links": {
+		"title"							: "Gestão de Links",
+		"header"						: "Gestão de Links",
+		"menu"							: "Links",
+
+		"table": {
+			"user"						: "Usuário",
+			"url"						: "URL",
+			"stats"						: "Visualizações",
+			"clicks"					: "%s Visualizações",
+			"is_enabled"				: "Estado",
+			"datetime"					: "Criado em"
+		},
+
+		"filters": {
+			"type"						: "Tipo",
+			"type_biolink"				: "Página Tonabio",
+			"type_link"					: "URL encurtada",
+			"search_by_url"				: "URL",
+			"order_by_url"				: "URL",
+			"order_by_clicks"			: "Visualizações"
+		}
+	},
+
+	"admin_link_delete_modal": {
+		"header"						: "Deletar link",
+		"subheader"						: "Ao excluir o link, tudo o que está associado a ele será excluído. Essa ação não pode ser desfeita."
+	},
+
+	"admin_projects": {
+		"title"							: "Gestão de Projetos",
+		"header"						: "Gestão de Projetos",
+		"menu"							: "Projetos",
+
+		"table": {
+			"user"						: "Usuários",
+			"name"						: "Projeto",
+			"datetime"					: "Data",
+			"links"						: "Ver links"
+		},
+
+		"filters": {
+			"search_by_name"			: "Nome",
+			"order_by_name"				: "Nome"
+		}
+	},
+
+	"admin_project_delete_modal": {
+		"header"						: "Excluir projeto",
+		"subheader"						: "Esta ação não pode ser desfeita."
+	},
+
+	"admin_pixels": {
+		"title"							: "Gestão de Pixels",
+		"header"						: "Gestão de Pixels",
+		"menu"							: "Pixels",
+
+		"table": {
+			"user"						: "Usuário",
+			"name"						: "Pixel",
+			"type"						: "Tipo",
+			"datetime"					: "Data"
+		},
+
+		"filters": {
+			"type"						: "Tipo",
+			"search_by_name"			: "Nome",
+			"order_by_name"				: "Nome"
+		}
+	},
+
+	"admin_pixel_delete_modal": {
+		"header"						: "Apagar pixel",
+		"subheader"						: "Esta ação não pode ser desfeita."
+	},
+
+	"admin_qr_codes": {
+		"title"							: "Administrar códigos QR",
+		"header"						: "códigos QR",
+		"menu"							: "códigos QR",
+
+		"table": {
+			"user"						: "Usuário",
+			"name"						: "Usuário",
+			"type"						: "Tipo",
+			"datetime"					: "Data"
+		},
+
+		"filters": {
+			"type"						: "Tipo",
+			"search_by_name"			: "Nome",
+			"order_by_name"				: "Nome"
+		}
+	},
+
+	"admin_qr_code_delete_modal": {
+		"header"						: "Excluir Código QR",
+		"subheader"						: "Essa ação não pode ser desfeita."
+	},
+
+	"admin_domains": {
+		"title"							: "Gestão de Domínios",
+		"header"						: "Gerenciador de dominios",
+		"menu"							: "Dominios",
+
+		"table": {
+			"user"						: "Usuário",
+			"host"						: "Domínio",
+			"links"						: "Links",
+			"is_enabled"				: "Estado",
+			"datetime"					: "Data"
+		},
+
+		"main": {
+			"helper"					: "Certifique-se de que seu domínio ou subdomínio tenha um registro A apontando para %s ou um registro CNAME apontando para %s.",
+			"scheme"					: "Esquema",
+			"host"						: "Domínio",
+			"host_placeholder"			: "seusite.com",
+			"host_help"					: "Somante <code>site.seusite.com</code> e/ou <code>seusite.com</code> ormatos são permitidos (subdomínios ou domínios raiz).",
+			"custom_index_url"			    : "URL de índice personalizado",
+			"custom_index_url_help"			: "Redirecione para um url específico quando os visitantes acessarem o índice do domínio.",
+			"custom_index_url_placeholder"	: "https://seusite.com/",
+			"custom_not_found_url"			    : "Página 404 personalizada",
+			"custom_not_found_url_help"			: "Redirecione para um url específico quando os visitantes acessarem uma página não encontrada do domínio.",
+			"custom_not_found_url_placeholder"	: "https://site.com/pagina=nao-encontrada",
+			"is_enabled"				: "Estado",
+			"type_global"				: "Domínio global adicional",
+			"type_user"					: "Domínio personalizado enviado"
+		},
+
+		"filters": {
+			"search_by_host"			: "Domínio",
+			"order_by_host"				: "Domínio"
+		}
+	},
+
+	"admin_domain_delete_modal": {
+		"header"						: "Deletar domínio",
+		"subheader"						: "Ao excluir o domínio, tudo o que está associado ao domínio será excluído, incluindo todos os links associados. Essa ação não pode ser desfeita.",
+
+		"success_message"				: "A exclusão do domínio foi realizada com sucesso!"
+	},
+
+	"admin_domain_create": {
+		"title"							: "Adicionar domínio global adicional",
+		"header"						: "Adicionar domínio global adicional",
+		"subheader"						: "Certifique-se de ler corretamente a <a href=\"https://altumco.de/phpbiolinks-docs\">Documentação</a> sobre como configurar domínios personalizados.",
+		"menu"							: "Adicionar domínio"
+	},
+
+	"admin_domain_update": {
+		"title"							: "Atualizar domínio",
+		"header"						: "Atualizar domínio"
+	},
+
+	"admin_settings": {
+		"title"							: "Configurações",
+		"menu"							: "Configurações",
+		"header"						: "Configurações",
+		"documentation"					: "Leia a <a href=\"https://altumco.de/phpbiolinks-docs\" target=\"_blank\">documentação</a> para obter mais detalhes sobre certas configurações disponíveis.",
+
+		"main": {
+			"tab"						: "Principal",
+			"title"						: "Links",
+			"default_language"			: "Idioma",
+			"default_language_help"		: "Para adicionar mais idiomas, consulte a documentação.",
+			"default_theme_style"		: "Estilo de tema padrão",
+			"logo"						: "Logo",
+			"logo_remove"				: "Excluir logo",
+			"favicon"					: "Favicon",
+			"favicon_remove"			: "Excluir favicon",
+			"opengraph"					: "abrir imagem",
+			"opengraph_remove"			: "Excluir favicon",
+			"email_confirmation"		: "Confirmação de cadastro",
+			"email_confirmation_help"	: "Enviar confirmação por e-mail quando um usuário registrar ou alterar seu endereço de e-mail.",
+			"register_is_enabled"		: "Habilitar registro de novos usuários",
+			"register_is_enabled_help"	: "Permita que as pessoas se cadastrem em sua plataforma ou desative completamente a página de cadastro.",
+			"se_indexing"				: "Permitir indexação de mecanismos de pesquisa",
+			"default_timezone"			: "Fuso horário",
+			"default_timezone_help"		: "Fuso horário padrão para os usuários quando eles estão se cadastrando (eles podem alterá-lo mais tarde).",
+			"index_url"					: "Página inicial personalizada",
+			"index_url_help"			: "Defina a página inicial personalizada (ex: https://meusite.com/) se deseja desativar completamente a página de vendas padrão do script. Útil quando você deseja ter sua própria página inicial de vendas. Deixe em branco se não quiser desabilitar.",
+			"terms_and_conditions_url"		: "Página de Termos e Condições de Uso",
+			"terms_and_conditions_url_help"	: "Defina a página para os termos e condições de seu site. Pode ser um link criado com o criador do Páginas na barra lateral.",
+			"privacy_policy_url"			: "Página da política de privacidade",
+			"privacy_policy_url_help"		: "Defina a página para a política de privacidade de seu site. Pode ser um link criado com o criador do Páginas na barra lateral.",
+			"auto_delete_inactive_users"	: "Excluir automaticamente usuários inativos (dias)",
+			"auto_delete_inactive_users_help": "A quantidade de dias que leva para um usuário ser excluído se inativo (válido apenas para usuários gratuitos).Defina 0 para desativar este recurso.",
+			"user_deletion_reminder"		: "Lembrete de exclusão de usuário (dias)",
+			"user_deletion_reminder_help"	: "Quantos dias antes o usuário deve ser lembrado de que sua conta será excluída por inatividade. Defina 0 para desativar o lembrete."
+		},
+
+		"payment": {
+			"tab"						: "Pagamento",
+			"is_enabled"				: "Habilitar Sistema de Pagamentos",
+			"is_enabled_help"			: "Desativar o sistema de pagamento removerá todas as opções para os usuários atualizarem suas contas ou verem qualquer informação relacionada ao pagamento.",
+			"type"						: "Tipo de cobrança",
+			"type_help"					: "",
+			"type_one_time"				: "Pagamento único",
+			"type_recurring"			: "Recorrente",
+			"type_both"					: "Ambos",
+			"brand_name"				: "Marca",
+			"brand_name_help"			: "O nome da marca será usado para exibir a marca quando os usuários Assinarem através de meios de pagamento. (ex: paypal)",
+			"currency"					: "Moeda",
+			"currency_help"				: "Código da moeda para os pagamentos (ex: BRL).",
+			"codes_is_enabled" 			: "Ativar códigos de desconto",
+			"codes_is_enabled_help" 	: "A ativação do sistema de códigos de desconto permitirá que os usuários adicionem um código de desconto criado no painel do administrador antes de efetuar o pagamento.",
+			"taxes_and_billing_is_enabled"		: "Ativar sistema de cobrança de taxas",
+			"taxes_and_billing_is_enabled_help"	: "Ativar este recurso exigirá que os usuários preencham suas informações de faturamento antes de finalizar a compra e você também poderá criar impostos para cada plano criado.",
+			"invoice_is_enabled"		: "Habilitar sistema de faturas",
+			"invoice_is_enabled_help"	: "Esta opção determinará se os usuários serão capazes de ver as faturas de seus pagamentos ou não."
+		},
+
+		"paypal": {
+			"tab"					: "Ativar Paypal",
+			"is_enabled"			: "Ativar pagamento Paypal",
+			"mode"				    : "Modo",
+			"mode_help"			    : "Live • produção, Sandbox • Desenvolvimento",
+			"client_id"			    : "Cliente Id",
+			"secret"				: "Chave Secreta"
+		},
+
+		"stripe": {
+			"tab"					: "Stripe",
+			"is_enabled"			: "Ativar Stripe pagamento",
+			"publishable_key"	    : "Chave pública",
+			"secret_key"			: "Chave secreta",
+			"webhook_secret"		: "Webhook secreto"
+		},
+
+		"offline_payment": {
+			"tab"	           			: "Pagamento offline",
+			"is_enabled"                : "Ativar pagamento offline",
+			"instructions"		        : "Instruções",
+			"instructions_help"	        : "Instruções de pagamento para o usuário ver antes de enviar o pagamento."
+		},
+
+		"coinbase": {
+			"tab"			            : "Coinbase",
+			"is_enabled"				: "Ativar Coinbase pagamento",
+			"api_key"			    	: "Chave API",
+			"webhook_secret"	    	: "Webhook secreto"
+		},
+
+		"payu": {
+			"tab"			           	: "Ativar PayU",
+			"is_enabled"				: "Ativar PayU pagamento",
+			"mode"				    	: "Modo",
+			"merchant_pos_id"	    	: "Chave de Assinatura",
+			"signature_key"				: "Chave de Assinatura",
+			"oauth_client_id"			: "ID do cliente Oauth",
+			"oauth_client_secret"		: "Segredo do cliente Oauth"
+		},
+
+		"paystack": {
+			"tab"		           	 	: "Ativar Paystack",
+			"is_enabled"				: "Ativar Paystack pagamento",
+			"public_key"				: "Chave pública",
+			"secret_key"				: "Chave secreta"
+		},
+
+		"razorpay": {
+			"tab"		           	 	: "Ativar Razorpay",
+			"is_enabled"				: "Ativar Razorpay pagamento",
+			"key_id"					: "Chave Id",
+			"key_secret"				: "Chave secreta",
+			"webhook_secret"			: "Webhook Secreta"
+		},
+
+		"mollie": {
+			"tab"		           	 	: "Ativar Mollie",
+			"is_enabled"				: "Ativar Mollie pagamento",
+			"api_key"					: "API chave"
+		},
+
+		"yookassa": {
+			"tab"		           	 	: "Yookassa",
+			"is_enabled"				: "Ativar Yookassa pagamento",
+			"shop_id"					: "Shop ID",
+			"secret_key"				: "Chave Secreta"
+		},
+
+		"affiliate" : {
+			"tab"						: "Afiliado",
+			"is_enabled"				: "Habilite o sistema de afiliados",
+			"is_enabled_help"			: "O sistema de afiliados permitirá que seus usuários sejam pagos por trazer outros usuários pagantes para sua plataforma.",
+			"commission_type"			: "Tipo de comissão",
+			"commission_type_once"		: "Uma vez - Concede comissão para o primeiro pagamento de um usuário indicado",
+			"commission_type_forever"	: "Para sempre - Concede comissão por todos os pagamentos de um usuário indicado",
+			"minimum_withdrawal_amount"	: "Valor mínimo de retirada",
+			"minimum_withdrawal_amount_help"	: "Quanto um usuário precisa ter em seu saldo até que possa solicitar um saque.",
+			"commission_percentage"		: "Porcentagem de comissão",
+			"commission_percentage_help": "Quanto faz um usuário para um pagamento de usuário referido..",
+			"withdrawal_notes"			: "Notas de solicitação de retirada",
+			"withdrawal_notes_help"		: "Informe seus usuários sobre o processo de retirada. Você pode solicitar que eles escrevam em sua conta bancária ou e-mail do Paypal, por exemplo."
+		},
+
+		"business": {
+			"tab"						: "Empresa",
+			"subheader"					: "Esses detalhes serão usados ao gerar faturas para o usuário.",
+			"brand_name"				: "Nome Marca",
+			"invoice_nr_prefix"			: "Prefixo do nº da fatura",
+			"invoice_nr_prefix_help"	: "Seu Prefixo para todas as faturas geradas no sistema. Ex: INV-",
+			"name"						: "Nome",
+			"address"					: "Endereço",
+			"city"						: "Cidade",
+			"county"					: "Estado",
+			"zip"						: "CEP",
+			"country"					: "País",
+			"email"						: "E-mail",
+			"phone"						: "Telefone",
+			"tax_type"					: "Tipo de Imposto",
+			"tax_type_placeholder"		: "ex: VAT",
+			"tax_id"					: "Tax ID",
+			"custom_key_one"			: "Chave do campo personalizado",
+			"custom_value_one"			: "Valor do campo personalizado",
+			"custom_key_two"			: "Chave do campo personalizado",
+			"custom_value_two"			: "Valor do campo personalizado"
+		},
+
+		"captcha": {
+			"tab"						: "Captcha",
+			"type"						: "Tipo de Captcha",
+			"type_basic"				: "Basico captcha",
+			"type_recaptcha"			: "Google ReCaptcha v2 checkbox",
+			"type_hcaptcha"				: "hCaptcha",
+			"recaptcha_public_key"		: "Chave pública",
+			"recaptcha_private_key"		: "Chave privada",
+			"hcaptcha_site_key"			: "hCaptcha Chave do site",
+			"hcaptcha_secret_key"		: "hCaptcha Chave secreta",
+			"login_is_enabled"			: "Ativar captcha na página de login",
+			"register_is_enabled"		: "Ativar captcha na página de cadastro",
+			"lost_password_is_enabled"	: "Ativar captcha na página de recuperar senha",
+			"resend_activation_is_enabled"	: "Ativar o captcha na página de ativação de reenvio"
+		},
+
+		"facebook": {
+			"tab"						: "Facebook Login",
+			"is_enabled"				: "Ativar Login Facebook",
+			"app_id"					: "App Id",
+			"app_secret"				: "App Secret"
+		},
+
+		"google": {
+			"tab"						: "Google Login",
+			"is_enabled"				: "Ativar Login Google",
+			"client_id"					: "Client Id",
+			"client_secret"				: "Client Secret"
+		},
+
+		"twitter": {
+			"tab"						: "Twitter Login",
+			"is_enabled"				: "Ativar Login Twitter",
+			"consumer_api_key"			: "Consumer API Key",
+			"consumer_api_secret"		: "Segredo da API do consumidor"
+		},
+
+		"socials": {
+			"tab"						: "Sociais",
+			"help"		        		: "Links sociais a serem exibidos no rodapé do site. Digite apenas o ID/Nome da página."
+		},
+
+		"smtp": {
+			"tab"							: "SMTP",
+			"host"						: "Host",
+			"host_help"					: "Se não houver valores inseridos nesse campo, o sistema tentará usar a função de e-mail padrão.",
+			"from"						: "E-mail",
+			"from_help"					: "Endereço de e-mail do qual os usuários recebem o e-mail de 'resposta' (Cadastro/Ativação/Recuperação de Senha).",
+			"from_name"					: "Remetente",
+			"from_name_help"			: "Rementente do e-mail.",
+			"encryption"				: "Encriptação",
+			"port"						: "Porta",
+			"auth"						: "Autenticação",
+			"username"					: "Usuário",
+			"password"					: "Senha"
+		},
+
+		"custom": {
+			"tab"						: "Personalizar JS / CSS",
+			"head_js"                   : "Javascript principal",
+			"head_js_help"              : "Adicione seu próprio código js de rastreamento (ex: Google Analytics).",
+			"head_css"                  : "CSS personalizado",
+			"head_css_help"             : "Adicione CSS personalizado caso deseje substituir determinados estilos do site.",
+			"head_js_biolink"           : "da página Tonabio Javascript",
+			"head_css_biolink"          : "Tonabio Personalizar página CSS"
+		},
+
+		"announcements": {
+			"tab"	             		: "Anúncios",
+			"guests"					: "Convidados",
+			"users"						: "Convidados",
+			"content"                   : "Conteúdo do anúncio",
+			"content_help"				: "Este campo aceita texto, html ou javascript. Deixe em branco para desativar.",
+			"text_color"                : "Cor do Texto",
+			"background_color"          : "Cor de fundo"
+		},
+
+		"email_notifications": {
+			"tab"								: "Email de notificações",
+			"emails"							: "E-mails a serem notificados",
+			"emails_help"						: "E-mails que receberão uma notificação quando uma das ações abaixos forem executadas. Adicione endereços de e-mail válidos separados por vírgula.",
+			"new_user"							: "Novo usuário cadastrado",
+			"new_user_help"						: "Receba um e-mail quando um novo usuário se cadastrar no site.",
+			"new_payment"						: "Novo pagamento recebido",
+			"new_payment_help"					: "Receba um e-mail quando um novo pagamento for processado com sucesso.",
+			"new_domain"						: "Novo domínio personalizado",
+			"new_domain_help"					: "Receba um e-mail quando um novo domínio personalizado estiver com a aprovação pendente.",
+			"new_affiliate_withdrawal"				: "Nova retirada de afiliado",
+			"new_affiliate_withdrawal_help"			: "Receba um e-mail quando uma nova solicitação de retirada de afiliado for enviada."
+		},
+
+		"offload": {
+			"tab"						: "Desembarcar",
+			"assets_url"				: "URL de ativos",
+			"assets_url_help"			: "URL completo para a pasta de ativos de qualquer provedor de armazenamento, como: Amazon S3, DigitalOcean Spaces.",
+			"provider"                  : "Provedor de armazenamentor",
+			"uploads_url"				: "URL de uploads",
+			"uploads_url_help"			: "URL completo para a pasta de uploads de qualquer provedor de armazenamento, como: Amazon S3, DigitalOcean Spaces.",
+			"endpoint_url"              : "URL do endpoint",
+			"access_key"                : "Chave de acesso",
+			"secret_access_key"         : "Chave de acesso secreta",
+			"storage_name"              : "Nome do intervalo",
+			"region"                    : "Região"
+		},
+
+		"webhooks": {
+			"tab"						: "Webhooks",
+			"user_new"					: "Evento de novos usuários - webhook URL",
+			"user_new_help"				: "Envie um webhook com o <code>user_id</code>, <code>email</code>, <code>name</code> detalhes quando um novo usuário se registra com sucesso no site.",
+			"user_delete"				: "Evento de exclusão de usuário - webhook URL",
+			"user_delete_help"			: "Envie um webhook com o <code>user_id</code>, <code>email</code>, <code>name</code> detalhes quando um usuário é excluído do site."
+		},
+
+		"cron": {
+			"tab"	                    : "Cron",
+			"cron"						: "Cron job",
+			"last_execution"            : "Última execução %s"
+		},
+
+		"license": {
+			"tab"						: "Licença",
+			"license"					: "Código de Licença",
+			"license_help"				: "Código de Licença que você adquiriu ao comprar o phpbiolinks.",
+			"type"						: "Tipo de Licença",
+			"new_license"				: "Nova Licença",
+			"new_license_help"			: "Deixe em branco se não quiser alterá-la. Útil ao alterar sua licença ou atualizar para uma nova (por exemplo: de Licença Regular para Estendida)."
+		},
+
+		"ads": {
+			"tab"						: "Adsense",
+			"ads_help"					: "Anúncios para mostrar aos usuários que não têm um plano com o recurso de plano 'Sem anúncios' habilitado. Esses campos aceitam texto, html ou javascript.",
+			"header"					: "Cabeçalho do aplicativo",
+			"footer"					: "Rodapé do aplicativo",
+			"header_biolink"			: "Cabeçalho da página ToNaBio",
+			"footer_biolink"			: "Rodapé da página ToNaBio"
+		},
+
+		"links": {
+			"tab"						: "Links",
+			"branding"					: "Branding",
+			"branding_help"				: "Essa marca é usada por padrão no rodapé das páginas do biolink. HTML pode ser usado neste campo.",
+
+			"shortener_is_enabled"		: "Habilite o sistema Link Shortener",
+			"shortener_is_enabled_help"	: "Habilitar o sistema de encurtador de links dará a seus usuários a capacidade de encurtar links em seus projetos.",
+
+			"domains_is_enabled"		: "Habilite o sistema de Domínios Personalizados",
+			"domains_is_enabled_help"	: "Habilitar isso dará a seus usuários a capacidade de adicionar domínios personalizados.",
+
+			"main_domain_is_enabled"		: "Habilitar isso dará a seus usuários a capacidade de adicionar domínios personalizados",
+			"main_domain_is_enabled_help"	: "Habilitar isso dará a seus usuários a capacidade de usar o domínio principal para abreviar urls e criar páginas de tonabio. Esta função só funcionará se o sistema de Domínios Customizados estiver habilitado e houver pelo menos um domínio customizado global disponível. Mesmo que esta opção esteja desabilitada, os administradores ainda terão permissão para usar o domínio principal.",
+
+			"avatar_size_limit"         		: "Tonabio limite de tamanho do avatar (MB)",
+			"background_size_limit"	            : "Tonabio limite de tamanho de fundo (MB)",
+			"favicon_size_limit"	            : "Tonabio favicon limite de tamanho (MB)",
+			"seo_image_size_limit"	            : "Tonabio OpenGraph limite de tamanho da imagem (MB)",
+			"thumbnail_image_size_limit"        : "Tonabio limite de tamanho da miniatura do bloco (MB)",
+			"image_size_limit"            		: "Tonabio other images size limit (MB)",
+			"audio_size_limit"            		: "Tonabio audio file size limit (MB)",
+			"video_size_limit"            		: "Tonabio video file size limit (MB)",
+			"file_size_limit"            		: "Tonabio file block size limit (MB)",
+			"size_limit_help"                   : "Você não pode definir um limite superior ao seu limite real de upload do servidor.",
+
+			"blacklisted_domains"		: "Domínios na lista negra",
+			"blacklisted_domains_help"	: "Valores separados por vírgulas de domínios (dominio.com, dominio2.com ..etc). As pessoas não poderão encurtar / adicionar nenhum domínio incluído nesta lista.",
+			"blacklisted_keywords"		: "Palavras-chave na lista negra",
+			"blacklisted_keywords_help"	: "Valores separados por vírgulas de domínios (palavra1, palavra2, palavra3 ..etc). As pessoas não poderão usar nenhum URL personalizado incluído nesta lista.",
+
+			"google_safe_browsing"					: "Navegação segura do Google API",
+			"google_safe_browsing_help"				: "A integração permitirá a verificação de URL antes que os usuários tentem encurtá-los e garantir que não sejam sites suspeitos ou perigosos.",
+			"google_safe_browsing_is_enabled"		: "Está ativado",
+			"google_safe_browsing_api_key"			: "Chave de API de navegação segura do Google",
+			"google_safe_browsing_api_key_help"		: "Consulte a <a href=\"https://altumco.de/phpbiolinks-docs\"> Documentação </a> para descobrir onde conseguir a chave."
+		}
+	},
+
+	"admin_settings_send_test_email_modal": {
+		"header"                        : "Enviar e-mail de teste",
+		"email"                         : "Enviar e-mail para",
+		"success_message"               : "Enviamos os comandos de e-mail para o seu SMTP sem receber nenhum erro.",
+		"error_message"                 : "Enviamos os comandos de e-mail para o seu SMTP, mas recebemos os seguintes erros: %s"
+	},
+
+	"admin_statistics": {
+		"title"							: "Estatísticas do site",
+		"menu"							: "Estatísticas",
+		"header"						: "Estatísticas de %s para %s",
+		"subheader"						: "Veja como seu site evolui ao longo do tempo.",
+
+		"payments": {
+			"menu"						: "Pagamentos",
+			"header"					: "Vendas",
+			"subheader"					: "Este site gerou %s %s receita em %s vendas.",
+			"chart_total_payments"		: "Total de vendas",
+			"chart_total_amount"		: "Total de ganhos"
+		},
+
+		"affiliates_commissions": {
+			"menu"						: "Aff. Comissões",
+			"header"					: "Comissões de afiliado",
+			"chart_total_affiliates_commissions"	: "Total de comissões de afiliados",
+			"chart_amount"				: "Quantia total"
+		},
+
+		"affiliates_withdrawals": {
+			"menu"						: "Aff. Retiradas",
+			"header"					: "Retiradas de afiliados",
+			"chart_total_affiliates_withdrawals"	: "Total de retiradas de afiliadoss",
+			"chart_amount"				: "Quantia total"
+		},
+
+		"growth": {
+			"menu"						: "Crescimento",
+
+			"users": {
+				"header"				: "Novos usuários",
+				"chart"					: "Usuários"
+			},
+
+			"users_logs": {
+				"header"				: "Usuários ativos",
+				"chart"					: "Usuários ativos"
+			},
+
+			"redeemed_codes": {
+				"header"				: "Códigos resgatados",
+				"chart"					: "Códigos"
+			}
+		},
+
+		"links": {
+			"menu"						: "Links",
+
+			"shortened_links": {
+				"header"				: "URLs encurtadas",
+				"chart"					: "Novas URLs encurtadas"
+			},
+
+			"biolink_links": {
+				"header"				: "Tonabio",
+				"chart"					: "Novas páginas Tonabio"
+			}
+		},
+
+		"track_links": {
+			"menu"						: "Estatísticas de links",
+			"header"					: "Estatísticas de links",
+			"chart"						: "Visualizações de página"
+		},
+
+		"biolinks_blocks": {
+			"menu"						: "Blocos Tonabio",
+			"header"					: "Blocos Tonabio"
+		},
+
+		"projects": {
+			"menu"						: "Projetos",
+			"header"					: "Projetos",
+			"chart"						: "Novos projetos"
+		},
+
+		"pixels": {
+			"menu"						: "Pixels",
+			"header"					: "Pixels",
+			"chart"						: "Novos pixels"
+		},
+
+		"qr_codes": {
+			"menu"						: "Codigo QR",
+			"header"					: "Codigo QR",
+			"chart"						: "Novos codigo QR"
+		},
+
+		"domains": {
+			"menu"						: "Domínios",
+			"header"					: "Domínios",
+			"chart"						: "Novos domínios"
+		}
+	},
+
+	"admin_plugins": {
+		"title"							: "Plugins",
+		"menu"							: "Plugins",
+		"header"						: "Plugins",
+		"header_no_data"				: "Nenhum plug-in disponível",
+		"subheader_no_data"				: "Não há plug-ins disponíveis no momento :(.",
+		"no_access"                     : "Você deve possuir, instalar e ativar o '%s' plugin para usar este recurso.",
+
+		"install"                       : "Instalar",
+		"uninstall"                     : "Desinstalar",
+		"activate"                      : "Ativar",
+		"disable"                       : "Desativar",
+		"status_inexistent"             : "Obter Plugin",
+		"status_uninstalled"            : "Desinstalado",
+		"status_active"                 : "Ativo",
+		"status_disabled"               : "Desativado",
+
+		"table": {
+			"plugin"					: "Plugin",
+			"author"					: "Autor",
+			"status"					: "Estado"
+		},
+
+		"install_message"				: "%s foi instalado com sucesso.",
+		"uninstall_message"				: "%s foi desinstalado com sucesso.",
+		"activate_message"				: "%s foi ativado com sucesso.",
+		"disable_message"				: "%s foi desativado com sucesso."
+	},
+
+	"admin_plugin_uninstall_modal": {
+		"header"						: "Desinstalar plugin",
+		"subheader"						: "Ao desinstalar o plugin, todos os dados potenciais relacionados ao plugin serão removidos do sistema."
+	},
+
+	"admin_plugin_delete_modal": {
+		"header"						: "Excluir plugin",
+		"subheader"						: "Para excluir o plug-in, basta ir para o <strong>plugins</strong> pasta e exclua o plugin."
+	},
+
+	"admin_api_documentation": {
+		"menu"							: "API docs",
+		"title"							: "Documentação da API Admin",
+		"header"						: "Documentação da API Admin",
+		"subheader"						: "Esta é a documentação para os endpoints de API disponíveis, apenas para os administradores, que são construídos em torno da <strong> arquitetura REST </strong>. Todos os endpoints da API retornarão uma <strong> resposta JSON </strong> com os <strong> códigos de resposta HTTP </strong> padrão e precisam de uma <strong> Autenticação do portador por meio de uma chave API </strong>.",
+
+		"endpoint"						: "Ponto final",
+		"example"						: "Exemplo",
+		"response"						: "Exemplo de resposta",
+		"api_key"						: "API Key",
+		"base_url"						: "Base URL",
+		"parameters"					: "Parâmetros",
+		"required"						: "Obrigatório",
+		"optional"						: "Optional",
+		"details"						: "Detalhes",
+		"description"					: "Descrição",
+
+		"authentication": {
+			"header"					: "Autenticação",
+			"subheader"					: "Todos os endpoints de API requerem uma chave de API enviada pelo <strong> método de autenticação do portador.</strong>"
+		},
+
+		"filters": {
+			"page"                      : "O número da página da qual você deseja obter os resultados. Padrão. Defaults to <code>1</code>.",
+			"results_per_page"          : "Quantos resultados você deseja por página. Os valores permitidos são: %s. Defaults to <code>%s</code>.",
+			"search"                    : "A string de pesquisa.",
+			"search_by"                 : "Por qual campo você está pesquisando. Os valores permitidos são: %s.",
+			"order_by"                  : "Por qual campo ordenar os resultados. Os valores permitidos são: %s.",
+			"order_by_type"             : "A ordenação dos resultados. Os valores permitidos são: <code>ASC</code> para ordenação crescente, e <code>DESC</code> para ordenação decrescente."
+		},
+
+		"users": {
+			"header"					: "Usuários",
+			"read_all_header"           : "Recuperar lista",
+			"read_header"               : "Recuperar um usuário",
+			"create_header"             : "Criar um novo usuário",
+			"update": {
+				"header"				: "Atualizar usuário",
+				"status"    			: "0 - Desativado, 1 - Ativo, 2 - Banido",
+				"type"					: "0 - Normal usuario, 1 - Admin",
+				"plan_id"				: "grátis, teste ou um inteiro plan_id",
+				"plan_expiration_date"	: "Y-m-d H:i:s formato UTC fuso horário",
+				"plan_trial_done"		: "0 - Não, 1 - Sim"
+			},
+			"delete_header"             : "Excluir usuário",
+			"one_time_login_code_header": "Gerar um código de login único"
+		},
+
+		"plans": {
+			"header"					: "Planos",
+			"read_all_header"           : "Recuperar lista",
+			"read_header"               : "Recupere um plano"
+		}
+	},
+
+	"admin_bulk_delete_modal": {
+		"header"						: "Excluir em massa",
+		"subheader"						: "Você selecionou várias entradas a serem excluídas. Isso pode demorar um pouco e a ação não pode ser desfeita.",
+		"success_message"				: "O processo de exclusão em massa foi executado com sucesso!"
+	}
+}

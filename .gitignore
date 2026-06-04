@@ -1,0 +1,6 @@
+config.php
+db_backup.sql
+debug.log
+uploads/
+.idea/
+.vscode/

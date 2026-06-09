@@ -1,132 +1,59 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Title;
 
+defined('ALTUMCODE') || die();
+
 class ApiDocumentation extends Controller {
 
     public function index() {
 
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/index', (array) $this);
+        if(!settings()->main->api_is_enabled) {
+            redirect('not-found');
+        }
 
-        $this->add_view_content('content', $view->run());
+        $endpoint = isset($this->params[0]) ? query_clean(str_replace('-', '_', $this->params[0])) : null;
 
-    }
+        if($endpoint) {
+            if(!file_exists(THEME_PATH . 'views/api-documentation/' . $endpoint . '.php')) {
+                redirect('not-found');
+            }
 
-    public function user() {
+            $title = match($endpoint) {
+                'users_logs' => l('account_logs.title'),
+                'payments' => l('account_payments.title'),
+                'user' => l('api_documentation.user'),
+                'team_members' => l('api_documentation.team_members'),
+                'teams_member' => l('api_documentation.teams_member'),
+                default => l($endpoint . '.title')
+            };
 
-        Title::set(language()->api_documentation->user->title);
+            Title::set(sprintf(l('api_documentation.title_dynamic'), $title));
 
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/user', (array) $this);
+            /* Prepare the view */
+            $view = new \Altum\View('api-documentation/' . $endpoint, (array) $this);
+        } else {
+            /* Prepare the view */
+            $view = new \Altum\View('api-documentation/index', (array) $this);
+        }
 
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function links() {
-
-        Title::set(language()->api_documentation->links->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/links', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function statistics() {
-
-        Title::set(language()->api_documentation->statistics->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/statistics', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function projects() {
-
-        Title::set(language()->api_documentation->projects->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/projects', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function pixels() {
-
-        Title::set(language()->api_documentation->pixels->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/pixels', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function qr_codes() {
-
-        Title::set(language()->api_documentation->qr_codes->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/qr_codes', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function data() {
-
-        Title::set(language()->api_documentation->data->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/data', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function domains() {
-
-        Title::set(language()->api_documentation->domains->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/domains', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function payments() {
-
-        Title::set(language()->api_documentation->payments->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/payments', (array) $this);
-
-        $this->add_view_content('content', $view->run());
-
-    }
-
-    public function users_logs() {
-
-        Title::set(language()->api_documentation->users_logs->title);
-
-        /* Prepare the View */
-        $view = new \Altum\Views\View('api-documentation/users_logs', (array) $this);
+        
 
         $this->add_view_content('content', $view->run());
 

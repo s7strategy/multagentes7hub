@@ -1,25 +1,33 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Middlewares\Csrf;
-use Altum\Models\Model;
+
+defined('ALTUMCODE') || die();
 
 class AdminLinks extends Controller {
 
     public function index() {
 
         /* Prepare the filtering system */
-        $filters = (new \Altum\Filters(['is_enabled', 'user_id', 'project_id', 'domain_id', 'type'], ['url'], ['datetime', 'url', 'clicks']));
-        $filters->set_default_order_by('link_id', 'DESC');
+        $filters = (new \Altum\Filters(['is_enabled', 'link_id', 'user_id', 'project_id', 'domain_id', 'type', 'is_verified', 'biolink_theme_id'], ['url', 'location_url'], ['link_id', 'last_datetime', 'datetime', 'url', 'location_url', 'clicks']));
+        $filters->set_default_order_by($this->user->preferences->links_default_order_by, $this->user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `links` WHERE 1 = 1 {$filters->get_sql_where()}")->fetch_object()->total ?? 0;
@@ -29,7 +37,7 @@ class AdminLinks extends Controller {
         $links = [];
         $links_result = database()->query("
             SELECT
-                `links`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`, `domains`.`scheme`, `domains`.`host`
+                `links`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`, `users`.`avatar` AS `user_avatar`, `domains`.`scheme`, `domains`.`host`
             FROM
                 `links`
             LEFT JOIN
@@ -47,20 +55,21 @@ class AdminLinks extends Controller {
         }
 
         /* Export handler */
-        process_export_csv($links, 'include', ['link_id', 'user_id', 'project_id', 'pixels_ids', 'type', 'url', 'location_url', 'start_date', 'end_date', 'clicks', 'is_enabled', 'datetime'], sprintf(language()->admin_links->title));
-        process_export_json($links, 'include', ['link_id', 'user_id', 'project_id', 'pixels_ids', 'type', 'url', 'location_url', 'settings', 'start_date', 'end_date', 'clicks', 'is_enabled', 'datetime'], sprintf(language()->admin_links->title));
+        process_export_csv($links, 'include', ['link_id', 'user_id', 'project_id', 'pixels_ids', 'type', 'url', 'location_url', 'start_date', 'end_date', 'clicks', 'is_verified', 'is_enabled', 'last_datetime', 'datetime'], sprintf(l('admin_links.title')));
+        process_export_json($links, 'include', ['link_id', 'user_id', 'project_id', 'pixels_ids', 'type', 'url', 'location_url', 'settings', 'start_date', 'end_date', 'clicks', 'is_verified', 'is_enabled', 'last_datetime', 'datetime'], sprintf(l('admin_links.title')));
 
         /* Prepare the pagination view */
-        $pagination = (new \Altum\Views\View('partials/pagination', (array) $this))->run(['paginator' => $paginator]);
+        $pagination = (new \Altum\View('partials/admin_pagination', (array) $this))->run(['paginator' => $paginator]);
 
         /* Main View */
         $data = [
             'links' => $links,
             'filters' => $filters,
-            'pagination' => $pagination
+            'pagination' => $pagination,
+            'links_types' => require APP_PATH . 'includes/links_types.php',
         ];
 
-        $view = new \Altum\Views\View('admin/links/index', (array) $this);
+        $view = new \Altum\View('admin/links/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 
@@ -79,15 +88,17 @@ class AdminLinks extends Controller {
             redirect('admin/links');
         }
 
-        if(!isset($_POST['type']) || (isset($_POST['type']) && !in_array($_POST['type'], ['delete']))) {
+        if(!isset($_POST['type'])) {
             redirect('admin/links');
         }
 
-        if(!Csrf::check()) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+            set_time_limit(0);
 
             switch($_POST['type']) {
                 case 'delete':
@@ -99,7 +110,7 @@ class AdminLinks extends Controller {
             }
 
             /* Set a nice success message */
-            Alerts::add_success(language()->admin_bulk_delete_modal->success_message);
+            Alerts::add_success(l('bulk_delete_modal.success_message'));
 
         }
 
@@ -112,8 +123,8 @@ class AdminLinks extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!$link = db()->where('link_id', $link_id)->getOne('links', ['link_id', 'url'])) {
@@ -125,7 +136,94 @@ class AdminLinks extends Controller {
             (new \Altum\Models\Link())->delete($link->link_id);
 
             /* Set a nice success message */
-            Alerts::add_success(sprintf(language()->global->success_message->delete1, '<strong>' . $link->url . '</strong>'));
+            Alerts::add_success(sprintf(l('global.success_message.delete1'), '<strong>' . $link->url . '</strong>'));
+
+        }
+
+        redirect('admin/links');
+    }
+
+    public function transfer() {
+
+        if(empty($_POST)) {
+            redirect('admin/links');
+        }
+
+        $link_id = (int) $_POST['link_id'];
+        $_POST['email'] = input_clean_email($_POST['email'] ?? '');
+
+        //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
+
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
+        }
+
+        if(!$link = db()->where('link_id', $link_id)->getOne('links', ['link_id', 'user_id', 'url'])) {
+            redirect('admin/links');
+        }
+
+        if(!$current_user = db()->where('user_id', $link->user_id)->getOne('users', ['user_id', 'email'])) {
+            redirect('admin/links');
+        }
+
+        if(!$new_user = db()->where('email', $_POST['email'])->getOne('users', ['user_id', 'email'])) {
+            redirect('admin/links');
+        }
+
+        if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+            /* Update the database */
+            db()->where('link_id', $link->link_id)->update('links', ['user_id' => $new_user->user_id]);
+            db()->where('link_id', $link->link_id)->update('biolinks_blocks', ['user_id' => $new_user->user_id]);
+            db()->where('link_id', $link->link_id)->update('data', ['user_id' => $new_user->user_id]);
+            db()->where('link_id', $link->link_id)->update('track_links', ['user_id' => $new_user->user_id]);
+
+            /* Set a nice success message */
+            Alerts::add_success(sprintf(l('transfer_modal.success_message'), '<strong>' . input_clean($link->url) . '</strong>', '<strong>' . input_clean($current_user->email) . '</strong>', '<strong>' . input_clean($new_user->email) . '</strong>'));
+
+            /* Clear the cache */
+            cache()->deleteItemsByTag('user_id=' . $current_user->user_id);
+            cache()->deleteItemsByTag('user_id=' . $new_user->user_id);
+
+            /* Redirect */
+            redirect('admin/links');
+
+        }
+
+        redirect('admin/links');
+    }
+
+    public function is_verified() {
+
+        $link_id = isset($this->params[0]) ? (int) $this->params[0] : null;
+
+        //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
+
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
+        }
+
+        if(!$link = db()->where('link_id', $link_id)->getOne('links', ['link_id', 'type', 'is_verified'])) {
+            redirect('admin/links');
+        }
+
+        if($link->type != 'biolink') {
+            redirect('admin/links');
+        }
+
+        if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+            db()->where('link_id', $link->link_id)->update('links', [
+                'is_verified' => (int) !$link->is_verified,
+            ]);
+
+            /* Clear the cache */
+            cache()->deleteItem('link?link_id=' . $link->link_id);
+            cache()->deleteItem('biolink_blocks?link_id=' . $link->link_id);
+            cache()->deleteItemsByTag('link_id=' . $link->link_id);
+
+            /* Set a nice success message */
+            Alerts::add_success(l('global.success_message.update2'));
 
         }
 

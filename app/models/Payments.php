@@ -1,13 +1,22 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Models;
+
+defined('ALTUMCODE') || die();
 
 class Payments extends Model {
 
@@ -48,6 +57,24 @@ class Payments extends Model {
         /* Codes */
         $code = (new Payments())->codes_payment_check($code, $user);
 
+        /* Currency exchange in case its needed */
+        $total_amount_default_currency = $payment_total;
+
+        if(settings()->payment->default_currency != $payment_currency && settings()->payment->currency_exchange_api_key) {
+            try {
+                $response = \Unirest\Request::get('https://api.freecurrencyapi.com/v1/latest?apikey=' . settings()->payment->currency_exchange_api_key . '&base_currency=' . $payment_currency . '&currencies=' . settings()->payment->default_currency);
+
+                if($response->code == 200) {
+                    $total_amount_default_currency = $payment_total * $response->body->data->{settings()->payment->default_currency};
+                    $total_amount_default_currency = number_format($total_amount_default_currency, 2, '.', '');
+                }
+            } catch (\Exception $exception) {
+                /* :) */
+            }
+        }
+
+        $payment_datetime = get_date();
+
         /* Add a log into the database */
         $payment_id = db()->insert('payments', [
             'user_id' => $user_id,
@@ -55,7 +82,7 @@ class Payments extends Model {
             'processor' => $payment_processor,
             'type' => $payment_type,
             'frequency' => $payment_frequency,
-            'code' => $code->code,
+            'code' => $code ? $code->code : null,
             'discount_amount' => $discount_amount,
             'base_amount' => $base_amount,
             'email' => $payer_email,
@@ -66,25 +93,21 @@ class Payments extends Model {
             'business' => json_encode(settings()->business),
             'taxes_ids' => $taxes_ids,
             'total_amount' => $payment_total,
+            'total_amount_default_currency' => $total_amount_default_currency,
             'currency' => $payment_currency,
-            'datetime' => \Altum\Date::$date
+            'datetime' => $payment_datetime
         ]);
 
         /* Update the user with the new plan */
         $current_plan_expiration_date = $plan_id == $user->plan_id ? $user->plan_expiration_date : '';
-        switch($payment_frequency) {
-            case 'monthly':
-                $plan_expiration_date = (new \DateTime($current_plan_expiration_date))->modify('+30 days')->format('Y-m-d H:i:s');
-                break;
-
-            case 'annual':
-                $plan_expiration_date = (new \DateTime($current_plan_expiration_date))->modify('+12 months')->format('Y-m-d H:i:s');
-                break;
-
-            case 'lifetime':
-                $plan_expiration_date = (new \DateTime($current_plan_expiration_date))->modify('+100 years')->format('Y-m-d H:i:s');
-                break;
-        }
+        $modifier = match ($payment_frequency) {
+            'monthly' => '+30 days +12 hours',
+            'quarterly' => '+3 months +12 hours',
+            'biannual' => '+6 months +12 hours',
+            'annual' => '+12 months +12 hours',
+            'lifetime' => '+100 years +12 hours',
+        };
+        $plan_expiration_date = (new \DateTime($current_plan_expiration_date))->modify($modifier)->format('Y-m-d H:i:s');
 
         /* Database query */
         db()->where('user_id', $user_id)->update('users', [
@@ -92,56 +115,97 @@ class Payments extends Model {
             'plan_settings' => $plan->settings,
             'plan_expiration_date' => $plan_expiration_date,
             'plan_expiry_reminder' => 0,
+            'plan_trial_done' => 1,
             'payment_subscription_id' => $payment_subscription_id,
             'payment_processor' => $payment_processor,
             'payment_total_amount' => $payment_total,
             'payment_currency' => $payment_currency,
         ]);
 
+        /* Run potential hooks */
+        \Altum\CustomHooks::user_payment_finished(['user' => $user, 'plan' => $plan]);
+
         /* Clear the cache */
-        \Altum\Cache::$adapter->deleteItemsByTag('user_id=' . $user_id);
+        cache()->deleteItemsByTag('user_id=' . $user_id);
 
         /* Send notification to the user */
         $email_template = get_email_template(
             [],
-            language()->global->emails->user_payment->subject,
+            l('global.emails.user_payment.subject'),
             [
                 '{{NAME}}' => $user->name,
+                '{{PLAN_NAME}}' => $plan->name,
                 '{{PLAN_EXPIRATION_DATE}}' => \Altum\Date::get($plan_expiration_date, 2),
                 '{{USER_PLAN_LINK}}' => url('account-plan'),
                 '{{USER_PAYMENTS_LINK}}' => url('account-payments'),
             ],
-            language()->global->emails->user_payment->body
+            l('global.emails.user_payment.body')
         );
 
-        send_mail($user->email, $email_template->subject, $email_template->body);
+        send_mail($user->email, $email_template->subject, $email_template->body, ['anti_phishing_code' => $user->anti_phishing_code, 'language' => $user->language]);
 
         /* Send notification to admin if needed */
         if(settings()->email_notifications->new_payment && !empty(settings()->email_notifications->emails)) {
 
             $email_template = get_email_template(
                 [
-                    '{{PROCESSOR}}' => $payment_processor,
+                    '{{PROCESSOR}}' => l('pay.custom_plan.' . $payment_processor),
                     '{{TOTAL_AMOUNT}}' => $payment_total,
                     '{{CURRENCY}}' => $payment_currency,
                 ],
-                language()->global->emails->admin_new_payment_notification->subject,
+                l('global.emails.admin_new_payment_notification.subject'),
                 [
-                    '{{PROCESSOR}}' => $payment_processor,
+                    '{{PROCESSOR}}' => l('pay.custom_plan.' . $payment_processor),
                     '{{TOTAL_AMOUNT}}' => $payment_total,
                     '{{CURRENCY}}' => $payment_currency,
                     '{{NAME}}' => $user->email,
                     '{{EMAIL}}' => $user->email,
+                    '{{PLAN_NAME}}' => $plan->name,
+                    '{{PAYMENT_FREQUENCY}}' => l('plan.custom_plan.' . $_POST['payment_frequency']),
+                    '{{PAYMENT_LINK}}' => url('admin/payments?id=' . $payment_id)
                 ],
-                language()->global->emails->admin_new_payment_notification->body
+                l('global.emails.admin_new_payment_notification.body')
             );
 
             send_mail(explode(',', settings()->email_notifications->emails), $email_template->subject, $email_template->body);
 
         }
 
+        /* Send webhook notification if needed */
+        if(settings()->webhooks->payment_new) {
+
+            fire_and_forget('post', settings()->webhooks->payment_new, [
+                'user_id' => $user->user_id,
+                'email' => $user->email,
+                'name' => $user->name,
+                'plan_id' => $plan_id,
+                'plan_expiration_date' => $plan_expiration_date,
+                'payment_id' => $payment_id,
+                'payment_processor' => $payment_processor,
+                'payment_type' => $payment_type,
+                'payment_frequency' => $payment_frequency,
+                'payment_total_amount' => $payment_total,
+                'payment_currency' => $payment_currency,
+                'payment_code' => $code->code,
+                'datetime' => $payment_datetime,
+            ]);
+
+        }
+
+        if(settings()->internal_notifications->admins_is_enabled && settings()->internal_notifications->new_payment) {
+            db()->insert('internal_notifications', [
+                'for_who' => 'admin',
+                'from_who' => 'system',
+                'icon' => 'fas fa-credit-card',
+                'title' => l('global.notifications.new_payment.title'),
+                'description' => sprintf(l('global.notifications.new_payment.description'), $user->name, $user->email, $payment_total, $payment_currency, l('pay.custom_plan.' . $payment_processor)),
+                'url' => 'admin/payments',
+                'datetime' => get_date(),
+            ]);
+        }
+
         /* Affiliate */
-        (new Payments())->affiliate_payment_check($payment_id, $payment_total, $user);
+        (new Payments())->affiliate_payment_check($payment_id, $total_amount_default_currency, settings()->payment->default_currency, $user);
     }
 
     public function codes_payment_check($code, $user) {
@@ -159,7 +223,7 @@ class Payments extends Model {
                 db()->insert('redeemed_codes', [
                     'code_id'   => $codes_code->code_id,
                     'user_id'   => $user->user_id,
-                    'datetime'  => \Altum\Date::$date
+                    'datetime'  => get_date()
                 ]);
             }
 
@@ -169,14 +233,15 @@ class Payments extends Model {
         return null;
     }
 
-    public function affiliate_payment_check($payment_id, $payment_total, $user) {
+    public function affiliate_payment_check($payment_id, $payment_total, $payment_currency, $user) {
         if(\Altum\Plugin::is_active('affiliate') && settings()->affiliate->is_enabled && $user->referred_by) {
             if((settings()->affiliate->commission_type == 'once' && !$user->referred_by_has_converted) || settings()->affiliate->commission_type == 'forever') {
-                $referral_user = db()->where('user_id', $user->referred_by)->getOne('users', ['user_id', 'email', 'status']);
+                $referral_user = db()->where('user_id', $user->referred_by)->getOne('users', ['user_id', 'email', 'status', 'plan_settings']);
+                $referral_user->plan_settings = json_decode($referral_user->plan_settings);
 
                 /* Make sure the referral user is active and existing */
                 if($referral_user && $referral_user->status == 1) {
-                    $amount = number_format($payment_total * (float) settings()->affiliate->commission_percentage / 100, 2, '.', '');
+                    $amount = number_format($payment_total * (float) $referral_user->plan_settings->affiliate_commission_percentage / 100, 2, '.', '');
 
                     /* Insert the affiliate commission */
                     db()->insert('affiliates_commissions', [
@@ -184,8 +249,8 @@ class Payments extends Model {
                         'referred_user_id' => $user->user_id,
                         'payment_id' => $payment_id,
                         'amount' => $amount,
-                        'currency' => settings()->payment->currency,
-                        'datetime' => \Altum\Date::$date
+                        'currency' => $payment_currency,
+                        'datetime' => get_date()
                     ]);
 
                     /* Update the referred user */

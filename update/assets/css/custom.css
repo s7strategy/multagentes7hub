@@ -1,3 +1,7 @@
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     position: relative;
 }
@@ -5,7 +9,6 @@ body {
 /* HEADER */
 .header {
     background: #161938;
-    padding: 3rem 0;
     color: white;
 }
 
@@ -45,7 +48,7 @@ body {
 .main .sidebar li a {
     padding: .5rem .75rem;
     color: #373737;
-    transition: all .3s ease;
+    transition: color .3s ease;
 }
 
 .main .sidebar li a:hover {
@@ -55,7 +58,6 @@ body {
 
 .main .sidebar li a.active {
     color: var(--primary);
-    border-left: 5px solid var(--primary);
     font-weight: bold;
 }
 
@@ -75,10 +77,6 @@ body {
 
 /* MAIN CONTENT */
 .main #content {
-}
-
-.main section {
-    margin-bottom: 5rem;
 }
 
 .main .block {
@@ -112,4 +110,44 @@ h4 {
 
 p {
     color: var(--gray-700);
+}
+
+/* Tables */
+.table-custom-container {
+    border-radius: .4rem;
+    border: 1px solid var(--gray-100);
+}
+
+.table-custom {
+    margin-bottom: 0;
+    background: var(--white);
+}
+
+.table-custom thead th {
+    border-top: 0;
+    border-bottom: 0;
+    color: var(--gray-900);
+    background: var(--gray-50);
+}
+
+.table-custom th {
+    padding: 1.25rem 1.25rem;
+    font-size: .9rem;
+}
+
+.table-custom tbody tr {
+    border-top: 1px solid var(--gray-100);
+}
+
+.table-custom td {
+    padding: 1.25rem 1.25rem;
+    vertical-align: middle;
+}
+
+.table-custom tbody tr td {
+    border-top: 0;
+}
+
+.table-custom tbody tr {
+    transition: all .3s ease-in-out;
 }

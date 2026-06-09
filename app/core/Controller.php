@@ -1,17 +1,25 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Models\Page;
-use Altum\Routing\Router;
 use Altum\Traits\Paramsable;
+
+defined('ALTUMCODE') || die();
 
 class Controller {
     use Paramsable;
@@ -33,50 +41,87 @@ class Controller {
     public function run() {
 
         /* Do we need to show something? */
-        if(!Router::$controller_settings['has_view']) {
+        if(!\Altum\Router::$controller_settings['has_view']) {
             return;
         }
 
-        if(Router::$path == 'l') {
-            $wrapper = new \Altum\Views\View('l/wrapper', (array) $this);
+        /* Dynamic OG images plugin */
+        if(\Altum\Plugin::is_active('dynamic-og-images') && settings()->dynamic_og_images->is_enabled) {
+            \Altum\Plugin\DynamicOgImages::process();
         }
 
-        if(Router::$path == '') {
+        if(\Altum\Router::$path == '') {
+            $meta_content = [];
+            if(!settings()->main->se_indexing) $meta_content[] = 'noindex';
+            if(!settings()->main->ai_scraping_is_allowed) $meta_content[] = 'noarchive';
+            \Altum\Meta::set_robots(implode(', ', $meta_content));
+
             /* Get the top menu custom pages */
-            $pages = (new Page())->get_pages('top');
+            $top_pages = settings()->content->pages_is_enabled ? (new Page())->get_pages('top') : [];
 
-            /* Establish the menu view */
-            $menu = new \Altum\Views\View('partials/menu', (array) $this);
-            $this->add_view_content('menu', $menu->run([ 'pages' => $pages ]));
+            /* Get the footer pages */
+            $bottom_pages = settings()->content->pages_is_enabled ? (new Page())->get_pages('bottom') : [];
 
-            /* Get the footer */
-            $pages = (new Page())->get_pages('bottom');
+            /* Custom wrapper condition for plan pages */
+            if(in_array(\Altum\Router::$controller_key, ['plan', 'contact', 'affiliate', 'api-documentation'])) {
+                \Altum\Router::$controller_settings['wrapper'] = is_logged_in() ? 'app_wrapper' : 'wrapper';
+            }
 
-            /* Establish the footer view */
-            $footer = new \Altum\Views\View('partials/footer', (array) $this);
-            $this->add_view_content('footer', $footer->run([ 'pages' => $pages ]));
+            /* Custom wrapper conditions */
+            if(in_array(\Altum\Router::$controller_key, ['directory', 'tools'])) {
+                \Altum\Router::$controller_settings['wrapper'] = is_logged_in() ? 'app_wrapper' : 'wrapper';
+            }
 
-            $wrapper = new \Altum\Views\View(Router::$controller_settings['wrapper'], (array) $this);
+            /* Normal wrapper ( not logged in ) */
+            if(\Altum\Router::$controller_settings['wrapper'] == 'wrapper') {
+
+                /* Establish the menu view */
+                $menu = new \Altum\View('partials/menu', (array) $this);
+                $this->add_view_content('menu', $menu->run(['pages' => $top_pages]));
+
+                /* Establish the footer view */
+                $footer = new \Altum\View('partials/footer', (array) $this);
+                $this->add_view_content('footer', $footer->run(['pages' => $bottom_pages]));
+            }
+
+            /* App wrapper logged in users */
+            if(\Altum\Router::$controller_settings['wrapper'] == 'app_wrapper') {
+
+                $sidebar = new \Altum\View('partials/app_sidebar', (array) $this);
+                $this->add_view_content('app_sidebar', $sidebar->run(['pages' => $top_pages]));
+
+                $menu = new \Altum\View('partials/app_menu', (array) $this);
+                $this->add_view_content('app_menu', $menu->run(['pages' => $top_pages]));
+
+                /* Establish the footer view */
+                $footer = new \Altum\View('partials/footer', (array) $this);
+                $this->add_view_content('footer', $footer->run(['pages' => $bottom_pages]));
+
+            }
+
+            $wrapper = new \Altum\View(\Altum\Router::$controller_settings['wrapper'], (array) $this);
         }
 
 
-        if(Router::$path == 'admin') {
+        if(\Altum\Router::$path == 'admin') {
             /* Establish the side menu view */
-            $sidebar = new \Altum\Views\View('admin/partials/admin_sidebar', (array) $this);
+            $sidebar = new \Altum\View('admin/partials/admin_sidebar', (array) $this);
             $this->add_view_content('admin_sidebar', $sidebar->run());
 
             /* Establish the top menu view */
-            $menu = new \Altum\Views\View('admin/partials/admin_menu', (array) $this);
+            $menu = new \Altum\View('admin/partials/admin_menu', (array) $this);
             $this->add_view_content('admin_menu', $menu->run());
 
             /* Establish the footer view */
-            $footer = new \Altum\Views\View('admin/partials/footer', (array) $this);
+            $footer = new \Altum\View('admin/partials/footer', (array) $this);
             $this->add_view_content('footer', $footer->run());
 
-            $wrapper = new \Altum\Views\View('admin/wrapper', (array) $this);
+            $wrapper = new \Altum\View('admin/wrapper', (array) $this);
         }
 
-        echo $wrapper->run();
+        if(isset($wrapper)) {
+            echo $wrapper->run();
+        }
     }
 
 

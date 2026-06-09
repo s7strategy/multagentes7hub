@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -32,7 +32,7 @@ use YooKassa\Common\AbstractObject;
  * Metadata - Метаданные платежа указанные мерчантом.
  * Мерчант может добавлять произвольные данные к платежам в виде набора пар ключ-значение.
  * Имена ключей уникальны.
- * 
+ *
  */
 class Metadata extends AbstractObject implements \IteratorAggregate, \Countable
 {
@@ -46,6 +46,7 @@ class Metadata extends AbstractObject implements \IteratorAggregate, \Countable
         return $this->getUnknownProperties();
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Возвращает объект ArrayIterator для метаданных
      * @return \Iterator
@@ -55,6 +56,7 @@ class Metadata extends AbstractObject implements \IteratorAggregate, \Countable
         return new \ArrayIterator($this->getUnknownProperties());
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Возвращает количество метаданных
      * @return int

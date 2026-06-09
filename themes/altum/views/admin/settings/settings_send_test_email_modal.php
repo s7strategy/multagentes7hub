@@ -5,26 +5,26 @@
         <div class="modal-content">
 
             <form action="<?= url('admin/settings/send_test_email') ?>" method="post" role="form">
-                <input type="hidden" name="token" value="<?= \Altum\Middlewares\Csrf::get() ?>" />
+                <input type="hidden" name="token" value="<?= \Altum\Csrf::get() ?>" />
 
                 <div class="modal-body">
                     <div class="d-flex justify-content-between mb-3">
                         <h5 class="modal-title">
-                            <i class="fa fa-fw fa-sm fa-paper-plane text-primary-900 mr-2"></i>
-                            <?= language()->admin_settings_send_test_email_modal->header ?>
+                            <i class="fas fa-fw fa-sm fa-paper-plane text-primary-900 mr-2"></i>
+                            <?= l('admin_settings_send_test_email_modal.header') ?>
                         </h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="<?= language()->global->close ?>">
+                        <button type="button" class="close" data-dismiss="modal" title="<?= l('global.close') ?>">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
 
                     <div class="form-group">
-                        <label for="email"><?= language()->admin_settings_send_test_email_modal->email ?></label>
-                        <input id="email" type="email" name="email" class="form-control form-control-lg" />
+                        <label for="email"><i class="fas fa-fw fa-sm fa-envelope text-muted mr-1"></i> <?= l('global.email') ?></label>
+                        <input id="email" type="email" name="email" class="form-control" value="<?= $data->email ?? null ?>" placeholder="<?= l('global.email_placeholder') ?>" autocomplete="off" />
                     </div>
 
                     <div class="mt-4">
-                        <button type="submit" name="submit" class="btn btn-lg btn-block btn-primary"><?= language()->global->submit ?></button>
+                        <button type="submit" name="submit" class="btn btn-lg btn-block btn-primary"><?= l('global.submit') ?></button>
                     </div>
                 </div>
             </form>

@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -33,7 +33,7 @@ use YooKassa\Model\PaymentMethodType;
 
 /**
  * PaymentDataCash
- * Платежные данные для проведения оплаты Qiwi.
+ * Платежные данные для проведения оплаты наличными.
  * @property string $phone Номер телефона в формате ITU-T E.164
  */
 class PaymentDataCash extends AbstractPaymentData
@@ -46,7 +46,7 @@ class PaymentDataCash extends AbstractPaymentData
 
     public function __construct()
     {
-        $this->_setType(PaymentMethodType::CASH);
+        $this->setType(PaymentMethodType::CASH);
     }
 
     /**
@@ -71,12 +71,18 @@ class PaymentDataCash extends AbstractPaymentData
                 $this->_phone = (string)$value;
             } else {
                 throw new InvalidPropertyValueException(
-                    'Invalid phone value', 0, 'PaymentDataCash.phone', $value
+                    'Invalid phone value',
+                    0,
+                    'PaymentDataCash.phone',
+                    $value
                 );
             }
         } else {
             throw new InvalidPropertyValueTypeException(
-                'Invalid phone value type', 0, 'PaymentDataCash.phone', $value
+                'Invalid phone value type',
+                0,
+                'PaymentDataCash.phone',
+                $value
             );
         }
     }

@@ -63,9 +63,21 @@ $('#setup_form').on('submit', event => {
 
             else if(data.status == 'success') {
                 $('#sidebar-ul a[href="#finish"]').trigger('click');
+
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 150,
+                        spread: 90,
+                        origin: {
+                            y: 0.5
+                        },
+                    });
+                }, 100);
             }
         },
-        error: () => {
+        error: error => {
+            alert(`There was an issue with the update: ${error.status} - ${error.responseText}`);
+
             /* Re enable submit button */
             submit_button.removeClass('disabled').text(text);
         },

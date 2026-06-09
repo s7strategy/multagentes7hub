@@ -1,75 +1,114 @@
 /* Default chart settings */
-Chart.defaults.global.elements.line.borderWidth = 4;
-Chart.defaults.global.elements.point.radius = 3;
-Chart.defaults.global.elements.point.borderWidth = 6;
-Chart.defaults.global.elements.point.hoverBorderWidth = 4;
-Chart.defaults.global.elements.point.hoverRadius = 8;
+const set_hex_opacity = (color, alpha) => {
+    if (color.startsWith("#")) {
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    if (color.startsWith("hsl")) {
+        const [h, s, l] = color.match(/[\d.]+/g).map(Number);
+        const k = n => (n + h / 30) % 12;
+        const a_ = s * Math.min(l, 100 - l) / 100;
+        const f = n => Math.round((l - a_ * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))) * 2.55);
+        return `rgba(${f(0)}, ${f(8)}, ${f(4)}, ${alpha})`;
+    }
+
+    throw new Error("Unsupported color format");
+};
+
+Chart.defaults.elements.line.borderWidth = 4;
+Chart.defaults.elements.point.radius = 3;
+Chart.defaults.elements.point.hoverRadius = 4;
+Chart.defaults.elements.point.borderWidth = 5;
+Chart.defaults.elements.point.hoverBorderWidth = 6;
+Chart.defaults.font.family = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans',sans-serif,'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji'";
 
 let chart_css = window.getComputedStyle(document.body);
 
 /* Default chart options */
 let chart_options = {
-    animation: {
-        duration: 0
-    },
-    hover: {
-        animationDuration: 0
-    },
     responsiveAnimationDuration: 0,
     elements: {
         line: {
             tension: 0
         }
     },
-    tooltips: {
-        mode: 'index',
+    interaction: {
         intersect: false,
-        xPadding: 12,
-        yPadding: 12,
-        titleFontColor: chart_css.getPropertyValue('--white'),
-        titleSpacing: 30,
-        titleFontSize: 16,
-        titleFontStyle: 'bold',
-        titleMarginBottom: 10,
-        bodyFontColor: chart_css.getPropertyValue('--white'),
-        bodyFontSize: 14,
-        bodySpacing: 10,
-        backgroundColor: chart_css.getPropertyValue('--gray-900'),
-        footerMarginTop: 10,
-        footerFontStyle: 'normal',
-        footerFontSize: 12,
-        cornerRadius: 4,
-        caretSize: 6,
+        mode: 'index',
     },
-    title: {
-        text: '',
-        display: true
+    plugins: {
+        legend: {
+            display: false
+        },
+        tooltip: {
+            boxPadding: 8,
+            boxHeight: 12,
+            boxWidth: 12,
+
+            padding: 18,
+            backgroundColor: chart_css.getPropertyValue('--gray-900'),
+            cornerRadius: 8,
+
+            titleColor: chart_css.getPropertyValue('--white'),
+            titleSpacing: 30,
+            titleFont: {
+                size: 16,
+                weight: 'bold'
+            },
+            titleMarginBottom: 10,
+
+            bodyColor: chart_css.getPropertyValue('--white'),
+            bodyFont: {
+                size: 14,
+            },
+            bodySpacing: 10,
+
+            footerMarginTop: 10,
+            footerFont: {
+                size: 12,
+                weight: 'normal'
+            },
+
+            caretSize: 6,
+            caretPadding: 20,
+
+            callbacks: {
+                label: (context) => {
+                    return `${context.dataset.label}: ${nr(context.raw)}`;
+                }
+            }
+        },
     },
     scales: {
-        yAxes: [{
-            gridLines: {
+        y: {
+            border: {
+                display: false,
+            },
+            beginAtZero: true,
+            grid: {
                 display: false
             },
             ticks: {
-                beginAtZero: true,
-                userCallback: (value, index, values) => {
-                    if (Math.floor(value) === value) {
+                callback: (value, index, ticks) => {
+                    if(Math.floor(value) === value) {
                         return nr(value);
                     }
                 },
             }
-        }],
-        xAxes: [{
-            gridLines: {
+        },
+        x: {
+            border: {
+                display: false,
+            },
+            grid: {
                 display: false
             },
-            ticks: {
-                callback: (tick, index, array) => {
-                    return index % 2 ? '' : tick;
-                }
-            }
-        }]
+        }
     },
     responsive: true,
     maintainAspectRatio: false
 };
+

@@ -1,8 +1,13 @@
 <?php
+const ALTUMCODE = 66;
 define('ROOT', realpath(__DIR__ . '/..') . '/');
 define('DEBUG', 0);
+define('CACHE', 1);
+define('LOGGING', 1);
 require_once ROOT . 'app/init.php';
 require_once ROOT . 'update/info.php';
+
+mysqli_report(MYSQLI_REPORT_OFF);
 
 $database = new \mysqli(
     DATABASE_SERVER,
@@ -17,6 +22,8 @@ if($database->connect_error) {
         'message' => 'The database connection has failed!'
     ]));
 }
+
+$database->set_charset('utf8mb4');
 
 $product_info = $database->query("SELECT `value` FROM `settings` WHERE `key` = 'product_info'")->fetch_object() ?? null;
 $license = $database->query("SELECT `value` FROM `settings` WHERE `key` = 'license'")->fetch_object() ?? null;
@@ -35,8 +42,6 @@ if($update_key !== false) {
 
 $updates_to_run = array_slice($updates, $update_key);
 
-$test = 1;
-
 /* Go over each updates that we need to run */
 foreach($updates_to_run as $value) {
 
@@ -44,21 +49,27 @@ foreach($updates_to_run as $value) {
     $dump_content = file_get_contents(ROOT . 'update/sql/' . $value . '.sql');
 
     /* Get the Regular & Extended queries */
-    $exploded_dump_content = explode('-- EXTENDED SEPARATOR --', $dump_content);
+    $exploded_dump_content = array_filter(explode('-- EXTENDED SEPARATOR --', $dump_content));
 
-    $dump = explode('-- SEPARATOR --', $exploded_dump_content[0]);
+    $dump = array_filter(explode('-- SEPARATOR --', $exploded_dump_content[0]));
 
     /* Run all the SQL from the specific version */
     foreach($dump as $query) {
+        $throw_error = true;
         $query = trim($query);
 
         if(empty($query)) {
             continue;
         }
 
+        if(string_starts_with('-- X --', $query)) {
+            $throw_error = false;
+            $query = trim(str_replace('-- X --', '', $query));
+        }
+
         $database->query($query);
 
-        if($database->error) {
+        if($database->error && $throw_error) {
             die(json_encode([
                 'status' => 'error',
                 'message' => 'Error when running the database queries: ' . $database->error
@@ -68,34 +79,43 @@ foreach($updates_to_run as $value) {
 
     /* Run Extended SQL queries if existing */
     if(isset($exploded_dump_content[1]) && in_array($license->type, ['SPECIAL', 'Extended License', 'extended'])) {
-
-        $dump = explode('-- SEPARATOR --', $exploded_dump_content[1]);
+        $dump = array_filter(explode('-- SEPARATOR --', $exploded_dump_content[1]));
 
         /* Run all the SQL from the specific version */
         foreach($dump as $query) {
-            $query = trim($query);
+        $throw_error = true;
+        $query = trim($query);
 
-            if(empty($query)) {
-                continue;
-            }
+        if(empty($query)) {
+            continue;
+        }
 
-            $database->query($query);
+        if(string_starts_with('-- X --', $query)) {
+            $throw_error = false;
+            $query = trim(str_replace('-- X --', '', $query));
+        }
 
-            if($database->error) {
+        $database->query($query);
+
+        if($database->error && $throw_error) {
                 die(json_encode([
                     'status' => 'error',
                     'message' => 'Error when running the database queries: ' . $database->error
                 ]));
             }
         }
-
     }
 
 }
 
 /* Delete the cache store for the settings */
 \Altum\Cache::initialize();
-\Altum\Cache::$adapter->deleteItem('settings');
+cache()->clear();
+
+/* Determine all the languages available in the directory */
+foreach(glob(ROOT . 'app/languages/cache/*.php') as $file_path) {
+    unlink($file_path);
+}
 
 /* Output */
 die(json_encode([

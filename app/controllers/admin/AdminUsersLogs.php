@@ -1,24 +1,33 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Middlewares\Csrf;
+
+defined('ALTUMCODE') || die();
 
 class AdminUsersLogs extends Controller {
 
     public function index() {
 
         /* Prepare the filtering system */
-        $filters = (new \Altum\Filters(['user_id'], ['type', 'ip', 'country_code', 'device_type'], ['datetime']));
-        $filters->set_default_order_by('id', 'DESC');
+        $filters = (new \Altum\Filters(['user_id', 'device_type', 'country_code', 'continent_code'], ['ip', 'city_name', 'os_name', 'browser_name', 'browser_name'], ['id', 'datetime']));
+        $filters->set_default_order_by('id', $this->user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `users_logs` WHERE 1 = 1 {$filters->get_sql_where()}")->fetch_object()->total ?? 0;
@@ -28,7 +37,7 @@ class AdminUsersLogs extends Controller {
         $users_logs = [];
         $users_logs_result = database()->query("
             SELECT
-                `users_logs`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`
+                `users_logs`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`, `users`.`avatar` AS `user_avatar`
             FROM
                 `users_logs`
             LEFT JOIN
@@ -45,11 +54,11 @@ class AdminUsersLogs extends Controller {
         }
 
         /* Export handler */
-        process_export_json($users_logs, 'include', ['user_id', 'type', 'ip', 'country_code', 'device_type', 'datetime']);
-        process_export_csv($users_logs, 'include', ['user_id', 'type', 'ip', 'country_code', 'device_type', 'datetime']);
+        process_export_json($users_logs, 'include', ['user_id', 'type', 'ip', 'continent_code', 'country_code', 'city_name', 'device_type', 'os_name', 'browser_name', 'browser_name', 'datetime']);
+        process_export_csv($users_logs, 'include', ['user_id', 'type', 'ip', 'continent_code', 'country_code', 'city_name', 'device_type', 'os_name', 'browser_name', 'browser_name', 'datetime']);
 
         /* Prepare the pagination view */
-        $pagination = (new \Altum\Views\View('partials/pagination', (array) $this))->run(['paginator' => $paginator]);
+        $pagination = (new \Altum\View('partials/admin_pagination', (array) $this))->run(['paginator' => $paginator]);
 
         /* Main View */
         $data = [
@@ -59,7 +68,7 @@ class AdminUsersLogs extends Controller {
             'filters' => $filters
         ];
 
-        $view = new \Altum\Views\View('admin/users-logs/index', (array) $this);
+        $view = new \Altum\View('admin/users-logs/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 
@@ -76,17 +85,19 @@ class AdminUsersLogs extends Controller {
             redirect('admin/users-logs');
         }
 
-        if(!isset($_POST['type']) || (isset($_POST['type']) && !in_array($_POST['type'], ['delete']))) {
+        if(!isset($_POST['type'])) {
             redirect('admin/users-logs');
         }
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check()) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+            set_time_limit(0);
 
             switch($_POST['type']) {
                 case 'delete':
@@ -98,7 +109,7 @@ class AdminUsersLogs extends Controller {
             }
 
             /* Set a nice success message */
-            Alerts::add_success(language()->admin_bulk_delete_modal->success_message);
+            Alerts::add_success(l('bulk_delete_modal.success_message'));
 
         }
 
@@ -111,8 +122,8 @@ class AdminUsersLogs extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!$user_log = db()->where('id', $id)->getOne('users_logs')) {
@@ -125,7 +136,7 @@ class AdminUsersLogs extends Controller {
             db()->where('id', $id)->delete('users_logs');
 
             /* Set a nice success message */
-            Alerts::add_success(language()->global->success_message->delete2);
+            Alerts::add_success(l('global.success_message.delete2'));
 
         }
 

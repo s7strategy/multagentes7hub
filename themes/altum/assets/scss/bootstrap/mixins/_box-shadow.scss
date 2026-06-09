@@ -2,7 +2,7 @@
   @if $enable-shadows {
     $result: ();
 
-    @if (length($shadow) == 1) {
+    @if(length($shadow) == 1) {
       // We can pass `@include box-shadow(none);`
       $result: $shadow;
     } @else {
@@ -13,7 +13,7 @@
         }
       }
     }
-    @if (length($result) > 0) {
+    @if(length($result) > 0) {
       box-shadow: $result;
     }
   }

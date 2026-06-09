@@ -1,17 +1,25 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
-use Altum\Models\User;
 use Altum\Response;
 use Altum\Traits\Apiable;
+
+defined('ALTUMCODE') || die();
 
 class AdminApiPlans extends Controller {
     use Apiable;
@@ -43,7 +51,7 @@ class AdminApiPlans extends Controller {
         /* Get the data */
         $data = [];
 
-        foreach(['free', 'custom'] as $plan) {
+        foreach(['free', 'custom', 'guest'] as $plan) {
             $data[] = [
                 'id' => settings()->{'plan_' . $plan}->plan_id,
                 'name' => settings()->{'plan_' . $plan}->name,
@@ -61,17 +69,15 @@ class AdminApiPlans extends Controller {
             /* Prepare the data */
             $row = [
                 'id' => (int) $row->plan_id,
-
                 'name' => $row->name,
                 'description' => $row->description,
-                'monthly_price' => (float) $row->monthly_price,
-                'annual_price' => (float) $row->annual_price,
-                'lifetime_price' => (float) $row->lifetime_price,
+                'prices' => json_decode($row->prices),
                 'trial_days' => (int) $row->trial_days,
                 'settings' => json_decode($row->settings),
                 'taxes_ids' => json_decode($row->taxes_ids),
                 'color' => $row->color,
                 'status' => (int) $row->status,
+                'order' => (int) $row->order,
                 'datetime' => $row->datetime,
             ];
 
@@ -87,6 +93,7 @@ class AdminApiPlans extends Controller {
 
         /* Try to get details about the resource id */
         switch($plan_id) {
+            case 'guest':
             case 'free':
             case 'custom':
                 $plan = settings()->{'plan_' . $plan_id};
@@ -99,14 +106,11 @@ class AdminApiPlans extends Controller {
 
         /* We haven't found the resource */
         if(!$plan) {
-            Response::jsonapi_error([[
-                'title' => language()->api->error_message->not_found,
-                'status' => '404'
-            ]], null, 404);
+            $this->return_404();
         }
 
         /* Prepare the data */
-        if(in_array($plan->plan_id, ['free', 'custom'])) {
+        if(in_array($plan->plan_id, ['guest', 'free', 'custom'])) {
             $data[] = [
                 'id' => settings()->{'plan_' . $plan->plan_id}->plan_id,
                 'name' => settings()->{'plan_' . $plan->plan_id}->name,
@@ -119,17 +123,15 @@ class AdminApiPlans extends Controller {
         } else {
             $data = [
                 'id' => (int) $plan->plan_id,
-
                 'name' => $plan->name,
                 'description' => $plan->description,
-                'monthly_price' => (float) $plan->monthly_price,
-                'annual_price' => (float) $plan->annual_price,
-                'lifetime_price' => (float) $plan->lifetime_price,
+                'prices' => json_decode($plan->prices),
                 'trial_days' => (int) $plan->trial_days,
                 'settings' => json_decode($plan->settings),
                 'taxes_ids' => json_decode($plan->taxes_ids),
                 'color' => $plan->color,
                 'status' => (int) $plan->status,
+                'order' => (int) $plan->order,
                 'datetime' => $plan->datetime,
             ];
         }

@@ -1,19 +1,28 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Models;
+
+defined('ALTUMCODE') || die();
 
 class Settings extends Model {
 
     public function get() {
 
-        $cache_instance = \Altum\Cache::$adapter->getItem('settings');
+        $cache_instance = cache()->getItem('settings');
 
         /* Set cache if not existing */
         if(!$cache_instance->get()) {
@@ -30,7 +39,7 @@ class Settings extends Model {
 
             }
 
-            \Altum\Cache::$adapter->save($cache_instance->set($data)->expiresAfter(CACHE_DEFAULT_SECONDS));
+            cache()->save($cache_instance->set($data)->expiresAfter(CACHE_DEFAULT_SECONDS));
 
         } else {
 
@@ -44,8 +53,30 @@ class Settings extends Model {
         if(!defined('PRODUCT_CODE')) define('PRODUCT_CODE', $data->product_info->code);
 
         /* Set the full url for assets */
-        define('ASSETS_FULL_URL', \Altum\Plugin::is_active('offload') && isset($data->offload) && isset($data->offload->assets_url) && !empty($data->offload->assets_url) ? $data->offload->assets_url : SITE_URL . ASSETS_URL_PATH);
-        define('UPLOADS_FULL_URL', \Altum\Plugin::is_active('offload') && isset($data->offload) && isset($data->offload->uploads_url) && !empty($data->offload->uploads_url) ? $data->offload->uploads_url : SITE_URL . UPLOADS_URL_PATH);
+        $assets_url = SITE_URL . ASSETS_URL_PATH;
+        $uploads_url = SITE_URL . UPLOADS_URL_PATH;
+
+        if(\Altum\Plugin::is_active('offload')) {
+            if(!empty($data->offload->assets_url)) {
+                $assets_url = $data->offload->assets_url;
+            }
+
+            if(!empty($data->offload->uploads_url)) {
+                $uploads_url = $data->offload->uploads_url;
+            }
+
+            /* CDN */
+            if(!empty($data->offload->cdn_assets_url)) {
+                $assets_url = $data->offload->cdn_assets_url . ASSETS_URL_PATH;
+            }
+
+            if(!empty($data->offload->cdn_uploads_url)) {
+                $uploads_url = $data->offload->cdn_uploads_url . UPLOADS_URL_PATH;
+            }
+        }
+
+        define('ASSETS_FULL_URL', $assets_url);
+        define('UPLOADS_FULL_URL', $uploads_url);
 
         return $data;
     }

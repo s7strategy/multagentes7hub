@@ -7,6 +7,8 @@
     /* Declare some used variables inside javascript */
     window.altum.plan_id = $('input[name="plan_id"]').val();
     window.altum.monthly_price = $('input[name="monthly_price"]').val();
+    window.altum.quarterly_price = $('input[name="quarterly_price"]').val();
+    window.altum.biannual_price = $('input[name="biannual_price"]').val();
     window.altum.annual_price = $('input[name="annual_price"]').val();
     window.altum.lifetime_price = $('input[name="lifetime_price"]').val();
     window.altum.code = null;
@@ -21,32 +23,44 @@
 <div class="container">
     <?= \Altum\Alerts::output_alerts() ?>
 
-    <nav aria-label="breadcrumb">
-        <ol class="custom-breadcrumbs small">
-            <li><a href="<?= url() ?>"><?= language()->index->breadcrumb ?></a> <i class="fa fa-fw fa-angle-right"></i></li>
-            <li><a href="<?= url('plan') ?>"><?= language()->plan->breadcrumb ?></a> <i class="fa fa-fw fa-angle-right"></i></li>
-            <li><a href="<?= url('pay-billing/' . $data->plan_id) ?>"><?= language()->pay_billing->breadcrumb ?></a> <i class="fa fa-fw fa-angle-right"></i></li>
-            <li class="active" aria-current="page"><?= sprintf(language()->pay->breadcrumb, $data->plan->name) ?></li>
-        </ol>
-    </nav>
+    <?php if(settings()->main->breadcrumbs_is_enabled): ?>
+        <nav aria-label="breadcrumb">
+            <ol class="custom-breadcrumbs small">
+                <li><a href="<?= url() ?>"><?= l('index.breadcrumb') ?></a> <i class="fas fa-fw fa-angle-right"></i></li>
+                <li><a href="<?= url('plan') ?>"><?= l('plan.breadcrumb') ?></a> <i class="fas fa-fw fa-angle-right"></i></li>
+                <?php if(settings()->payment->taxes_and_billing_is_enabled): ?>
+                <li><a href="<?= url('pay-billing/' . $data->plan_id) ?>"><?= l('pay_billing.breadcrumb') ?></a> <i class="fas fa-fw fa-angle-right"></i></li>
+                <?php endif ?>
+                <li class="active" aria-current="page"><?= sprintf(l('pay.breadcrumb'), $data->plan->translations->{\Altum\Language::$name}->name ?? $data->plan->name) ?></li>
+            </ol>
+        </nav>
+    <?php endif ?>
 
-    <?php if($data->plan->trial_days && !$this->user->plan_trial_done): ?>
-        <h1 class="h3"><?= sprintf(language()->pay->trial->header, $data->plan->name) ?></h1>
-        <div class="text-muted mb-5"><?= language()->pay->trial->subheader ?></div>
+    <?php if($data->plan->trial_days && !$this->user->plan_trial_done && !isset($_GET['trial_skip'])): ?>
+        <div class="d-flex align-items-center mb-5">
+            <h1 class="h3 m-0"><?= sprintf(l('pay.trial.header'), $data->plan->translations->{\Altum\Language::$name}->name ?? $data->plan->name) ?></h1>
 
-        <form action="<?= 'pay/' . $data->plan_id ?>" method="post" role="form">
-            <input type="hidden" name="token" value="<?= \Altum\Middlewares\Csrf::get() ?>" />
+            <div class="ml-2">
+                <span data-toggle="tooltip" title="<?= l('pay.trial.subheader') ?>">
+                    <i class="fas fa-fw fa-info-circle text-muted"></i>
+                </span>
+            </div>
+        </div>
+
+        <form action="" method="post" role="form">
+            <input type="hidden" name="token" value="<?= \Altum\Csrf::get() ?>" />
 
             <div class="row">
                 <div class="col-12 col-xl-8 order-1 order-xl-0">
-                    <button type="submit" name="submit" class="btn btn-lg btn-block btn-primary"><?= sprintf(language()->pay->trial->trial_start, $data->plan->trial_days) ?></button>
+                    <button type="submit" name="submit" class="btn btn-lg btn-block btn-primary"><?= sprintf(l('pay.trial.trial_start'), $data->plan->trial_days) ?></button>
+                    <a href="<?= url('pay/' . $data->plan_id . '?trial_skip=true' . (isset($_GET['code']) ? '&code=' . $_GET['code'] : null)) ?>" class="btn btn-block btn-light"><?= l('pay.trial.trial_skip') ?></a>
 
                     <div class="mt-3 text-muted text-center">
                         <small>
                             <?= sprintf(
-                                language()->pay->accept,
-                                '<a href="' . settings()->terms_and_conditions_url . '">' . language()->global->terms_and_conditions . '</a>',
-                                '<a href="' . settings()->privacy_policy_url . '">' . language()->global->privacy_policy . '</a>'
+                                l('pay.accept'),
+                                '<a href="' . settings()->main->terms_and_conditions_url . '" target="_blank">' . l('global.terms_and_conditions') . '</a>',
+                                '<a href="' . settings()->main->privacy_policy_url . '" target="_blank">' . l('global.privacy_policy') . '</a>'
                             ) ?>
                         </small>
                     </div>
@@ -54,11 +68,17 @@
                 </div>
 
                 <div class="mb-5 col-12 col-xl-4 order-0 order-xl-1">
-                    <div class="">
-                        <div class="">
-                            <h2 class="h4 mb-4 text-muted"><?= language()->pay->plan_details ?></h2>
+                    <div>
+                        <div>
+                            <h2 class="h5 mb-4">
+                                <i class="fas fa-fw fa-sm fa-hand-holding-heart mr-2"></i> <?= l('pay.plan_details') ?>
+                            </h2>
 
-                            <?= (new \Altum\Views\View('partials/plan_features'))->run(['plan_settings' => $data->plan->settings]) ?>
+                            <div class="card">
+                                <div class="card-body">
+                                    <?= (new \Altum\View('partials/plan_features'))->run(['plan_settings' => $data->plan->settings]) ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -70,42 +90,50 @@
 
     <?php elseif(is_numeric($data->plan_id)): ?>
 
-    <?php
-    /* Check for extra savings on the prices */
-    $annual_price_savings = number_format($data->plan->annual_price - ($data->plan->monthly_price * 12), 2);
+        <?php
+        /* Check for extra savings on the prices */
+        $annual_price_savings = number_format(($data->plan->prices->monthly->{currency()} * 12) - $data->plan->prices->annual->{currency()}, 2);
+        ?>
 
-    ?>
+        <div class="d-flex align-items-center mb-5">
+            <h1 class="h3 m-0"><?= sprintf(l('pay.custom_plan.header'), $data->plan->translations->{\Altum\Language::$name}->name ?? $data->plan->name) ?></h1>
 
-        <h1 class="h3"><?= sprintf(language()->pay->custom_plan->header, $data->plan->name) ?></h1>
-        <div class="text-muted mb-5"><?= language()->pay->custom_plan->subheader ?></div>
+            <div class="ml-2">
+                <span data-toggle="tooltip" title="<?= l('pay.custom_plan.subheader') ?>">
+                    <i class="fas fa-fw fa-info-circle text-muted"></i>
+                </span>
+            </div>
+        </div>
 
-        <form action="<?= 'pay/' . $data->plan_id ?>" method="post" enctype="multipart/form-data" role="form">
+        <form action="" method="post" enctype="multipart/form-data" role="form">
             <input type="hidden" name="plan_id" value="<?= $data->plan_id ?>" />
-            <input type="hidden" name="monthly_price" value="<?= $data->plan->monthly_price ?>" />
-            <input type="hidden" name="annual_price" value="<?= $data->plan->annual_price ?>" />
-            <input type="hidden" name="lifetime_price" value="<?= $data->plan->lifetime_price ?>" />
-            <input type="hidden" name="token" value="<?= \Altum\Middlewares\Csrf::get() ?>" />
+            <input type="hidden" name="monthly_price" value="<?= $data->plan->prices->monthly->{currency()} ?>" />
+            <input type="hidden" name="quarterly_price" value="<?= $data->plan->prices->quarterly->{currency()} ?>" />
+            <input type="hidden" name="biannual_price" value="<?= $data->plan->prices->biannual->{currency()} ?>" />
+            <input type="hidden" name="annual_price" value="<?= $data->plan->prices->annual->{currency()} ?>" />
+            <input type="hidden" name="lifetime_price" value="<?= $data->plan->prices->lifetime->{currency()} ?>" />
+            <input type="hidden" name="token" value="<?= \Altum\Csrf::get() ?>" />
 
             <div class="row">
                 <div class="col-12 col-xl-8">
 
-                    <h2 class="h5 mb-4 text-muted"><i class="fa fa-fw fa-sm fa-box-open mr-1"></i> <?= language()->pay->custom_plan->payment_frequency ?></h2>
+                    <h2 class="h5 mb-4"><i class="fas fa-fw fa-sm fa-shopping-bag mr-2"></i> <?= l('pay.custom_plan.payment_frequency') ?></h2>
 
                     <div>
                         <div class="row d-flex align-items-stretch">
 
-                            <?php if($data->plan->monthly_price): ?>
-                                <label class="col-12 my-2 custom-radio-box">
-                                    <input type="radio" id="monthly_price" name="payment_frequency" value="monthly" class="custom-control-input" required="required">
+                            <?php if($data->plan->prices->monthly->{currency()}): ?>
+                                <label class="col-12 p-2 custom-radio-box m-0">
+                                    <input type="radio" id="monthly_price" name="payment_frequency" value="monthly" class="custom-control-input" required="required" <?= settings()->payment->default_payment_frequency == 'monthly' ? 'checked="checked"' : null ?>>
 
                                     <div class="card">
                                         <div class="card-body d-flex align-items-center justify-content-between">
-                                            <div class="card-title mb-0"><?= language()->pay->custom_plan->monthly ?></div>
+                                            <div class="card-title mb-0"><?= l('pay.custom_plan.monthly') ?></div>
 
-                                            <div class="">
+                                            <div>
                                                 <div class="d-flex align-items-center">
-                                                    <span id="monthly_price_amount" class="custom-radio-box-main-text"><?= $data->plan->monthly_price ?></span>
-                                                    <span class="ml-1"><?= settings()->payment->currency ?></span>
+                                                    <span id="monthly_price_amount" class="custom-radio-box-main-text"><?= nr($data->plan->prices->monthly->{currency()}, 2) ?></span>
+                                                    <span class="ml-1"><?= currency() ?></span>
                                                 </div>
                                             </div>
 
@@ -114,23 +142,63 @@
                                 </label>
                             <?php endif ?>
 
-                            <?php if($data->plan->annual_price): ?>
-                                <label class="col-12 my-2 custom-radio-box">
-                                    <input type="radio" id="annual_price" name="payment_frequency" value="annual" class="custom-control-input" required="required">
+                            <?php if($data->plan->prices->quarterly->{currency()}): ?>
+                                <label class="col-12 p-2 custom-radio-box m-0">
+                                    <input type="radio" id="quarterly_price" name="payment_frequency" value="quarterly" class="custom-control-input" required="required" <?= settings()->payment->default_payment_frequency == 'quarterly' ? 'checked="checked"' : null ?>>
 
                                     <div class="card">
                                         <div class="card-body d-flex align-items-center justify-content-between">
-                                            <div class="card-title mb-0"><?= language()->pay->custom_plan->annual ?></div>
+                                            <div class="card-title mb-0"><?= l('pay.custom_plan.quarterly') ?></div>
+
+                                            <div>
+                                                <div class="d-flex align-items-center">
+                                                    <span id="quarterly_price_amount" class="custom-radio-box-main-text"><?= nr($data->plan->prices->quarterly->{currency()}, 2) ?></span>
+                                                    <span class="ml-1"><?= currency() ?></span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </label>
+                            <?php endif ?>
+
+                            <?php if($data->plan->prices->biannual->{currency()}): ?>
+                                <label class="col-12 p-2 custom-radio-box m-0">
+                                    <input type="radio" id="biannual_price" name="payment_frequency" value="biannual" class="custom-control-input" required="required" <?= settings()->payment->default_payment_frequency == 'biannual' ? 'checked="checked"' : null ?>>
+
+                                    <div class="card">
+                                        <div class="card-body d-flex align-items-center justify-content-between">
+                                            <div class="card-title mb-0"><?= l('pay.custom_plan.biannual') ?></div>
+
+                                            <div>
+                                                <div class="d-flex align-items-center">
+                                                    <span id="biannual_price_amount" class="custom-radio-box-main-text"><?= nr($data->plan->prices->biannual->{currency()}, 2) ?></span>
+                                                    <span class="ml-1"><?= currency() ?></span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </label>
+                            <?php endif ?>
+
+                            <?php if($data->plan->prices->annual->{currency()}): ?>
+                                <label class="col-12 p-2 custom-radio-box m-0">
+                                    <input type="radio" id="annual_price" name="payment_frequency" value="annual" class="custom-control-input" required="required" <?= settings()->payment->default_payment_frequency == 'annual' ? 'checked="checked"' : null ?>>
+
+                                    <div class="card">
+                                        <div class="card-body d-flex align-items-center justify-content-between">
+                                            <div class="card-title mb-0"><?= l('pay.custom_plan.annual') ?></div>
 
                                             <div class="d-flex align-items-center">
-                                                <?php if($data->plan->monthly_price && $annual_price_savings > 0): ?>
+                                                <?php if($data->plan->prices->monthly->{currency()} && $annual_price_savings > 0): ?>
                                                     <div class="payment-price-savings mr-2">
-                                                        <span><?= sprintf(language()->pay->custom_plan->annual_savings, '<span class="badge badge-success">-' . $annual_price_savings, settings()->payment->currency . '</span>') ?></span>
+                                                        <span><?= sprintf(l('pay.custom_plan.annual_savings'), '<span class="badge badge-success">-' . $annual_price_savings, currency() . '</span>') ?></span>
                                                     </div>
                                                 <?php endif ?>
 
-                                                <span id="annual_price_amount" class="custom-radio-box-main-text"><?= $data->plan->annual_price ?></span>
-                                                <span class="ml-1"><?= settings()->payment->currency ?></span>
+                                                <span id="annual_price_amount" class="custom-radio-box-main-text"><?= nr($data->plan->prices->annual->{currency()}, 2) ?></span>
+                                                <span class="ml-1"><?= currency() ?></span>
                                             </div>
 
                                         </div>
@@ -138,21 +206,21 @@
                                 </label>
                             <?php endif ?>
 
-                            <?php if($data->plan->lifetime_price): ?>
-                                <label class="col-12 my-2 custom-radio-box">
-                                    <input type="radio" id="lifetime_price" name="payment_frequency" value="lifetime" class="custom-control-input" required="required">
+                            <?php if($data->plan->prices->lifetime->{currency()}): ?>
+                                <label class="col-12 p-2 custom-radio-box m-0">
+                                    <input type="radio" id="lifetime_price" name="payment_frequency" value="lifetime" class="custom-control-input" required="required" <?= settings()->payment->default_payment_frequency == 'lifetime' ? 'checked="checked"' : null ?>>
 
                                     <div class="card">
                                         <div class="card-body d-flex align-items-center justify-content-between">
-                                            <div class="card-title mb-0"><?= language()->pay->custom_plan->lifetime ?></div>
+                                            <div class="card-title mb-0"><?= l('pay.custom_plan.lifetime') ?></div>
 
                                             <div class="d-flex align-items-center">
                                                 <div class="payment-price-savings mr-2">
-                                                    <small><?= language()->pay->custom_plan->lifetime_help ?></small>
+                                                    <small><?= l('pay.custom_plan.lifetime_help') ?></small>
                                                 </div>
 
-                                                <span id="lifetime_price_amount" class="custom-radio-box-main-text"><?= $data->plan->lifetime_price ?></span>
-                                                <span class="ml-1"><?= settings()->payment->currency ?></span>
+                                                <span id="lifetime_price_amount" class="custom-radio-box-main-text"><?= nr($data->plan->prices->lifetime->{currency()}, 2) ?></span>
+                                                <span class="ml-1"><?= currency() ?></span>
                                             </div>
 
                                         </div>
@@ -163,29 +231,51 @@
                         </div>
                     </div>
 
-                    <h2 class="h5 mt-5 mb-4 text-muted"><i class="fa fa-fw fa-sm fa-money-check-alt mr-1"></i> <?= language()->pay->custom_plan->payment_processor ?></h2>
+                    <h2 class="h5 mt-5 mb-4"><i class="fas fa-fw fa-sm fa-money-check-alt mr-2"></i> <?= l('pay.custom_plan.payment_processor') ?></h2>
 
-                    <?php if(!settings()->paypal->is_enabled && !settings()->stripe->is_enabled && !settings()->offline_payment->is_enabled && !settings()->coinbase->is_enabled && !settings()->payu->is_enabled && !settings()->paystack->is_enabled && !settings()->razorpay->is_enabled && !settings()->mollie->is_enabled): ?>
-                        <div class="alert alert-info" role="alert">
-                            <?= language()->pay->custom_plan->no_processor ?>
-                        </div>
+                    <?php
+                    $at_least_one_payment_processor_is_enabled = null;
+                    foreach($data->payment_processors as $key => $value) {
+                        if(settings()->{$key}->is_enabled && in_array(currency(), settings()->{$key}->currencies ?? []))  {
+                            $at_least_one_payment_processor_is_enabled = true;
+                            break;
+                        }
+                    }
+                    ?>
+
+
+                    <?php if(!$at_least_one_payment_processor_is_enabled): ?>
+                        <div class="row d-flex align-items-stretch">
+                        <label class="col-12 p-2 custom-radio-box m-0">
+                            <div class="card border-warning">
+                                <div class="card-body d-flex align-items-center justify-content-between">
+                                    <div class="card-title mb-0"><?= l('pay.custom_plan.no_processor') ?></div>
+
+                                    <div>
+                                        <span class="custom-radio-box-main-icon"><i class="fas fa-fw fa-exclamation-triangle"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
                     <?php else: ?>
 
                         <div>
                             <div class="row d-flex align-items-stretch">
                                 <?php foreach($data->payment_processors as $key => $value): ?>
-                                    <?php if(settings()->{$key}->is_enabled): ?>
-                                        <label class="col-12 my-2 custom-radio-box">
-                                            <input type="radio" name="payment_processor" value="<?= $key ?>" class="custom-control-input" required="required">
+                                    <?php if(settings()->{$key}->is_enabled && in_array(currency(), settings()->{$key}->currencies ?? [])): ?>
+                                        <label class="col-6 p-2 custom-radio-box m-0">
+                                            <input type="radio" name="payment_processor" value="<?= $key ?>" class="custom-control-input" required="required" <?= $key == settings()->payment->currencies->{currency()}->default_payment_processor ? 'checked="checked"' : null ?>>
 
                                             <div class="card">
-                                                <div class="card-body d-flex align-items-center justify-content-between">
-                                                    <div class="card-title mb-0"><?= language()->pay->custom_plan->{$key} ?></div>
-
-                                                    <div class="">
-                                                        <span class="custom-radio-box-main-icon"><i class="<?= $value['icon'] ?> fa-fw"></i></span>
+                                                <div class="card-body d-flex flex-column align-items-center justify-content-between">
+                                                    <div class="mb-3">
+                                                        <span class="custom-radio-box-main-icon">
+                                                            <i class="<?= $value['icon'] ?> fa-fw" style="color: <?= $value['color'] ?>"></i>
+                                                        </span>
                                                     </div>
 
+                                                    <div class="card-title mb-0"><?= l('pay.custom_plan.' . $key) ?></div>
                                                 </div>
                                             </div>
                                         </label>
@@ -195,50 +285,50 @@
 
                             <div id="offline_payment_processor_wrapper" style="display: none;">
                                 <div class="form-group mt-4">
-                                    <label><?= language()->pay->custom_plan->offline_payment_instructions ?></label>
+                                    <label><?= l('pay.custom_plan.offline_payment_instructions') ?></label>
                                     <div class="card"><div class="card-body"><?= nl2br(settings()->offline_payment->instructions) ?></div></div>
                                 </div>
 
                                 <div class="form-group mt-4">
-                                    <label><?= language()->pay->custom_plan->offline_payment_proof ?></label>
-                                    <input id="offline_payment_proof" type="file" name="offline_payment_proof" accept="<?= \Altum\Uploads::get_whitelisted_file_extensions_accept('offline_payment_proofs') ?>" class="form-control" />
-                                    <div class="mt-2"><span class="text-muted"><?= sprintf(language()->global->accessibility->whitelisted_file_extensions, \Altum\Uploads::get_whitelisted_file_extensions_accept('offline_payment_proofs')) ?></span></div>
+                                    <label><?= l('pay.custom_plan.offline_payment_proof') ?></label>
+                                    <input id="offline_payment_proof" type="file" name="offline_payment_proof" accept="<?= \Altum\Uploads::get_whitelisted_file_extensions_accept('offline_payment_proofs') ?>" class="form-control-file altum-file-input" />
+                                    <small class="form-text text-muted"><?= sprintf(l('global.accessibility.whitelisted_file_extensions'), \Altum\Uploads::get_whitelisted_file_extensions_accept('offline_payment_proofs'))  . ' ' . sprintf(l('global.accessibility.file_size_limit'), settings()->offline_payment->proof_size_limit) ?></small>
                                 </div>
                             </div>
                         </div>
                     <?php endif ?>
 
-                    <h2 class="h5 mt-5 mb-4 text-muted"><i class="fa fa-fw fa-sm fa-dollar-sign mr-1"></i> <?= language()->pay->custom_plan->payment_type ?></h2>
+                    <h2 class="h5 mt-5 mb-4"><i class="fas fa-fw fa-sm fa-dollar-sign mr-2"></i> <?= l('pay.custom_plan.payment_type') ?></h2>
 
                     <div>
                         <div class="row d-flex align-items-stretch">
 
-                            <label class="col-12 my-2 custom-radio-box" id="one_time_type_label" <?= in_array(settings()->payment->type, ['one_time', 'both']) ? null : 'style="display: none"' ?>>
+                            <label class="col-12 p-2 custom-radio-box m-0" id="one_time_type_label" <?= in_array(settings()->payment->type, ['one_time', 'both']) ? null : 'style="display: none"' ?>>
                                 <input type="radio" id="one_time_type" name="payment_type" value="one_time" class="custom-control-input" required="required">
 
                                 <div class="card">
                                     <div class="card-body d-flex align-items-center justify-content-between">
 
-                                        <div class="card-title mb-0"><?= language()->pay->custom_plan->one_time_type ?></div>
+                                        <div class="card-title mb-0"><?= l('pay.custom_plan.one_time_type') ?></div>
 
-                                        <div class="">
-                                            <span class="custom-radio-box-main-icon"><i class="fa fa-fw fa-hand-holding-usd"></i></span>
+                                        <div>
+                                            <span class="custom-radio-box-main-icon"><i class="fas fa-fw fa-hand-holding-usd"></i></span>
                                         </div>
 
                                     </div>
                                 </div>
                             </label>
 
-                            <label class="col-12 my-2 custom-radio-box" id="recurring_type_label" <?= in_array(settings()->payment->type, ['recurring', 'both']) ? null : 'style="display: none"' ?>>
+                            <label class="col-12 p-2 custom-radio-box m-0" id="recurring_type_label" <?= in_array(settings()->payment->type, ['recurring', 'both']) ? null : 'style="display: none"' ?>>
                                 <input type="radio" id="recurring_type" name="payment_type" value="recurring" class="custom-control-input" required="required">
 
                                 <div class="card">
                                     <div class="card-body d-flex align-items-center justify-content-between">
 
-                                        <div class="card-title mb-0"><?= language()->pay->custom_plan->recurring_type ?></div>
+                                        <div class="card-title mb-0"><?= l('pay.custom_plan.recurring_type') ?></div>
 
-                                        <div class="">
-                                            <span class="custom-radio-box-main-icon"><i class="fa fa-fw fa-sync-alt"></i></span>
+                                        <div>
+                                            <span class="custom-radio-box-main-icon"><i class="fas fa-fw fa-sync-alt"></i></span>
                                         </div>
 
                                     </div>
@@ -251,16 +341,24 @@
                 </div>
 
                 <div class="mt-5 mt-xl-0 col-12 col-xl-4">
-                    <div class="">
+                    <div>
                         <div class="mb-5">
-                            <h2 class="h4 mb-4 text-muted"><?= language()->pay->plan_details ?></h2>
+                            <h2 class="h5 mb-4">
+                                <i class="fas fa-fw fa-sm fa-hand-holding-heart mr-2"></i> <?= l('pay.plan_details') ?>
+                            </h2>
 
-                            <?= (new \Altum\Views\View('partials/plan_features'))->run(['plan_settings' => $data->plan->settings]) ?>
+                            <div class="pt-2">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <?= (new \Altum\View('partials/plan_features'))->run(['plan_settings' => $data->plan->settings]) ?>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="card">
-                            <div class="card-header text-muted font-weight-bold">
-                                <?= language()->pay->custom_plan->summary->header ?>
+                            <div class="card-header bg-white text-muted font-weight-bold">
+                                <?= l('pay.custom_plan.summary.header') ?>
                             </div>
 
                             <div class="card-body">
@@ -268,26 +366,48 @@
                                 <div>
                                     <div class="d-flex justify-content-between mb-3">
                                         <span class="text-muted">
-                                            <?= language()->pay->custom_plan->summary->plan ?>
+                                            <?= l('pay.custom_plan.summary.plan') ?>
                                         </span>
 
                                         <span>
-                                            <?= $data->plan->name ?>
+                                            <?= $data->plan->translations->{\Altum\Language::$name}->name ?? $data->plan->name ?>
                                         </span>
                                     </div>
 
                                     <div class="d-flex justify-content-between mb-3">
                                         <span class="text-muted">
-                                            <?= language()->pay->custom_plan->summary->payment_frequency ?>
+                                            <?= l('pay.custom_plan.summary.payment_frequency') ?>
                                         </span>
 
                                         <div id="summary_payment_frequency_monthly" style="display: none;">
                                             <div class="d-flex flex-column">
                                                 <span class="text-right">
-                                                    <?= language()->pay->custom_plan->summary->monthly ?>
+                                                    <?= l('pay.custom_plan.summary.monthly') ?>
                                                 </span>
                                                 <small class="text-right text-muted">
-                                                    <?= language()->pay->custom_plan->summary->monthly_help ?>
+                                                    <?= l('pay.custom_plan.summary.monthly_help') ?>
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <div id="summary_payment_frequency_quarterly" style="display: none;">
+                                            <div class="d-flex flex-column">
+                                                <span class="text-right">
+                                                    <?= l('pay.custom_plan.summary.quarterly') ?>
+                                                </span>
+                                                <small class="text-right text-muted">
+                                                    <?= l('pay.custom_plan.summary.quarterly_help') ?>
+                                                </small>
+                                            </div>
+                                        </div>
+
+                                        <div id="summary_payment_frequency_biannual" style="display: none;">
+                                            <div class="d-flex flex-column">
+                                                <span class="text-right">
+                                                    <?= l('pay.custom_plan.summary.biannual') ?>
+                                                </span>
+                                                <small class="text-right text-muted">
+                                                    <?= l('pay.custom_plan.summary.biannual_help') ?>
                                                 </small>
                                             </div>
                                         </div>
@@ -295,10 +415,10 @@
                                         <div id="summary_payment_frequency_annual" style="display: none;">
                                             <div class="d-flex flex-column">
                                                 <span class="text-right">
-                                                    <?= language()->pay->custom_plan->summary->annual ?>
+                                                    <?= l('pay.custom_plan.summary.annual') ?>
                                                 </span>
                                                 <small class="text-right text-muted">
-                                                    <?= language()->pay->custom_plan->summary->annual_help ?>
+                                                    <?= l('pay.custom_plan.summary.annual_help') ?>
                                                 </small>
                                             </div>
                                         </div>
@@ -306,10 +426,10 @@
                                         <div id="summary_payment_frequency_lifetime" style="display: none;">
                                             <div class="d-flex flex-column">
                                                 <span class="text-right">
-                                                    <?= language()->pay->custom_plan->summary->lifetime ?>
+                                                    <?= l('pay.custom_plan.summary.lifetime') ?>
                                                 </span>
                                                 <small class="text-right text-muted">
-                                                    <?= language()->pay->custom_plan->summary->lifetime_help ?>
+                                                    <?= l('pay.custom_plan.summary.lifetime_help') ?>
                                                 </small>
                                             </div>
                                         </div>
@@ -317,16 +437,16 @@
 
                                     <div class="d-flex justify-content-between mb-3">
                                         <span class="text-muted">
-                                            <?= language()->pay->custom_plan->summary->payment_type ?>
+                                            <?= l('pay.custom_plan.summary.payment_type') ?>
                                         </span>
 
                                         <div id="summary_payment_type_one_time" style="display: none;">
                                             <div class="d-flex flex-column">
                                                 <span class="text-right">
-                                                    <?= language()->pay->custom_plan->summary->one_time ?>
+                                                    <?= l('pay.custom_plan.summary.one_time') ?>
                                                 </span>
                                                 <small class="text-right text-muted">
-                                                    <?= language()->pay->custom_plan->summary->one_time_help ?>
+                                                    <?= l('pay.custom_plan.summary.one_time_help') ?>
                                                 </small>
                                             </div>
                                         </div>
@@ -334,10 +454,10 @@
                                         <div id="summary_payment_type_recurring" style="display: none;">
                                             <div class="d-flex flex-column">
                                                 <span class="text-right">
-                                                    <?= language()->pay->custom_plan->summary->recurring ?>
+                                                    <?= l('pay.custom_plan.summary.recurring') ?>
                                                 </span>
                                                 <small class="text-right text-muted">
-                                                    <?= language()->pay->custom_plan->summary->recurring_help ?>
+                                                    <?= l('pay.custom_plan.summary.recurring_help') ?>
                                                 </small>
                                             </div>
                                         </div>
@@ -345,13 +465,13 @@
 
                                     <div class="d-flex justify-content-between mb-3">
                                         <span class="text-muted">
-                                            <?= language()->pay->custom_plan->summary->payment_processor ?>
+                                            <?= l('pay.custom_plan.summary.payment_processor') ?>
                                         </span>
 
                                         <?php foreach($data->payment_processors as $key => $value): ?>
                                             <?php if(settings()->{$key}->is_enabled): ?>
                                                 <span data-summary-payment-processor="<?= $key ?>" class="d-none">
-                                                    <?= language()->pay->custom_plan->{$key} ?>
+                                                    <?= l('pay.custom_plan.' . $key) ?>
                                                 </span>
                                             <?php endif ?>
                                         <?php endforeach ?>
@@ -359,26 +479,26 @@
 
                                     <div class="d-flex justify-content-between mb-3">
                                         <span class="text-muted">
-                                            <?= language()->pay->custom_plan->summary->plan_price ?>
+                                            <?= l('pay.custom_plan.summary.plan_price') ?>
                                         </span>
 
                                         <div>
                                             <span id="summary_plan_price"></span>
 
-                                            <span class="text-muted"><?= settings()->payment->currency ?></span>
+                                            <span class="text-muted"><?= currency() ?></span>
                                         </div>
                                     </div>
 
                                     <div id="summary_discount" class="d-none">
                                         <div class="d-flex justify-content-between mb-3">
                                             <span class="text-muted">
-                                                <?= language()->pay->custom_plan->summary->discount ?>
+                                                <?= l('pay.custom_plan.summary.discount') ?>
                                             </span>
 
                                             <div>
                                                 <span class="discount-value"></span>
 
-                                                <span class="text-muted"><?= settings()->payment->currency ?></span>
+                                                <span class="text-muted"><?= currency() ?></span>
                                             </div>
                                         </div>
                                     </div>
@@ -392,10 +512,10 @@
                                                     <span class="text-muted">
                                                         <?= $row->name ?>
 
-                                                        <span data-toggle="tooltip" title="<?= $row->description ?>"><i class="fa fa-fw fa-sm fa-question-circle"></i></span>
+                                                        <span data-toggle="tooltip" title="<?= $row->description ?>"><i class="fas fa-fw fa-sm fa-circle-question"></i></span>
                                                     </span>
                                                         <small class="text-muted">
-                                                            <?= language()->pay->custom_plan->summary->{$row->type == 'inclusive' ? 'tax_inclusive' : 'tax_exclusive'} ?>
+                                                            <?= l('pay.custom_plan.summary.' . ($row->type == 'inclusive' ? 'tax_inclusive' : 'tax_exclusive')) ?>
                                                         </small>
                                                     </div>
 
@@ -403,13 +523,13 @@
                                                     <?php if($row->value_type == 'percentage'): ?>
 
                                                         <span class="tax-value"></span>
-                                                        <span class="text-muted"><?= settings()->payment->currency ?></span>
+                                                        <span class="text-muted"><?= currency() ?></span>
                                                         <span class="tax-details text-muted">(<?= $row->value ?>%)</span>
 
                                                     <?php elseif($row->value_type == 'fixed'): ?>
 
                                                         <span class="tax-value"></span>
-                                                        <span class="tax-details"><?= '+' . $row->value ?> <span class="text-muted"><?= settings()->payment->currency ?></span></span>
+                                                        <span class="tax-details"><?= '+' . $row->value ?> <span class="text-muted"><?= currency() ?></span></span>
 
                                                     <?php endif ?>
                                                 </span>
@@ -422,11 +542,11 @@
 
                                 <?php if(settings()->payment->codes_is_enabled): ?>
                                     <div class="mt-4">
-                                        <button type="button" id="code_button" class="btn btn-block btn-outline-secondary border-gray-100"><?= language()->pay->custom_plan->code_button ?></button>
+                                        <button type="button" id="code_button" class="btn btn-block btn-outline-secondary border-gray-100"><?= l('pay.custom_plan.code_button') ?></button>
 
                                         <div style="display: none;" id="code_block">
                                             <div class="form-group">
-                                                <label for="code"><i class="fa fa-fw fa-sm fa-tags mr-1"></i> <?= language()->pay->custom_plan->code ?></label>
+                                                <label for="code"><i class="fas fa-fw fa-sm fa-tags mr-1"></i> <?= l('pay.custom_plan.code') ?></label>
                                                 <input id="code" type="text" name="code" class="form-control" />
                                                 <div id="code_help"></div>
                                             </div>
@@ -544,13 +664,13 @@
                             <div class="card-footer bg-white">
                                 <div class="d-flex justify-content-between font-weight-bold">
                                     <span class="text-muted">
-                                        <?= language()->pay->custom_plan->summary->total ?>
+                                        <?= l('pay.custom_plan.summary.total') ?>
                                     </span>
 
                                     <div>
                                         <span id="summary_total"></span>
 
-                                        <span class="text-muted"><?= settings()->payment->currency ?></span>
+                                        <span class="text-muted"><?= currency() ?></span>
                                     </div>
                                 </div>
                             </div>
@@ -565,17 +685,17 @@
 
                     <div class="mt-5">
                         <button type="submit" name="submit" class="btn btn-lg btn-block btn-primary">
-                            <span id="submit_default_text"><?= language()->pay->custom_plan->pay ?></span>
-                            <span id="submit_text" class="d-none"><?= language()->pay->custom_plan->pay ?></span>
+                            <span id="submit_default_text"><?= l('pay.custom_plan.pay') ?></span>
+                            <span id="submit_text" class="d-none"><?= l('pay.custom_plan.pay') ?></span>
                         </button>
                     </div>
 
                     <div class="mt-3 text-muted text-center">
                         <small>
                             <?= sprintf(
-                                language()->pay->accept,
-                                '<a href="' . settings()->terms_and_conditions_url . '">' . language()->global->terms_and_conditions . '</a>',
-                                '<a href="' . settings()->privacy_policy_url . '">' . language()->global->privacy_policy . '</a>'
+                                l('pay.accept'),
+                                '<a href="' . settings()->main->terms_and_conditions_url . '" target="_blank">' . l('global.terms_and_conditions') . '</a>',
+                                '<a href="' . settings()->main->privacy_policy_url . '" target="_blank">' . l('global.privacy_policy') . '</a>'
                             ) ?>
                         </small>
                     </div>
@@ -584,25 +704,6 @@
             </div>
         </form>
 
-
-    <?php if($data->stripe_session): ?>
-        <script src="https://js.stripe.com/v3/"></script>
-
-        <script>
-            'use strict';
-
-            let stripe = Stripe(<?= json_encode(settings()->stripe->publishable_key) ?>);
-
-            stripe.redirectToCheckout({
-                sessionId: <?= json_encode($data->stripe_session->id) ?>,
-            }).then((result) => {
-
-                /* Nothing for the moment */
-
-            });
-        </script>
-    <?php endif ?>
-
     <?php endif ?>
 </div>
 
@@ -610,67 +711,52 @@
 <?php ob_start() ?>
 <script>
     'use strict';
+    /* Attention message */
+    let default_page_title = document.title;
+
+    document.addEventListener('visibilitychange', event => {
+        let is_page_active = !document.hidden;
+
+        document.title = is_page_active ? default_page_title : <?= json_encode(l('pay.attention_title') . ' - ' . \Altum\Title::$site_title) ?>;
+    })
 
     /* Handlers */
     let check_payment_frequency = () => {
         let payment_frequency = document.querySelector('[name="payment_frequency"]:checked')?.value;
+        const all_frequencies = ['monthly', 'quarterly', 'biannual', 'annual', 'lifetime'];
 
-        switch(payment_frequency) {
-            case 'monthly':
+        // Hide all summary sections first
+        all_frequencies.forEach(freq => {
+            $(`#summary_payment_frequency_${freq}`).hide();
+        });
 
-                $('#summary_payment_frequency_monthly').show();
-                $('#summary_payment_frequency_annual').hide();
-                $('#summary_payment_frequency_lifetime').hide();
+        // Hide both payment type labels by default
+        $('#one_time_type_label').hide();
+        $('#recurring_type_label').hide();
 
-                if(altum.payment_type_one_time_enabled) {
-                    $('#one_time_type_label').show();
-                } else {
-                    $('#one_time_type_label').hide();
-                }
+        if(payment_frequency && all_frequencies.includes(payment_frequency)) {
+            $(`#summary_payment_frequency_${payment_frequency}`).show();
 
-                if(altum.payment_type_recurring_enabled) {
-                    $('#recurring_type_label').show();
-                } else {
-                    $('#recurring_type_label').hide();
-                }
-
-                break;
-
-            case 'annual':
-
-                $('#summary_payment_frequency_monthly').hide();
-                $('#summary_payment_frequency_annual').show();
-                $('#summary_payment_frequency_lifetime').hide();
-
-
-                if(altum.payment_type_one_time_enabled) {
-                    $('#one_time_type_label').show();
-                } else {
-                    $('#one_time_type_label').hide();
-                }
-
-                if(altum.payment_type_recurring_enabled) {
-                    $('#recurring_type_label').show();
-                } else {
-                    $('#recurring_type_label').hide();
-                }
-
-                break;
-
-            case 'lifetime':
-
-                $('#summary_payment_frequency_monthly').hide();
-                $('#summary_payment_frequency_annual').hide();
-                $('#summary_payment_frequency_lifetime').show();
-
-                /* Show only the one time payment option for the lifetime plan */
-                $('#recurring_type_label').hide();
+            if(payment_frequency === 'lifetime') {
+                // Only one-time option for lifetime
                 $('#one_time_type_label').show();
-
-                break;
+            } else {
+                // Show available payment types
+                if(altum.payment_type_one_time_enabled) {
+                    $('#one_time_type_label').show();
+                }
+                if(altum.payment_type_recurring_enabled) {
+                    $('#recurring_type_label').show();
+                }
+            }
         }
 
-        $('[name="payment_type"]').filter(':visible:first').click();
+        let default_payment_type = <?= json_encode(settings()->payment->default_payment_type ?? 'one_time') ?>;
+        if($(`#${default_payment_type}_type`).is(':visible')) {
+            $(`#${default_payment_type}_type`).click();
+        } else {
+            $('[name="payment_type"]').filter(':visible:first').click();
+        }
     }
 
     $('[name="payment_frequency"]').on('change', event => {
@@ -687,12 +773,18 @@
         }
 
         document.querySelectorAll(`[data-summary-payment-processor]:not([data-summary-payment-processor="${payment_processor}"])`).forEach(element => {
-           element.classList.add('d-none');
+            element.classList.add('d-none');
         });
 
         document.querySelector(`[data-summary-payment-processor="${payment_processor}"]`).classList.remove('d-none');
 
-        if(['offline_payment', 'coinbase', 'payu'].includes(payment_processor)) {
+        <?php
+        $one_time_payment_processors = array_keys(array_filter($data->payment_processors, function ($item) {
+            return $item['payment_type'] === ['one_time'];
+        }));
+        ?>
+        let one_time_payment_processors = <?= json_encode($one_time_payment_processors) ?>;
+        if(one_time_payment_processors.includes(payment_processor)) {
             $('#recurring_type_label').hide();
             $('#one_time_type_label').show();
         }
@@ -703,7 +795,12 @@
             $('#offline_payment_processor_wrapper').hide();
         }
 
-        $('[name="payment_type"]').filter(':visible:first').click();
+        let default_payment_type = <?= json_encode(settings()->payment->default_payment_type ?? 'one_time') ?>;
+        if($(`#${default_payment_type}_type`).is(':visible')) {
+            $(`#${default_payment_type}_type`).click();
+        } else {
+            $('[name="payment_type"]').filter(':visible:first').click();
+        }
     };
 
     $('[name="payment_processor"]').on('change', event => {
@@ -745,7 +842,7 @@
         let price = parseFloat(full_price);
 
         /* Display the price */
-        document.querySelector('#summary_plan_price').innerHTML = price;
+        document.querySelector('#summary_plan_price').innerHTML = nr(price, 2);
 
         /* Display taxes by default */
         document.querySelector('#summary_taxes').classList.remove('d-none');
@@ -803,7 +900,7 @@
             for(let row of altum.taxes) {
                 if(row.type == 'inclusive') continue;
 
-                let exclusive_tax = parseFloat((row.value_type == 'percentage' ? price_without_inclusive_taxes * (parseInt(row.value) / 100) : parseFloat(row.value)).toFixed(2));
+                let exclusive_tax = parseFloat((row.value_type == 'percentage' ? price_without_inclusive_taxes * (parseFloat(row.value) / 100) : parseFloat(row.value)).toFixed(2));
 
                 exclusive_taxes_array.push(exclusive_tax);
 
@@ -827,8 +924,44 @@
     }
 
     /* Select default values */
-    $('[name="payment_frequency"]:first').click();
-    $('[name="payment_processor"]:first').click();
-    $('[name="payment_type"]').filter(':visible:first').click();
+    if(!document.querySelector('[name="payment_processor"]:checked')) {
+        $('[name="payment_processor"]:first').click();
+    }
+
+    let default_payment_type = <?= json_encode(settings()->payment->default_payment_type ?? 'one_time') ?>;
+    if($(`#${default_payment_type}_type`).is(':visible')) {
+        $(`#${default_payment_type}_type`).click();
+    } else {
+        $('[name="payment_type"]').filter(':visible:first').click();
+    }
+
+    if(!document.querySelector('[name="payment_frequency"]:checked')) {
+        $('[name="payment_frequency"]:first').click();
+    }
+
+    check_payment_frequency();
+    check_payment_processor();
+    calculate_prices();
 </script>
+
+<?php if($data->payment_extra_data && $data->payment_extra_data['payment_processor'] == 'paddle'): ?>
+    <script src="https://cdn.paddle.com/paddle/paddle.js"></script>
+
+    <script>
+        Paddle.Setup({ vendor: <?= settings()->paddle->vendor_id ?> });
+
+        <?php if(settings()->paddle->mode == 'sandbox'): ?>
+        Paddle.Environment.set('<?= settings()->paddle->mode ?>');
+        <?php endif ?>
+
+        Paddle.Checkout.open({
+            override: "<?= $data->payment_extra_data['url'] ?>"
+        });
+    </script>
+
+<?php endif ?>
+
 <?php \Altum\Event::add_content(ob_get_clean(), 'javascript') ?>
+
+
+

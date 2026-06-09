@@ -1,24 +1,33 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Middlewares\Csrf;
+
+defined('ALTUMCODE') || die();
 
 class AdminAffiliatesWithdrawals extends Controller {
 
     public function index() {
 
         /* Prepare the filtering system */
-        $filters = (new \Altum\Filters(['is_paid', 'user_id'], [], ['amount', 'datetime']));
-        $filters->set_default_order_by('affiliate_withdrawal_id', 'DESC');
+        $filters = (new \Altum\Filters(['is_paid', 'user_id'], [], ['affiliate_withdrawal_id', 'amount', 'datetime']));
+        $filters->set_default_order_by('affiliate_withdrawal_id', $this->user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `affiliates_withdrawals` WHERE 1 = 1 {$filters->get_sql_where()}")->fetch_object()->total ?? 0;
@@ -28,7 +37,7 @@ class AdminAffiliatesWithdrawals extends Controller {
         $affiliates_withdrawals = [];
         $affiliates_withdrawals_result = database()->query("
             SELECT
-                `affiliates_withdrawals`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`
+                `affiliates_withdrawals`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`, `users`.`avatar` AS `user_avatar`
             FROM
                 `affiliates_withdrawals`
             LEFT JOIN
@@ -49,7 +58,7 @@ class AdminAffiliatesWithdrawals extends Controller {
         process_export_csv($affiliates_withdrawals, 'include', ['id', 'user_id', 'amount', 'note', 'is_paid', 'datetime']);
 
         /* Prepare the pagination view */
-        $pagination = (new \Altum\Views\View('partials/pagination', (array) $this))->run(['paginator' => $paginator]);
+        $pagination = (new \Altum\View('partials/admin_pagination', (array) $this))->run(['paginator' => $paginator]);
 
         /* Main View */
         $data = [
@@ -58,7 +67,7 @@ class AdminAffiliatesWithdrawals extends Controller {
             'filters' => $filters
         ];
 
-        $view = new \Altum\Views\View('admin/affiliates-withdrawals/index', (array) $this);
+        $view = new \Altum\View('admin/affiliates-withdrawals/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 
@@ -71,8 +80,8 @@ class AdminAffiliatesWithdrawals extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
@@ -81,7 +90,7 @@ class AdminAffiliatesWithdrawals extends Controller {
             db()->where('affiliate_withdrawal_id', $affiliate_withdrawal_id)->delete('affiliates_withdrawals');
 
             /* Set a nice success message */
-            Alerts::add_success(language()->global->success_message->delete2);
+            Alerts::add_success(l('global.success_message.delete2'));
 
         }
 
@@ -94,8 +103,8 @@ class AdminAffiliatesWithdrawals extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
             redirect('admin/affiliates-withdrawals');
         }
 
@@ -106,7 +115,7 @@ class AdminAffiliatesWithdrawals extends Controller {
             $affiliate_withdrawal->affiliate_commissions_ids = json_decode($affiliate_withdrawal->affiliate_commissions_ids);
 
             /* Get the user that made the withdrawal request */
-            $user = db()->where('user_id', $affiliate_withdrawal->user_id)->getOne('users', ['user_id', 'email', 'name', 'language']);
+            $user = db()->where('user_id', $affiliate_withdrawal->user_id)->getOne('users', ['user_id', 'email', 'name', 'language', 'anti_phishing_code']);
 
             /* Update commissions */
             db()->where('affiliate_commission_id', $affiliate_withdrawal->affiliate_commissions_ids, 'IN')->update('affiliates_commissions', ['is_withdrawn' => 1]);
@@ -114,26 +123,23 @@ class AdminAffiliatesWithdrawals extends Controller {
             /* Update the affiliate withdrawal */
             db()->where('affiliate_withdrawal_id', $affiliate_withdrawal_id)->update('affiliates_withdrawals', ['is_paid' => 1]);
 
-            /* Get the language for the user */
-            $language = language($user->language);
-
             /* Prepare the email */
             $email_template = get_email_template(
                 [],
-                $language->global->emails->user_affiliate_withdrawal_approved->subject,
+                l('global.emails.user_affiliate_withdrawal_approved.subject', $user->language),
                 [
                     '{{NAME}}' => $user->name,
                     '{{AMOUNT}}' => nr($affiliate_withdrawal->amount, 2),
-                    '{{CURRENCY}}' => settings()->payment->currency,
+                    '{{CURRENCY}}' => settings()->payment->default_currency,
                 ],
-                $language->global->emails->user_affiliate_withdrawal_approved->body
+                l('global.emails.user_affiliate_withdrawal_approved.body', $user->language)
             );
 
             /* Send email notification */
-            send_mail($user->email, $email_template->subject, $email_template->body);
+            send_mail($user->email, $email_template->subject, $email_template->body, ['anti_phishing_code' => $user->anti_phishing_code, 'language' => $user->language]);
 
             /* Set a nice success message */
-            Alerts::add_success(language()->admin_affiliate_withdrawal_approve_modal->success_message);
+            Alerts::add_success(l('admin_affiliate_withdrawal_approve_modal.success_message'));
 
         }
 

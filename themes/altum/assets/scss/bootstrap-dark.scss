@@ -8,16 +8,19 @@ $primary-400: hsl(179, 45%, 39%);
 $primary-300: hsl(181, 41%, 33%);
 $primary-200: hsl(183, 30%, 27%);
 $primary-100: hsl(185, 25%, 23%);
-$gray-900: hsl(204, 0%, 95%) !default;
-$gray-800: hsl(210, 0%, 86%) !default;
-$gray-700: hsl(214, 0%, 74%) !default;
-$gray-600: hsl(211, 0%, 67%) !default;
-$gray-500: hsl(214, 0%, 50%) !default;
-$gray-400: hsl(216, 0%, 39%) !default;
-$gray-300: hsl(218, 0%, 25%) !default;
-$gray-200: hsl(218, 0%, 19%) !default;
-$gray-100: hsl(220, 0%, 10%) !default;
-$gray-50: hsl(220, 0%, 7%) !default;
+
+$gray-900: hsl(204, 12%, 95%) !default;
+$gray-800: hsl(210, 12%, 86%) !default;
+$gray-700: hsl(214, 12%, 74%) !default;
+$gray-600: hsl(211, 12%, 67%) !default;
+$gray-500: hsl(214, 12%, 50%) !default;
+$gray-400: hsl(216, 12%, 43%) !default;
+$gray-300: hsl(218, 12%, 27%) !default;
+$gray-200: hsl(218, 12%, 21%) !default;
+$gray-100: hsl(220, 12%, 11%) !default;
+$gray-50: hsl(220, 12%, 6%) !default;
+
+/* :) */
 
 $theme-colors: (
     "gray-50": $gray-50,
@@ -57,13 +60,15 @@ $spacers: (
 );
 
 /* Font */
-$font-family-sans-serif: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 $font-weight-bold: 500;
 
 /* Overriding */
 $white: hsl(210, 7%, 8%);
 $black: #fff;
-$text-muted: $gray-400;
+$text-muted: $gray-500;
+$border-radius: .35rem;
+$border-radius-lg: $border-radius;
+$border-radius-sm: $border-radius;
 
 $body-bg: hsl(0, 0%, 5%);
 $body-color: $gray-800;
@@ -73,18 +78,33 @@ $nav-pills-link-active-color: $black;
 $yiq-text-dark: $gray-100;
 $yiq-text-light: $black;
 
-$code-color: $primary;
 $link-color: $gray-800;
-$btn-border-width: 0px;
 $modal-backdrop-bg: black;
+
+/* Code */
+$code-color: $primary;
+
+/* Dropdown */
+$dropdown-padding-x: .45rem;
+$dropdown-padding-y: .45rem;
+$dropdown-item-padding-y: .5rem;
+$dropdown-border-color: $gray-100;
+$dropdown-divider-bg: $gray-100;
 
 /* Inputs */
 $input-border-color: $gray-200;
 $input-color: $gray-600;
+$input-placeholder-color: $gray-500;
+$form-group-margin-bottom: 1.5rem;
+$input-btn-padding-y: .5rem;
+$input-font-size: .9rem;
 
 /* Cards */
-$card-border-width: 2px;
-$card-border-color: $gray-200;
+$card-border-width: 1px;
+$card-border-color: $gray-100;
+
+/* Alerts */
+$alert-border-width: 1px;
 
 /* Shadows */
 $box-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
@@ -97,17 +117,33 @@ $box-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
 /* Blockquote footer */
 $blockquote-small-color: $gray-800;
 
+/* Small font size */
+$small-font-size: 80%;
+
+/* Tooltips */
+$tooltip-padding-y: .6rem;
+$tooltip-padding-x: .9rem;
+
+/* Navbar color contrast compliance fixes */
+$navbar-dark-color:                 $gray-600;
+$navbar-dark-hover-color:           $gray-700;
+$navbar-light-color:                $gray-600;
+$navbar-light-hover-color:          $gray-700;
+
+/* Improve green color */
+$green: #5ec269;
+
 @import "./bootstrap/bootstrap";
 
-/* a */
-a:not(.dropdown-item):not(.btn):not(.nav-link) {
-    transition: color .3s linear !important;
+/* Forms */
+label {
+    font-size: .9rem;
+    font-weight: 500;
+    margin-bottom: .375rem;
 }
-
 
 /* Inputs */
 .form-control {
-    font-size: 0.9rem;
     transition: border .3s linear;
 }
 
@@ -129,9 +165,13 @@ a:not(.dropdown-item):not(.btn):not(.nav-link) {
     display:none;
 }
 
-.dropdown-menu {
-    box-shadow: $box-shadow-lg;
-}
+/* Gap utilities */
+.gap-0 { gap: 0 !important; }
+.gap-1 { gap: 0.25rem !important; }
+.gap-2 { gap: 0.5rem !important; }
+.gap-3 { gap: 1rem !important; }
+.gap-4 { gap: 1.5rem !important; }
+.gap-5 { gap: 3rem !important; }
 
 /* Animate dropdown menu */
 .dropdown .dropdown-menu{
@@ -155,18 +195,47 @@ a:not(.dropdown-item):not(.btn):not(.nav-link) {
 code {
     background: $primary-100;
     border-radius: $border-radius;
-    padding: .15rem;
+    padding: .15rem .4rem;
 }
 
 /* Buttons */
 .btn {
     border-style: solid;
 }
+.btn:not([class*="outline"]) {
+    border-color: transparent;
+}
+
+/* D flex text truncate fix */
+.min-width-0 {
+    min-width: 0;
+}
+
+/* Tooltip fix */
+.tooltip { top: 0; }
+
+/* Custom switches */
+.custom-control-label::before {
+    border: 0;
+    background: #{$gray-200};
+}
+.custom-control-input[disabled]~.custom-control-label::before, .custom-control-input:disabled~.custom-control-label::before {
+    background: #{$gray-300};
+}
 
 /* Extra variables */
 :root {
+    color-scheme: dark;
     --black: #{$black};
     --body-bg: #{$body-bg};
     --body-color: #{$body-color};
     --footer-bg: hsl(210, 7%, 8%);
+    --border-radius: #{$border-radius};
+    --input-border-color: #{$input-border-color};
+    --input-color: #{$input-color};
+    --input-placeholder-color: #{$input-placeholder-color};
+    --input-padding-y: #{$input-btn-padding-y};
+    --input-padding-x: #{$input-btn-padding-x};
+    --input-font-size: #{$input-font-size};
+    --card-padding: #{$card-spacer-x};
 }

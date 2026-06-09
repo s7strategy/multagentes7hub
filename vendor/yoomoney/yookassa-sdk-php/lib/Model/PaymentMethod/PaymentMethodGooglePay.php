@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -37,6 +37,6 @@ class PaymentMethodGooglePay extends AbstractPaymentMethod
 {
     public function __construct()
     {
-        $this->_setType(PaymentMethodType::GOOGLE_PAY);
+        $this->setType(PaymentMethodType::GOOGLE_PAY);
     }
 }

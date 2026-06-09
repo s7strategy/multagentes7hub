@@ -1,17 +1,24 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Database\Database;
-use Altum\Middlewares\Csrf;
+
+defined('ALTUMCODE') || die();
 
 class AdminTaxUpdate extends Controller {
 
@@ -29,8 +36,8 @@ class AdminTaxUpdate extends Controller {
 
             //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-            if(!Csrf::check()) {
-                Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+            if(!\Altum\Csrf::check()) {
+                Alerts::add_error(l('global.error_message.invalid_csrf_token'));
             }
 
             if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
@@ -39,7 +46,7 @@ class AdminTaxUpdate extends Controller {
 //                db()->where('tax_id', $tax_id)->update('taxes', []);
 //
 //                /* Set a nice success message */
-//                Alerts::add_success(sprintf(language()->global->success_message->update1, '<strong>' . htmlspecialchars($_POST['name']) . '</strong>'));
+//                Alerts::add_success(sprintf(l('global.success_message.update1'), '<strong>' . $_POST['name'] . '</strong>'));
 
                 /* Refresh the page */
                 redirect('admin/tax-update/' . $tax_id);
@@ -54,7 +61,7 @@ class AdminTaxUpdate extends Controller {
             'tax'          => $tax,
         ];
 
-        $view = new \Altum\Views\View('admin/tax-update/index', (array) $this);
+        $view = new \Altum\View('admin/tax-update/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 

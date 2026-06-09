@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +34,7 @@ use YooKassa\Model\PaymentMethodType;
 
 /**
  * PaymentDataMobileBalance
- * Платежные данные для проведения оплаты Qiwi.
+ * Платежные данные для проведения оплаты балансом телефона.
  * @property string $phone
  */
 class PaymentDataMobileBalance extends AbstractPaymentData
@@ -47,7 +47,7 @@ class PaymentDataMobileBalance extends AbstractPaymentData
 
     public function __construct()
     {
-        $this->_setType(PaymentMethodType::MOBILE_BALANCE);
+        $this->setType(PaymentMethodType::MOBILE_BALANCE);
     }
 
     /**
@@ -72,12 +72,18 @@ class PaymentDataMobileBalance extends AbstractPaymentData
                 $this->_phone = (string)$value;
             } else {
                 throw new InvalidPropertyValueException(
-                    'Invalid phone value', 0, 'PaymentDataMobileBalance.phone', $value
+                    'Invalid phone value',
+                    0,
+                    'PaymentDataMobileBalance.phone',
+                    $value
                 );
             }
         } else {
             throw new InvalidPropertyValueTypeException(
-                'Invalid phone value type', 0, 'PaymentDataMobileBalance.phone', $value
+                'Invalid phone value type',
+                0,
+                'PaymentDataMobileBalance.phone',
+                $value
             );
         }
     }

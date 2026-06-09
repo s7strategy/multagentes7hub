@@ -1,16 +1,24 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Models\Payments;
-use Altum\Models\User;
+
+defined('ALTUMCODE') || die();
 
 class WebhookStripe extends Controller {
 
@@ -18,45 +26,34 @@ class WebhookStripe extends Controller {
 
         /* Initiate Stripe */
         \Stripe\Stripe::setApiKey(settings()->stripe->secret_key);
+        \Stripe\Stripe::setApiVersion('2023-10-16');
 
         $payload = @file_get_contents('php://input');
         $sig_header = $_SERVER['HTTP_STRIPE_SIGNATURE'];
-        $event = null;
 
         try {
-            $event = \Stripe\Webhook::constructEvent(
-                $payload, $sig_header, settings()->stripe->webhook_secret
-            );
-        } catch(\UnexpectedValueException $e) {
+            $event = \Stripe\Webhook::constructEvent($payload, $sig_header, settings()->stripe->webhook_secret);
+        } catch(\Exception $exception) {
             /* Invalid payload */
-            echo $e->getMessage();
-            http_response_code(400);
-            die();
-        } catch(\Stripe\Exception\SignatureVerificationException $e) {
-            /* Invalid signature */
-            echo $e->getMessage();
-            http_response_code(400);
-            die();
+            echo $exception->getMessage(); http_response_code(400); die();
         }
 
         if(!in_array($event->type, ['invoice.paid', 'checkout.session.completed'])) {
-            die();
+            die('Event type not needed to be handled, returning ok.');
         }
 
         $session = $event->data->object;
-
         $external_payment_id = $session->id;
-        $payer_id = $session->customer;
-        $payer_object = \Stripe\Customer::retrieve($payer_id);
-        $payer_email = $payer_object->email;
-        $payer_name = $payer_object->name;
 
         switch($event->type) {
             /* Handling recurring payments */
             case 'invoice.paid':
 
-                $payment_total = in_array(settings()->payment->currency, ['MGA', 'BIF', 'CLP', 'PYG', 'DJF', 'RWF', 'GNF', 'UGX', 'JPY', 'VND', 'VUV', 'XAF', 'KMF', 'KRW', 'XOF', 'XPF']) ? $session->amount_paid : $session->amount_paid / 100;
+                $payer_email = $session->customer_email;
+                $payer_name = $session->customer_name;
+
                 $payment_currency = mb_strtoupper($session->currency);
+                $payment_total = in_array($payment_currency, ['MGA', 'BIF', 'CLP', 'PYG', 'DJF', 'RWF', 'GNF', 'UGX', 'JPY', 'VND', 'VUV', 'XAF', 'KMF', 'KRW', 'XOF', 'XPF']) ? $session->amount_paid : $session->amount_paid / 100;
 
                 /* Process meta data */
                 $metadata = $session->lines->data[0]->metadata;
@@ -83,8 +80,11 @@ class WebhookStripe extends Controller {
                     die();
                 }
 
-                $payment_total = in_array(settings()->payment->currency, ['MGA', 'BIF', 'CLP', 'PYG', 'DJF', 'RWF', 'GNF', 'UGX', 'JPY', 'VND', 'VUV', 'XAF', 'KMF', 'KRW', 'XOF', 'XPF']) ? $session->amount_total : $session->amount_total / 100;
+                $payer_email = $session->customer_details->email;
+                $payer_name = $session->customer_details->name;
+
                 $payment_currency = mb_strtoupper($session->currency);
+                $payment_total = in_array($payment_currency, ['MGA', 'BIF', 'CLP', 'PYG', 'DJF', 'RWF', 'GNF', 'UGX', 'JPY', 'VND', 'VUV', 'XAF', 'KMF', 'KRW', 'XOF', 'XPF']) ? $session->amount_total : $session->amount_total / 100;
 
                 /* Process meta data */
                 $metadata = $session->metadata;

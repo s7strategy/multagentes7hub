@@ -3,31 +3,18 @@
 <?php ob_start() ?>
 <div class="card mb-5">
     <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-link fa-xs text-muted"></i> <?= language()->admin_statistics->links->shortened_links->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['shortened_links']) ?></span> <?= language()->admin_statistics->links->shortened_links->chart ?>
+        <div class="d-flex justify-content-between mb-4">
+            <h2 class="h4 text-truncate mb-0"><i class="fas fa-fw fa-link fa-xs text-primary-900 mr-2"></i> <?= l('links.menu.link') ?></h2>
+
+            <div>
+                <span class="badge <?= $data->total['links'] > 0 ? 'badge-success' : 'badge-secondary' ?>"><?= ($data->total['links'] > 0 ? '+' : null) . nr($data->total['links']) ?></span>
             </div>
         </div>
 
-        <div class="chart-container">
-            <canvas id="shortened_links"></canvas>
+        <div class="chart-container <?= $data->total['links'] ? null : 'd-none' ?>">
+            <canvas id="links"></canvas>
         </div>
-    </div>
-</div>
-
-<div class="card mb-5">
-    <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-hashtag fa-xs text-muted"></i> <?= language()->admin_statistics->links->biolink_links->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['biolink_links']) ?></span> <?= language()->admin_statistics->links->biolink_links->chart ?>
-            </div>
-        </div>
-
-        <div class="chart-container">
-            <canvas id="biolink_links"></canvas>
-        </div>
+        <?= $data->total['links'] ? null : include_view(THEME_PATH . 'views/partials/no_chart_data.php', ['has_wrapper' => false]); ?>
     </div>
 </div>
 <?php $html = ob_get_clean() ?>
@@ -38,41 +25,19 @@
     let color_gradient = null;
 
     /* Prepare chart */
-    let shortened_links_chart = document.getElementById('shortened_links').getContext('2d');
-    color_gradient = shortened_links_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)');
+    let links_chart = document.getElementById('links').getContext('2d');
+    color_gradient = links_chart.createLinearGradient(0, 0, 0, 250);
+    color_gradient.addColorStop(0, set_hex_opacity(color, 0.1));
+    color_gradient.addColorStop(1, set_hex_opacity(color, 0.025));
 
     /* Display chart */
-    new Chart(shortened_links_chart, {
+    new Chart(links_chart, {
         type: 'line',
         data: {
-            labels: <?= $data->shortened_links_chart['labels'] ?>,
+            labels: <?= $data->links_chart['labels'] ?>,
             datasets: [{
-                label: <?= json_encode(language()->admin_statistics->links->shortened_links->chart) ?>,
-                data: <?= $data->shortened_links_chart['shortened_links'] ?? '[]' ?>,
-                backgroundColor: color_gradient,
-                borderColor: color,
-                fill: true
-            }]
-        },
-        options: chart_options
-    });
-
-    /* Prepare chart */
-    let biolink_links_chart = document.getElementById('biolink_links').getContext('2d');
-    color_gradient = biolink_links_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)');
-
-    /* Display chart */
-    new Chart(biolink_links_chart, {
-        type: 'line',
-        data: {
-            labels: <?= $data->biolink_links_chart['labels'] ?>,
-            datasets: [{
-                label: <?= json_encode(language()->admin_statistics->links->biolink_links->chart) ?>,
-                data: <?= $data->biolink_links_chart['biolink_links'] ?? '[]' ?>,
+                label: <?= json_encode(l('links.menu.link')) ?>,
+                data: <?= $data->links_chart['links'] ?? '[]' ?>,
                 backgroundColor: color_gradient,
                 borderColor: color,
                 fill: true

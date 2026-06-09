@@ -2,7 +2,8 @@
 
 namespace SVG\Rasterization\Renderers;
 
-use SVG\Rasterization\SVGRasterizer;
+use SVG\Fonts\FontRegistry;
+use SVG\Rasterization\Transform\Transform;
 
 /**
  * This renderer can draw straight lines. Filling is not supported.
@@ -18,23 +19,28 @@ class LineRenderer extends MultiPassRenderer
     /**
      * @inheritdoc
      */
-    protected function prepareRenderParams(SVGRasterizer $rasterizer, array $options)
+    protected function prepareRenderParams(array $options, Transform $transform, ?FontRegistry $fontRegistry): ?array
     {
-        $offsetX = $rasterizer->getOffsetX();
-        $offsetY = $rasterizer->getOffsetY();
+        $x1 = $options['x1'];
+        $y1 = $options['y1'];
+        $transform->map($x1, $y1);
 
-        return array(
-            'x1' => self::prepareLengthX($options['x1'], $rasterizer) + $offsetX,
-            'y1' => self::prepareLengthY($options['y1'], $rasterizer) + $offsetY,
-            'x2' => self::prepareLengthX($options['x2'], $rasterizer) + $offsetX,
-            'y2' => self::prepareLengthY($options['y2'], $rasterizer) + $offsetY,
-        );
+        $x2 = $options['x2'];
+        $y2 = $options['y2'];
+        $transform->map($x2, $y2);
+
+        return [
+            'x1' => $x1,
+            'y1' => $y1,
+            'x2' => $x2,
+            'y2' => $y2,
+        ];
     }
 
     /**
      * @inheritdoc
      */
-    protected function renderFill($image, array $params, $color)
+    protected function renderFill($image, $params, int $color): void
     {
         // can't fill
     }
@@ -42,9 +48,9 @@ class LineRenderer extends MultiPassRenderer
     /**
      * @inheritdoc
      */
-    protected function renderStroke($image, array $params, $color, $strokeWidth)
+    protected function renderStroke($image, $params, int $color, float $strokeWidth): void
     {
-        imagesetthickness($image, $strokeWidth);
+        imagesetthickness($image, round($strokeWidth));
         imageline($image, $params['x1'], $params['y1'], $params['x2'], $params['y2'], $color);
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -146,13 +146,12 @@ abstract class AbstractPaymentResponse extends Payment implements PaymentInterfa
                         $confirmation->setReturnUrl($sourceArray['confirmation']['return_url']);
                     }
                     break;
-
             }
 
             if (isset($confirmation)) {
                 $this->setConfirmation($confirmation);
             } else {
-                throw new InvalidArgumentException('confirmation type '.$confirmationType.' is incorrect');
+                throw new InvalidArgumentException('confirmation type ' . $confirmationType . ' is incorrect');
             }
         }
         if (!empty($sourceArray['refunded_amount'])) {
@@ -175,10 +174,7 @@ abstract class AbstractPaymentResponse extends Payment implements PaymentInterfa
             $this->setCancellationDetails(new CancellationDetails($party, $reason));
         }
         if (!empty($sourceArray['authorization_details'])) {
-            $authorizationDetails = $sourceArray['authorization_details'];
-            $rrn                  = isset($authorizationDetails['rrn']) ? $authorizationDetails['rrn'] : null;
-            $authCode             = isset($authorizationDetails['auth_code']) ? $authorizationDetails['auth_code'] : null;
-            $this->setAuthorizationDetails(new AuthorizationDetails($rrn, $authCode));
+            $this->setAuthorizationDetails(new AuthorizationDetails($sourceArray['authorization_details']));
         }
         if (!empty($sourceArray['transfers'])) {
             $transfers = array();

@@ -2,7 +2,8 @@
 
 namespace SVG\Rasterization\Renderers;
 
-use SVG\Rasterization\SVGRasterizer;
+use SVG\Fonts\FontRegistry;
+use SVG\Rasterization\Transform\Transform;
 
 /**
  * This renderer can draw rectangles.
@@ -20,31 +21,31 @@ class RectRenderer extends MultiPassRenderer
     /**
      * @inheritdoc
      */
-    protected function prepareRenderParams(SVGRasterizer $rasterizer, array $options)
+    protected function prepareRenderParams(array $options, Transform $transform, ?FontRegistry $fontRegistry): ?array
     {
-        $w  = self::prepareLengthX($options['width'], $rasterizer);
-        $h  = self::prepareLengthY($options['height'], $rasterizer);
+        $w = $options['width'];
+        $h = $options['height'];
+        $transform->resize($w, $h);
 
         if ($w <= 0 || $h <= 0) {
-            return array('empty' => true);
+            return null;
         }
 
-        $x1 = self::prepareLengthX($options['x'], $rasterizer) + $rasterizer->getOffsetX();
-        $y1 = self::prepareLengthY($options['y'], $rasterizer) + $rasterizer->getOffsetY();
+        $x1 = $options['x'] ?? 0;
+        $y1 = $options['y'] ?? 0;
+        $transform->map($x1, $y1);
 
-        // corner radiuses may at least be (width-1)/2 pixels long.
-        // anything larger than that and the circles start expanding beyond
-        // the rectangle.
-        // when width=0 or height=0, no radiuses should be painted - the order
-        // of the ifs will take care of this.
-        $rx = empty($options['rx']) ? 0 : self::prepareLengthX($options['rx'], $rasterizer);
+        // Corner radii may at most be (width-1)/2 pixels long.
+        // Anything larger than that and the circles start expanding beyond the rectangle.
+        $rx = empty($options['rx']) ? 0 : $options['rx'];
+        $ry = empty($options['ry']) ? 0 : $options['ry'];
+        $transform->resize($rx, $ry);
         if ($rx > ($w - 1) / 2) {
             $rx = floor(($w - 1) / 2);
         }
         if ($rx < 0) {
             $rx = 0;
         }
-        $ry = empty($options['ry']) ? 0 : self::prepareLengthY($options['ry'], $rasterizer);
         if ($ry > ($h - 1) / 2) {
             $ry = floor(($h - 1) / 2);
         }
@@ -52,27 +53,22 @@ class RectRenderer extends MultiPassRenderer
             $ry = 0;
         }
 
-        return array(
-            'empty' => false,
+        return [
             'x1' => $x1,
             'y1' => $y1,
             'x2' => $x1 + $w - 1,
             'y2' => $y1 + $h - 1,
             'rx' => $rx,
             'ry' => $ry,
-        );
+        ];
     }
 
     /**
      * @inheritdoc
      */
-    protected function renderFill($image, array $params, $color)
+    protected function renderFill($image, $params, int $color): void
     {
-        if ($params['empty']) {
-            return;
-        }
-
-        if ($params['rx'] !== 0 || $params['ry'] !== 0) {
+        if ($params['rx'] != 0 || $params['ry'] != 0) {
             $this->renderFillRounded($image, $params, $color);
             return;
         }
@@ -87,7 +83,7 @@ class RectRenderer extends MultiPassRenderer
         );
     }
 
-    private function renderFillRounded($image, array $params, $color)
+    private function renderFillRounded($image, array $params, int $color): void
     {
         $x1 = $params['x1'];
         $y1 = $params['y1'];
@@ -130,15 +126,11 @@ class RectRenderer extends MultiPassRenderer
     /**
      * @inheritdoc
      */
-    protected function renderStroke($image, array $params, $color, $strokeWidth)
+    protected function renderStroke($image, $params, int $color, float $strokeWidth): void
     {
-        if ($params['empty']) {
-            return;
-        }
+        imagesetthickness($image, round($strokeWidth));
 
-        imagesetthickness($image, $strokeWidth);
-
-        if ($params['rx'] !== 0 || $params['ry'] !== 0) {
+        if ($params['rx'] != 0 || $params['ry'] != 0) {
             $this->renderStrokeRounded($image, $params, $color, $strokeWidth);
             return;
         }
@@ -194,7 +186,7 @@ class RectRenderer extends MultiPassRenderer
         );
     }
 
-    private function renderStrokeRounded($image, array $params, $color, $strokeWidth)
+    private function renderStrokeRounded($image, array $params, int $color, float $strokeWidth): void
     {
         $x1 = $params['x1'];
         $y1 = $params['y1'];

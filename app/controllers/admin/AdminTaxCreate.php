@@ -1,17 +1,24 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Database\Database;
-use Altum\Middlewares\Csrf;
+
+defined('ALTUMCODE') || die();
 
 class AdminTaxCreate extends Controller {
 
@@ -19,18 +26,18 @@ class AdminTaxCreate extends Controller {
 
         if(!empty($_POST)) {
             /* Filter some the variables */
-            $_POST['name'] = Database::clean_string($_POST['name']);
-            $_POST['description'] = Database::clean_string($_POST['description']);
-            $_POST['value'] = (int) $_POST['value'];
-            $_POST['value_type'] = in_array($_POST['value_type'], ['percentage', 'fixed']) ? Database::clean_string($_POST['value_type']) : 'fixed';
-            $_POST['type'] = in_array($_POST['type'], ['inclusive', 'exclusive']) ? Database::clean_string($_POST['type']) : 'inclusive';
-            $_POST['billing_type'] = in_array($_POST['billing_type'], ['personal', 'business', 'both']) ? Database::clean_string($_POST['billing_type']) : 'both';
-            $_POST['countries'] = isset($_POST['countries']) ? Database::clean_array($_POST['countries']) : null;
+            $_POST['name'] = input_clean($_POST['name'], 64);
+            $_POST['description'] = input_clean($_POST['description'], 256);
+            $_POST['value'] = (float) $_POST['value'];
+            $_POST['value_type'] = in_array($_POST['value_type'], ['percentage', 'fixed']) ? input_clean($_POST['value_type']) : 'fixed';
+            $_POST['type'] = in_array($_POST['type'], ['inclusive', 'exclusive']) ? input_clean($_POST['type']) : 'inclusive';
+            $_POST['billing_type'] = in_array($_POST['billing_type'], ['personal', 'business', 'both']) ? input_clean($_POST['billing_type']) : 'both';
+            $_POST['countries'] = isset($_POST['countries']) ? array_query_clean($_POST['countries']) : null;
 
             //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-            if(!Csrf::check()) {
-                Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+            if(!\Altum\Csrf::check()) {
+                Alerts::add_error(l('global.error_message.invalid_csrf_token'));
             }
 
             if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
@@ -44,11 +51,11 @@ class AdminTaxCreate extends Controller {
                     'type' => $_POST['type'],
                     'billing_type' => $_POST['billing_type'],
                     'countries' => json_encode($_POST['countries']),
-                    'datetime' => \Altum\Date::$date,
+                    'datetime' => get_date(),
                 ]);
 
                 /* Set a nice success message */
-                Alerts::add_success(sprintf(language()->global->success_message->create1, '<strong>' . htmlspecialchars($_POST['name']) . '</strong>'));
+                Alerts::add_success(sprintf(l('global.success_message.create1'), '<strong>' . $_POST['name'] . '</strong>'));
 
                 redirect('admin/taxes');
             }
@@ -57,7 +64,7 @@ class AdminTaxCreate extends Controller {
         /* Main View */
         $data = [];
 
-        $view = new \Altum\Views\View('admin/tax-create/index', (array) $this);
+        $view = new \Altum\View('admin/tax-create/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 

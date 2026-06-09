@@ -1,22 +1,32 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
-namespace Altum\Database;
+namespace Altum;
+
+defined('ALTUMCODE') || die();
 
 class Database {
 
-    public static $database;
-    public static $db;
+    public static $database = null;
+    public static $db = null;
 
     public static function initialize() {
+        mysqli_report(MYSQLI_REPORT_OFF);
 
-        self::$database = new \mysqli(
+        self::$database = @new \mysqli(
             DATABASE_SERVER,
             DATABASE_USERNAME,
             DATABASE_PASSWORD,
@@ -25,7 +35,22 @@ class Database {
 
         /* Debugging */
         if(self::$database->connect_error) {
-            die('The connection to the database failed ! Please edit the "/config.php" file and make sure your database connection details are correct!');
+            include THEME_PATH . 'views/partials/database_error.php';
+
+            echo '<div>';
+            //echo '<a href="https://altumcode.com/" target="_blank"><img src="https://altumcode.com/themes/altum/assets/images/altumcode.svg" class="altumcode-logo" alt="altumcode logo" loading="lazy" /></a>';
+            echo '<h1 class="text-white">Database connection issues</h1>';
+            /* Make sure script is actually installed */
+            if(empty(DATABASE_SERVER) && empty(DATABASE_USERNAME) && empty(DATABASE_PASSWORD) && empty(DATABASE_NAME) && !file_exists(ROOT_PATH . 'install/installed')) {
+                echo '<p>Empty database configuration file (config.php).</p>';
+                echo '<p>Did you run the installer (/install path) of ' . PRODUCT_NAME . '?</p>';
+            } else {
+                echo '<p>Our database is having some issues.</p>';
+                echo '<p>We are actively working on fixing the issue.</p>';
+            }
+            //echo '<p class="buttons"><smalsl><a href="' . PRODUCT_DOCUMENTATION_URL .'" target="_blank">📜 Read documentation</a> &nbsp;&bullet;&nbsp; <a href="https://altumcode.com/contact" target="_blank">📧 Contact support</a></smalsl></p>';
+            echo '</div>';
+            die();
         }
 
         /* Mysql profiling */
@@ -42,118 +67,19 @@ class Database {
     }
 
     public static function initialize_helper() {
-        self::$db = new \MysqliDb (self::$database);
+        self::$db = new \Altum\Helpers\MysqliDb(self::$database);
         self::$db->returnType = 'object';
     }
 
-    public static function get($what, $from, Array $conditions = [], $order = false, $clean = true) {
-
-        $what = ($what == '*') ? '*' : '`' . implode('`, `', $what) . '`';
-        $from = '`' . $from . '`';
-        $where = [];
-
-        foreach($conditions as $key => $value) {
-            $value = ($clean) ? self::clean_string($value) : $value;
-            $where[] = '`' . $key . '` = \'' . $value . '\'';
-        }
-        $where = implode(' AND ', $where);
-
-        $order_by = ($order) ? 'ORDER BY ' . $order : null;
-
-        $result = self::$database->query("SELECT {$what} FROM {$from} WHERE {$where} {$order_by}");
-
-        return ($result->num_rows) ? $result->fetch_object() : false;
-
-    }
-
-    public static function simple_get($raw_what, $from, Array $conditions, $clean = true) {
-
-        $what = '`' . $raw_what . '`';
-
-        $from = '`' . $from . '`';
-
-        $where = [];
-        foreach($conditions as $key => $value) {
-            $value = ($clean) ? self::clean_string($value) : $value;
-            $where[] = '`' . $key . '` = \'' . $value . '\'';
-        }
-        $where = implode(' AND ', $where);
-
-        $result = self::$database->query("SELECT {$what} FROM {$from} WHERE {$where}");
-        $data = $result->fetch_object();
-
-        return ($result->num_rows) ? $data->{$raw_what} : false;
-
-    }
-
-    public static function exists($what, $from, $conditions) {
-
-        $what = (!is_array($what)) ? '`' . $what . '`' : '`' . implode('`, `', $what) . '`';
-        $from = '`' . $from . '`';
-        $where = [];
-
-        foreach($conditions as $key => $value) $where[] = '`' . $key . '` = \'' . $value . '\'';
-        $where = implode(' AND ', $where);
-
-
-        $result = self::$database->query("SELECT {$what} FROM {$from} WHERE {$where}");
-
-        return ($result->num_rows) ? $result->num_rows : false;
-
-    }
-
-    public static function update($what, $fields = [], $conditions = []) {
-
-        $what = '`' . $what . '`';
-        $parameters = [];
-        $where = [];
-
-        foreach($fields as $key => $value) $parameters[] = '`' . $key . '` = \'' . $value . '\'';
-        $parameters = implode(', ', $parameters);
-
-        foreach($conditions as $key => $value) $where[] = '`' . $key . '` = \'' . $value . '\'';
-        $where = implode(' AND ', $where);
-
-
-        return self::$database->query("UPDATE {$what} SET {$parameters} WHERE {$where}");
-
-    }
-
-    public static function insert($table, $data = [], $clean = true) {
-
-        $parameters = [];
-        $values = [];
-
-        foreach($data as $key => $value) {
-            $parameters[] = $key;
-            $values[] = ($clean) ? self::clean_string($value) : $value;
-        }
-
-        $parameters_string = '`' . implode('`, `', $parameters) . '`';
-        $values_string = '\'' . implode('\', \'', $values) . '\'';
-
-        return self::$database->query("INSERT INTO `{$table}` ({$parameters_string}) VALUES ({$values_string})");
-    }
-
-    public static function clean_string($data) {
-        return self::$database->escape_string(filter_var($data, FILTER_SANITIZE_STRING));
-    }
-
-    public static function clean_array(Array $data) {
-        foreach($data as $key => $value) {
-            $data[$key] = self::clean_string($value);
-        }
-
-        return $data;
-    }
-
     public static function close() {
+
+        if(!self::$database) return;
 
         if(MYSQL_DEBUG) {
             $result = self::$database->query("show profiles");
 
             while($profile = $result->fetch_object()) {
-                echo $profile->Query_ID . ' - ' . round($profile->Duration, 4) * 1000 . ' ms - ' . $profile->Query . '<br />';
+                echo $profile->Query_ID . ' - ' . round($profile->Duration, 10)  . ' s - ' . $profile->Query . '<br />';
             }
         }
 

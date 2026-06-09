@@ -1,22 +1,25 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
-use Altum\Alerts;
-use Altum\Database\Database;
-use Altum\Date;
-use Altum\Models\QrCode;
 use Altum\Response;
 use Altum\Traits\Apiable;
-use Altum\Uploads;
-use Unirest\Request;
+
+defined('ALTUMCODE') || die();
 
 class ApiData extends Controller {
     use Apiable;
@@ -50,7 +53,9 @@ class ApiData extends Controller {
 
         /* Prepare the filtering system */
         $filters = (new \Altum\Filters([], [], []));
-        $filters->set_default_order_by('datum_id', 'DESC');
+        $filters->set_default_order_by('datum_id', $this->api_user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->api_user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
+        $filters->process();
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `data` WHERE `user_id` = {$this->api_user->user_id}")->fetch_object()->total ?? 0;
@@ -75,6 +80,7 @@ class ApiData extends Controller {
             /* Prepare the data */
             $row = [
                 'id' => (int) $row->datum_id,
+                'user_id' => (int) $row->user_id,
                 'biolink_block_id' => (int) $row->biolink_block_id,
                 'link_id' => (int) $row->link_id,
                 'project_id' => (int) $row->project_id,
@@ -115,15 +121,13 @@ class ApiData extends Controller {
 
         /* We haven't found the resource */
         if(!$datum) {
-            Response::jsonapi_error([[
-                'title' => language()->api->error_message->not_found,
-                'status' => '404'
-            ]], null, 404);
+            $this->return_404();
         }
 
         /* Prepare the data */
         $data = [
             'id' => (int) $datum->datum_id,
+            'user_id' => (int) $datum->user_id,
             'biolink_block_id' => (int) $datum->biolink_block_id,
             'link_id' => (int) $datum->link_id,
             'project_id' => (int) $datum->project_id,
@@ -145,7 +149,7 @@ class ApiData extends Controller {
 
         /* We haven't found the resource */
         if(!$datum) {
-            $this->response_error(language()->api->error_message->not_found, 404);
+            $this->return_404();
         }
 
         /* Delete the datum */

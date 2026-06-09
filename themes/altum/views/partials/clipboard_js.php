@@ -1,15 +1,15 @@
 <?php defined('ALTUMCODE') || die() ?>
 
 <?php ob_start() ?>
-<script src="<?= ASSETS_FULL_URL . 'js/libraries/clipboard.min.js' ?>"></script>
+<script src="<?= ASSETS_FULL_URL . 'js/libraries/clipboard.min.js?v=' . PRODUCT_CODE ?>"></script>
 
 <script>
     'use strict';
 
-    let clipboard = new ClipboardJS('[data-clipboard-text]');
+    let clipboard = new ClipboardJS('[data-clipboard-text],[data-clipboard-target]');
 
     /* Copy full url handler */
-    $('[data-clipboard-text]').on('click', event => {
+    $('[data-clipboard-text],[data-clipboard-target]').on('click', event => {
         let copy = event.currentTarget.dataset.copy;
         let copied = event.currentTarget.dataset.copied;
 
@@ -20,4 +20,4 @@
         }, 500);
     });
 </script>
-<?php \Altum\Event::add_content(ob_get_clean(), 'javascript') ?>
+<?php \Altum\Event::add_content(ob_get_clean(), 'javascript', 'clipboard_js') ?>

@@ -1,67 +1,92 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Models;
 
+defined('ALTUMCODE') || die();
+
 class Link extends Model {
+
+    public function get_full_links_by_user_id($user_id) {
+
+        /* Get the user links */
+        $links = [];
+
+        /* Try to check if the user posts exists via the cache */
+        $cache_instance = cache()->getItem('links?user_id=' . $user_id);
+
+        /* Set cache if not existing */
+        if(is_null($cache_instance->get())) {
+
+            /* Get data from the database */
+            $links_result = database()->query("SELECT `links`.*, `domains`.`scheme`, `domains`.`host`, `domains`.`link_id` as `domain_link_id` FROM `links` LEFT JOIN `domains` ON `links`.`domain_id` = `domains`.`domain_id` WHERE `links`.`user_id` = {$user_id}");
+            while($row = $links_result->fetch_object()) {
+                $row->full_url = $row->domain_id ? $row->scheme . $row->host . '/' . ($row->domain_link_id == $row->link_id ? null : $row->url) : SITE_URL . $row->url;
+                $links[$row->link_id] = $row;
+            }
+
+            cache()->save(
+                $cache_instance->set($links)->expiresAfter(CACHE_DEFAULT_SECONDS)->addTag('user_id=' . $user_id)
+            );
+
+        } else {
+
+            /* Get cache */
+            $links = $cache_instance->get();
+
+        }
+
+        return $links;
+
+    }
 
     public function delete($link_id) {
 
-        if(!$link = db()->where('link_id', $link_id)->getOne('links', ['user_id', 'link_id', 'type', 'settings'])) {
+        if(!$link = db()->where('link_id', $link_id)->getOne('links', ['user_id', 'link_id', 'biolink_theme_id', 'type', 'settings'])) {
             return;
+        }
+
+        /* Process to delete the stored files of the vcard avatar */
+        if($link->type == 'vcard') {
+            $link->settings = json_decode($link->settings ?? '');
+
+            \Altum\Uploads::delete_uploaded_file($link->settings->vcard_avatar, 'avatars');
+        }
+
+        /* Process to delete the stored files of the link */
+        if($link->type == 'file') {
+            $link->settings = json_decode($link->settings ?? '');
+
+            \Altum\Uploads::delete_uploaded_file($link->settings->file, 'files');
         }
 
         /* Process to delete the stored files of the link */
         if($link->type == 'biolink') {
-            $link->settings = json_decode($link->settings);
+            $link->settings = json_decode($link->settings ?? '');
 
-            /* Offload deleting */
-            if(\Altum\Plugin::is_active('offload') && settings()->offload->uploads_url) {
-                $s3 = new \Aws\S3\S3Client(get_aws_s3_config());
-
-                /* Delete favicon */
-                $s3->deleteObject([
-                    'Bucket' => settings()->offload->storage_name,
-                    'Key' => 'uploads/favicons/' . $link->settings->image,
-                ]);
-
-                /* Delete background */
-                if(is_string($link->settings->background)) {
-                    $s3->deleteObject([
-                        'Bucket' => settings()->offload->storage_name,
-                        'Key' => 'uploads/backgrounds/' . $link->settings->background,
-                    ]);
-                }
-
-                /* Delete seo opengraph image */
-                $s3->deleteObject([
-                    'Bucket' => settings()->offload->storage_name,
-                    'Key' => 'uploads/block_images/' . $link->settings->seo->image,
-                ]);
+            if(!empty($link->settings->pwa_file_name)) {
+                \Altum\Uploads::delete_uploaded_file($link->settings->pwa_file_name, 'pwa');
             }
 
-            /* Local deleting */
-            else {
-                /* Delete favicon */
-                if(!empty($link->settings->image) && file_exists(UPLOADS_PATH . 'favicons/' . $link->settings->image)) {
-                    unlink(UPLOADS_PATH . 'favicons/' . $link->settings->image);
-                }
+            \Altum\Uploads::delete_uploaded_file($link->settings->favicon, 'favicons');
+            \Altum\Uploads::delete_uploaded_file($link->settings->seo->image, 'block_images');
+            \Altum\Uploads::delete_uploaded_file($link->settings->pwa_icon, 'app_icon');
 
-                /* Delete background */
-                if(is_string($link->settings->background) && !empty($link->settings->background) && file_exists(UPLOADS_PATH . 'backgrounds/' . $link->settings->background)) {
-                    unlink(UPLOADS_PATH . 'backgrounds/' . $link->settings->background);
-                }
-
-                /* Delete seo opengraph image */
-                if(is_string($link->settings->seo->image) && !empty($link->settings->seo->image) && file_exists(UPLOADS_PATH . 'backgrounds/' . $link->settings->seo->image)) {
-                    unlink(UPLOADS_PATH . 'block_images/' . $link->settings->seo->image);
-                }
+            if($link->settings->background_type == 'image' && !$link->biolink_theme_id) {
+                \Altum\Uploads::delete_uploaded_file($link->settings->background, 'backgrounds');
             }
 
             /* Get all the available biolink blocks and iterate over them to delete the stored images */
@@ -73,12 +98,25 @@ class Link extends Model {
             }
         }
 
+        /* Process to delete the stored files of the link */
+        if($link->type == 'static') {
+            $link->settings = json_decode($link->settings ?? '');
+
+            /* Clear the already existing folder and contents */
+            remove_directory_and_contents(\Altum\Uploads::get_full_path('static') . $link->settings->static_folder);
+        }
+
         /* Delete from database */
         db()->where('link_id', $link_id)->delete('links');
 
         /* Clear the cache */
-        \Altum\Cache::$adapter->deleteItemsByTag('biolinks_links_user_' . $link->user_id);
-        \Altum\Cache::$adapter->deleteItemsByTag('link_id=' . $link->link_id);
+        cache()->deleteItem($link->type . '_links_total?user_id=' . $link->user_id);
+        cache()->deleteItem('links_total?user_id=' . $link->user_id);
+        cache()->deleteItem('links?user_id=' . $link->user_id);
+
+        /* Clear the cache */
+        cache()->deleteItem('biolink_blocks?link_id=' . $link->link_id);
+        cache()->deleteItemsByTag('link_id=' . $link->link_id);
 
     }
 }

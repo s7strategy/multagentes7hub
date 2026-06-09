@@ -104,8 +104,10 @@ class PaymentDataB2bSberbankTest extends AbstractPaymentDataTest
             }
             if (isset($value['amount'])) {
                 if (is_array($value['amount'])) {
-                    self::assertEquals($value['amount']['value'],
-                        (int)$instance->getVatData()->getAmount()->getValue());
+                    self::assertEquals(
+                        $value['amount']['value'],
+                        (int)$instance->getVatData()->getAmount()->getValue()
+                    );
                     self::assertEquals($value['amount']['currency'], $instance->vatData->getAmount()->getCurrency());
                 } else {
                     self::assertEquals($value['amount'], $instance->getVatData()->getAmount());
@@ -141,6 +143,20 @@ class PaymentDataB2bSberbankTest extends AbstractPaymentDataTest
             array(
                 array(
                     'type' => VatDataType::UNTAXED,
+                )
+            ),
+            array(
+                array(
+                    'type'   => VatDataType::CALCULATED,
+                    'rate'   => VatDataRate::RATE_5,
+                    'amount' => new MonetaryAmount(Random::int(1, 10000), CurrencyCode::EUR),
+                )
+            ),
+            array(
+                array(
+                    'type'   => VatDataType::CALCULATED,
+                    'rate'   => VatDataRate::RATE_7,
+                    'amount' => new MonetaryAmount(Random::int(1, 10000), CurrencyCode::EUR),
                 )
             ),
             array(

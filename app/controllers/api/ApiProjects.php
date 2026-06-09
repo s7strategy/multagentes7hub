@@ -1,22 +1,34 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
-use Altum\Database\Database;
 use Altum\Response;
 use Altum\Traits\Apiable;
+
+defined('ALTUMCODE') || die();
 
 class ApiProjects extends Controller {
     use Apiable;
 
     public function index() {
+
+        if(!settings()->links->projects_is_enabled) {
+            redirect('not-found');
+        }
 
         $this->verify_request();
 
@@ -31,7 +43,7 @@ class ApiProjects extends Controller {
                     $this->get_all();
                 }
 
-            break;
+                break;
 
             case 'POST':
 
@@ -42,11 +54,11 @@ class ApiProjects extends Controller {
                     $this->post();
                 }
 
-            break;
+                break;
 
             case 'DELETE':
                 $this->delete();
-            break;
+                break;
         }
 
         $this->return_404();
@@ -56,7 +68,9 @@ class ApiProjects extends Controller {
 
         /* Prepare the filtering system */
         $filters = (new \Altum\Filters([], [], []));
-        $filters->set_default_order_by('project_id', 'DESC');
+        $filters->set_default_order_by('project_id', $this->api_user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->api_user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
+        $filters->process();
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `projects` WHERE `user_id` = {$this->api_user->user_id}")->fetch_object()->total ?? 0;
@@ -81,6 +95,7 @@ class ApiProjects extends Controller {
             /* Prepare the data */
             $row = [
                 'id' => (int) $row->project_id,
+                'user_id' => (int) $row->user_id,
                 'name' => $row->name,
                 'color' => $row->color,
                 'last_datetime' => $row->last_datetime,
@@ -119,15 +134,13 @@ class ApiProjects extends Controller {
 
         /* We haven't found the resource */
         if(!$project) {
-            Response::jsonapi_error([[
-                'title' => language()->api->error_message->not_found,
-                'status' => '404'
-            ]], null, 404);
+            $this->return_404();
         }
 
         /* Prepare the data */
         $data = [
             'id' => (int) $project->project_id,
+            'user_id' => (int) $project->user_id,
             'name' => $project->name,
             'color' => $project->color,
             'last_datetime' => $project->last_datetime,
@@ -144,35 +157,41 @@ class ApiProjects extends Controller {
         $total_rows = db()->where('user_id', $this->api_user->user_id)->getValue('projects', 'count(`project_id`)');
 
         if($this->api_user->plan_settings->projects_limit != -1 && $total_rows >= $this->api_user->plan_settings->projects_limit) {
-            $this->response_error(language()->projects->error_message->projects_limit, 401);
+            $this->response_error(l('global.info_message.plan_feature_limit'), 401);
         }
 
         /* Check for any errors */
         $required_fields = ['name'];
         foreach($required_fields as $field) {
             if(!isset($_POST[$field]) || (isset($_POST[$field]) && empty($_POST[$field]) && $_POST[$field] != '0')) {
-                $this->response_error(language()->global->error_message->empty_fields, 401);
+                $this->response_error(l('global.error_message.empty_fields'), 401);
                 break 1;
             }
         }
 
         $_POST['name'] = trim($_POST['name']);
-        $_POST['color'] = !isset($_POST['color']) || !preg_match('/#([A-Fa-f0-9]{3,4}){1,2}\b/i', $_POST['color']) ? '#000' : $_POST['color'];
+        $_POST['color'] = !isset($_POST['color']) || !verify_hex_color($_POST['color']) ? '#000000' : $_POST['color'];
 
-        /* Prepare the statement and execute query */
+        /* Database query */
         $project_id = db()->insert('projects', [
             'user_id' => $this->api_user->user_id,
             'name' => $_POST['name'],
             'color' => $_POST['color'],
-            'datetime' => \Altum\Date::$date,
+            'datetime' => get_date(),
         ]);
 
         /* Clear the cache */
-        \Altum\Cache::$adapter->deleteItem('projects?user_id=' . $this->api_user->user_id);
+        cache()->deleteItem('projects?user_id=' . $this->api_user->user_id);
+        cache()->deleteItem('projects_total?user_id=' . $this->api_user->user_id);
 
         /* Prepare the data */
         $data = [
-            'id' => $project_id
+            'id' => (int) $project_id,
+            'user_id' => $this->api_user->user_id,
+            'name' => $_POST['name'],
+            'color' => $_POST['color'],
+            'last_datetime' => null,
+            'datetime' => get_date(),
         ];
 
         Response::jsonapi_success($data, null, 201);
@@ -188,25 +207,30 @@ class ApiProjects extends Controller {
 
         /* We haven't found the resource */
         if(!$project) {
-            $this->response_error(language()->api->error_message->not_found, 404);
+            $this->return_404();
         }
 
         $_POST['name'] = trim($_POST['name'] ?? $project->name);
-        $_POST['color'] = isset($_POST['color']) && preg_match('/#([A-Fa-f0-9]{3,4}){1,2}\b/i', $_POST['color']) ? $_POST['color'] : $project->color;
+        $_POST['color'] = isset($_POST['color']) && verify_hex_color($_POST['color']) ? $_POST['color'] : $project->color;
 
         /* Database query */
         db()->where('project_id', $project->project_id)->update('projects', [
             'name' => $_POST['name'],
             'color' => $_POST['color'],
-            'last_datetime' => \Altum\Date::$date,
+            'last_datetime' => get_date(),
         ]);
 
         /* Clear the cache */
-        \Altum\Cache::$adapter->deleteItem('projects?user_id=' . $this->api_user->user_id);
+        cache()->deleteItem('projects?user_id=' . $this->api_user->user_id);
 
         /* Prepare the data */
         $data = [
-            'id' => $project->project_id
+            'id' => (int) $project->project_id,
+            'user_id' => $this->api_user->user_id,
+            'name' => $_POST['name'],
+            'color' => $_POST['color'],
+            'last_datetime' => get_date(),
+            'datetime' => $project->datetime,
         ];
 
         Response::jsonapi_success($data, null, 200);
@@ -222,11 +246,15 @@ class ApiProjects extends Controller {
 
         /* We haven't found the resource */
         if(!$project) {
-            $this->response_error(language()->api->error_message->not_found, 404);
+            $this->return_404();
         }
 
-        /* Delete the project */
+        /* Delete the resource */
         db()->where('project_id', $project_id)->delete('projects');
+
+        /* Clear the cache */
+        cache()->deleteItem('projects?user_id=' . $this->api_user->user_id);
+        cache()->deleteItem('projects_total?user_id=' . $this->api_user->user_id);
 
         http_response_code(200);
         die();

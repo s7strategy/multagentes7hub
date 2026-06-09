@@ -1,25 +1,29 @@
 <?php defined('ALTUMCODE') || die() ?>
 
-<input type="hidden" name="link_base" value="<?= $this->link->domain ? $this->link->domain->url : url() ?>" />
+<input type="hidden" name="link_base" value="<?= $this->link->domain ? $this->link->domain->url : SITE_URL ?>" />
 
-<header class="mb-6">
-    <div class="container">
+<div class="container">
+    <?= \Altum\Alerts::output_alerts() ?>
 
+    <?php if(settings()->main->breadcrumbs_is_enabled): ?>
         <nav aria-label="breadcrumb">
             <ol class="custom-breadcrumbs small">
-                <li><a href="<?= url('dashboard') ?>"><?= language()->dashboard->breadcrumb ?></a> <i class="fa fa-fw fa-angle-right"></i></li>
-                <li><a href="<?= url('links') ?>"><?= language()->links->breadcrumb ?></a> <i class="fa fa-fw fa-angle-right"></i></li>
+                <li><a href="<?= url('links') ?>"><?= l('links.breadcrumb') ?></a> <i class="fas fa-fw fa-angle-right"></i></li>
                 <li class="active" aria-current="page">
-                    <?= language()->link->{'breadcrumb_' . $data->link->type} . ' ' . language()->link->{$data->method}->breadcrumb ?>
+                    <?= l('link.breadcrumb.' . $data->link->type) . ' ' . l('link.' . $data->method . '.breadcrumb') ?>
                 </li>
             </ol>
         </nav>
+    <?php endif ?>
 
-        <div class="d-flex flex-column flex-md-row justify-content-between">
+    <div class="row">
+        <div class="col text-truncate">
+            <h1 id="link_url" class="h3 text-truncate"><?= sprintf(l('link.header.header'), $data->link->url) ?></h1>
+        </div>
+
+        <div class="col-auto">
             <div class="d-flex align-items-center">
-                <h1 id="link_url" class="h3 mr-3"><?= sprintf(language()->link->header->header, $data->link->url) ?></h1>
-
-                <div class="custom-control custom-switch" data-toggle="tooltip" title="<?= language()->links->is_enabled_tooltip ?>">
+                <div class="custom-control custom-switch" data-toggle="tooltip" title="<?= l('links.is_enabled_tooltip') ?>">
                     <input
                             type="checkbox"
                             class="custom-control-input"
@@ -28,72 +32,97 @@
                             onchange="ajax_call_helper(event, 'link-ajax', 'is_enabled_toggle')"
                         <?= $data->link->is_enabled ? 'checked="checked"' : null ?>
                     >
-                    <label class="custom-control-label clickable" for="link_is_enabled_<?= $data->link->link_id ?>"></label>
+                    <label class="custom-control-label" for="link_is_enabled_<?= $data->link->link_id ?>"></label>
                 </div>
 
                 <button
+                        id="link_full_url_copy"
                         type="button"
-                        class="btn btn-link text-muted"
+                        class="btn btn-link text-secondary"
                         data-toggle="tooltip"
-                        title="<?= language()->global->clipboard_copy ?>"
-                        aria-label="<?= language()->global->clipboard_copy ?>"
-                        data-copy="<?= language()->global->clipboard_copy ?>"
-                        data-copied="<?= language()->global->clipboard_copied ?>"
+                        title="<?= l('global.clipboard_copy') ?>"
+                        aria-label="<?= l('global.clipboard_copy') ?>"
+                        data-copy="<?= l('global.clipboard_copy') ?>"
+                        data-copied="<?= l('global.clipboard_copied') ?>"
                         data-clipboard-text="<?= $data->link->full_url ?>"
                 >
-                    <i class="fa fa-fw fa-sm fa-copy"></i>
+                    <i class="fas fa-fw fa-sm fa-copy"></i>
                 </button>
 
-                <div class="dropdown">
-                    <button type="button" class="btn btn-link text-secondary dropdown-toggle dropdown-toggle-simple" data-toggle="dropdown" data-boundary="viewport">
-                        <i class="fa fa-fw fa-ellipsis-v"></i>
-                    </button>
-
-                    <div class="dropdown-menu dropdown-menu-right">
-                        <a href="<?= url('link/' . $data->link->link_id) ?>" class="dropdown-item"><i class="fa fa-fw fa-pencil-alt"></i> <?= language()->global->edit ?></a>
-                        <a href="<?= url('link/' . $data->link->link_id . '/statistics') ?>" class="dropdown-item"><i class="fa fa-fw fa-chart-bar"></i> <?= language()->link->statistics->link ?></a>
-                        <a href="<?= url('qr-code-create?name=' . $data->link->url . '&project_id=' . $data->link->project_id . '&type=url&url=' . $data->link->full_url) ?>" class="dropdown-item" rel="noreferrer"><i class="fa fa-fw fa-qrcode"></i> <?= language()->qr_codes->link ?></a>
-                        <a href="#" data-toggle="modal" data-target="#link_delete" class="dropdown-item" data-link-id="<?= $data->link->link_id ?>"><i class="fa fa-fw fa-times"></i> <?= language()->global->delete ?></a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="d-none d-md-block">
                 <?php if($data->method != 'statistics'): ?>
-                <a href="<?= url('link/' . $data->link->link_id . '/statistics') ?>" class="btn btn-light mr-3"><i class="fa fa-fw fa-sm fa-chart-bar"></i> <?= language()->link->statistics->link ?></a>
+                    <a href="<?= url('link/' . $data->link->link_id . '/statistics') ?>" class="btn btn-link text-secondary" data-toggle="tooltip" title="<?= l('link.statistics.link') ?>"><i class="fas fa-fw fa-sm fa-chart-bar"></i></a>
                 <?php endif ?>
 
                 <?php if($data->method != 'settings'): ?>
-                <a href="<?= url('link/' . $data->link->link_id . '/settings') ?>" class="btn btn-light mr-3"><i class="fa fa-fw fa-sm fa-cog"></i> <?= language()->link->settings->link ?></a>
+                    <a href="<?= url('link/' . $data->link->link_id . '/settings') ?>" class="btn btn-link text-secondary" data-toggle="tooltip" title="<?= l('global.edit') ?>"><i class="fas fa-fw fa-pencil-alt"></i></a>
                 <?php endif ?>
-            </div>
-        </div>
 
-        <div class="d-flex align-items-baseline">
-            <span class="mr-1" data-toggle="tooltip" title="<?= language()->link->{$data->link->type}->name ?>">
-                <i class="fa fa-fw fa-circle fa-sm" style="color: <?= language()->link->{$data->link->type}->color ?>"></i>
-            </span>
+                <div class="dropdown">
+                    <button type="button" class="btn btn-link text-secondary dropdown-toggle dropdown-toggle-simple" data-toggle="dropdown" data-boundary="viewport">
+                        <i class="fas fa-fw fa-ellipsis-v"></i>
+                    </button>
 
-            <div class="col-8 col-md-auto text-muted text-truncate">
-                <?= sprintf(language()->link->header->subheader, '<a id="link_full_url" href="' . $data->link->full_url . '" target="_blank" rel="noreferrer">' . $data->link->full_url . '</a>') ?>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a href="<?= url('link/' . $data->link->link_id) ?>" class="dropdown-item"><i class="fas fa-fw fa-sm fa-pencil-alt mr-2"></i> <?= l('global.edit') ?></a>
+                        <a href="<?= url('link/' . $data->link->link_id . '/statistics') ?>" class="dropdown-item"><i class="fas fa-fw fa-sm fa-chart-bar mr-2"></i> <?= l('link.statistics.link') ?></a>
+                        <?php if(settings()->codes->qr_codes_is_enabled): ?>
+                            <a href="<?= url('qr-code-create?name=' . $data->link->url . '&project_id=' . $data->link->project_id . '&type=url&url=' . $data->link->full_url . '&link_id=' . $data->link->link_id . '&url_dynamic=1') ?>" class="dropdown-item" rel="noreferrer"><i class="fas fa-fw fa-sm fa-qrcode mr-2"></i> <?= l('qr_codes.create') ?></a>
+                        <?php endif ?>
+
+                        <?php if($data->link->type == 'static'): ?>
+                            <a href="<?= url('link/' . $data->link->link_id . '/download') ?>" class="dropdown-item"><i class="fas fa-fw fa-sm fa-download mr-2"></i> <?= l('global.download') ?></a>
+                        <?php endif ?>
+
+                        <a href="#" data-toggle="modal" data-target="#link_duplicate_modal" class="dropdown-item" data-link-id="<?= $data->link->link_id ?>"><i class="fas fa-fw fa-sm fa-clone mr-2"></i> <?= l('global.duplicate') ?></a>
+                        <a href="#" data-toggle="modal" data-target="#link_reset_modal" class="dropdown-item" data-link-id="<?= $data->link->link_id ?>"><i class="fas fa-fw fa-sm fa-redo mr-2"></i> <?= l('global.reset') ?></a>
+                        <a href="#" data-toggle="modal" data-target="#link_delete_modal" class="dropdown-item" data-link-id="<?= $data->link->link_id ?>"><i class="fas fa-fw fa-sm fa-trash-alt mr-2"></i> <?= l('global.delete') ?></a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</header>
 
-<?php require THEME_PATH . 'views/partials/ads_header.php' ?>
+    <div class="d-flex align-items-baseline mb-4">
+        <span class="mr-1" data-toggle="tooltip" title="<?= l('link.' . $data->link->type . '.name') ?>">
+            <i class="fas fa-fw fa-circle fa-sm" style="color: <?= $data->links_types[$data->link->type]['color'] ?>"></i>
+        </span>
 
-<section class="container">
+        <div class="text-muted text-truncate">
+            <?= sprintf(l('link.header.subheader'), '<a id="link_full_url" href="' . $data->link->full_url . '" target="_blank" rel="noreferrer">' . remove_url_protocol_from_url($data->link->full_url) . '</a>') ?>
+        </div>
+    </div>
 
-    <?= \Altum\Alerts::output_alerts() ?>
+    <div id="links_auto_copy_link"></div>
 
     <?= $this->views['method'] ?>
+</div>
 
-</section>
 
 <?php ob_start() ?>
-<link href="<?= ASSETS_FULL_URL . 'css/pickr.min.css' ?>" rel="stylesheet" media="screen">
-<link href="<?= ASSETS_FULL_URL . 'css/daterangepicker.min.css' ?>" rel="stylesheet" media="screen,print">
+<link href="<?= ASSETS_FULL_URL . 'css/libraries/daterangepicker.min.css?v=' . PRODUCT_CODE ?>" rel="stylesheet" media="screen,print">
+<link href="<?= ASSETS_FULL_URL . 'css/libraries/fontawesome-iconpicker.css?v=' . PRODUCT_CODE ?>" rel="stylesheet" media="screen,print">
 <?php \Altum\Event::add_content(ob_get_clean(), 'head') ?>
 
 <?php include_view(THEME_PATH . 'views/partials/clipboard_js.php') ?>
+<?php include_view(THEME_PATH . 'views/partials/color_picker_js.php', ['exclude_js' => true]) ?>
+
+<?php \Altum\Event::add_content(include_view(THEME_PATH . 'views/partials/duplicate_modal.php', ['modal_id' => 'link_duplicate_modal', 'resource_id' => 'link_id', 'path' => 'link-ajax/duplicate']), 'modals'); ?>
+<?php \Altum\Event::add_content(include_view(THEME_PATH . 'views/partials/duplicate_modal.php', ['modal_id' => 'biolink_block_duplicate_modal', 'resource_id' => 'biolink_block_id', 'path' => 'biolink-block-ajax/duplicate']), 'modals'); ?>
+<?php \Altum\Event::add_content(include_view(THEME_PATH . 'views/partials/x_reset_modal.php', ['modal_id' => 'link_reset_modal', 'resource_id' => 'link_id', 'path' => 'links/reset']), 'modals'); ?>
+
+<?php ob_start() ?>
+<script>
+    const query_parameters = new URLSearchParams(window.location.search);
+
+    if (query_parameters.has('auto_copy_link')) {
+        let text = document.querySelector('#link_full_url_copy').getAttribute('data-clipboard-text');
+        let notification_container = document.querySelector('#links_auto_copy_link');
+
+        navigator.clipboard.writeText(text).then(() => {
+            display_notifications(<?= json_encode(l('links.auto_copy_link.success')) ?>, 'success', notification_container);
+        }).catch((error) => {
+            display_notifications(<?= json_encode(l('links.auto_copy_link.error')) ?>, 'error', notification_container);
+        });
+    }
+</script>
+<?php \Altum\Event::add_content(ob_get_clean(), 'javascript') ?>

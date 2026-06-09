@@ -1,15 +1,32 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
+
+defined('ALTUMCODE') || die();
 
 /* Easily configurable footer socials */
 
 return [
+    'threads' => [
+        'name' => 'Threads',
+        'icon' => 'fab fa-threads',
+        'format' => 'https://threads.com/@%s',
+        'input_display_format' => true,
+        'placeholder' => '',
+    ],
+
     'youtube' => [
         'name' => 'YouTube',
         'icon' => 'fab fa-youtube',
@@ -26,10 +43,10 @@ return [
         'placeholder' => '',
     ],
 
-    'twitter' => [
-        'name' => 'Twitter',
-        'icon' => 'fab fa-twitter',
-        'format' => 'https://twitter.com/%s',
+    'x' => [
+        'name' => 'X',
+        'icon' => 'fab fa-x-twitter',
+        'format' => 'https://x.com/%s',
         'input_display_format' => true,
         'placeholder' => '',
     ],
@@ -53,7 +70,7 @@ return [
     'linkedin' => [
         'name' => 'LinkedIn',
         'icon' => 'fab fa-linkedin',
-        'format' => 'https://linkedin.com/@%s',
+        'format' => 'https://linkedin.com/%s',
         'input_display_format' => true,
         'placeholder' => '',
     ],
@@ -63,12 +80,12 @@ return [
         'icon' => 'fab fa-whatsapp',
         'format' => 'https://wa.me/%s',
         'input_display_format' => false,
-        'placeholder' => '+010101010101'
+        'placeholder' => '010101010101'
     ],
 
     'email'=> [
         'name' => 'Email',
-        'icon' => 'fa fa-envelope',
+        'icon' => 'fas fa-envelope',
         'format' => 'mailto:%s',
         'input_display_format' => false,
         'placeholder' => 'hey@example.com'

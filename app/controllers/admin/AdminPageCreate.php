@@ -1,17 +1,24 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Database\Database;
-use Altum\Middlewares\Csrf;
+
+defined('ALTUMCODE') || die();
 
 class AdminPageCreate extends Controller {
 
@@ -19,21 +26,27 @@ class AdminPageCreate extends Controller {
 
         if(!empty($_POST)) {
             /* Filter some the variables */
-            $_POST['title'] = Database::clean_string($_POST['title']);
-            $_POST['description'] = Database::clean_string($_POST['description']);
-            $_POST['type'] = in_array($_POST['type'], ['internal', 'external']) ? Database::clean_string($_POST['type']) : 'internal';
+            $_POST['title'] = input_clean($_POST['title'], 256);
+            $_POST['description'] = input_clean($_POST['description'], 256);
+            $_POST['icon'] = input_clean($_POST['icon']);
+            $_POST['keywords'] = input_clean($_POST['keywords'], 256);
+            $_POST['type'] = in_array($_POST['type'], ['internal', 'external']) ? input_clean($_POST['type']) : 'internal';
+            $_POST['editor'] = in_array($_POST['editor'], ['wysiwyg', 'blocks', 'raw']) ? input_clean($_POST['editor']) : 'raw';
             $_POST['position'] = in_array($_POST['position'], ['hidden', 'top', 'bottom']) ? $_POST['position'] : 'top';
             $_POST['pages_category_id'] = empty($_POST['pages_category_id']) ? null : (int) $_POST['pages_category_id'];
+            $_POST['language'] = !empty($_POST['language']) ? input_clean($_POST['language']) : null;
             $_POST['order'] = (int) $_POST['order'];
+            $_POST['open_in_new_tab'] = (int) isset($_POST['open_in_new_tab']);
+            $_POST['is_published'] = (int) isset($_POST['is_published']);
+            $_POST['content'] = quilljs_to_bootstrap($_POST['content']);
 
             switch($_POST['type']) {
                 case 'internal':
-                    $_POST['url'] = get_slug(Database::clean_string($_POST['url']));
+                    $_POST['url'] = input_clean(get_slug($_POST['url']), 256);
                     break;
 
-
                 case 'external':
-                    $_POST['url'] = Database::clean_string($_POST['url']);
+                    $_POST['url'] = input_clean($_POST['url'], 256);
                     break;
             }
 
@@ -43,16 +56,16 @@ class AdminPageCreate extends Controller {
             $required_fields = ['title', 'url'];
             foreach($required_fields as $field) {
                 if(!isset($_POST[$field]) || (isset($_POST[$field]) && empty($_POST[$field]) && $_POST[$field] != '0')) {
-                    Alerts::add_field_error($field, language()->global->error_message->empty_field);
+                    Alerts::add_field_error($field, l('global.error_message.empty_field'));
                 }
             }
 
-            if(!Csrf::check()) {
-                Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+            if(!\Altum\Csrf::check()) {
+                Alerts::add_error(l('global.error_message.invalid_csrf_token'));
             }
 
-            if(db()->where('url', $_POST['url'])->getValue('pages', 'page_id')) {
-                Alerts::add_field_error('url', language()->admin_pages->error_message->url_exists);
+            if($_POST['type'] == 'internal' && db()->where('url', $_POST['url'])->where('language', $_POST['language'])->has('pages')) {
+                Alerts::add_field_error('url', l('admin_resources.error_message.url_exists'));
             }
 
             /* If there are no errors, continue */
@@ -64,19 +77,26 @@ class AdminPageCreate extends Controller {
                     'url' => $_POST['url'],
                     'title' => $_POST['title'],
                     'description' => $_POST['description'],
+                    'icon' => $_POST['icon'],
+                    'keywords' => $_POST['keywords'],
+                    'editor' => $_POST['editor'],
                     'content' => $_POST['content'],
                     'type' => $_POST['type'],
                     'position' => $_POST['position'],
+                    'language' => $_POST['language'],
+                    'open_in_new_tab' => $_POST['open_in_new_tab'],
                     'order' => $_POST['order'],
-                    'datetime' => \Altum\Date::$date,
-                    'last_datetime' => \Altum\Date::$date,
+                    'is_published' => $_POST['is_published'],
+                    'datetime' => get_date(),
+                    'last_datetime' => get_date(),
                 ]);
 
-                /* Clear cache */
-                \Altum\Cache::$adapter->deleteItem('pages_' . $_POST['position']);
+                /* Clear the cache */
+                cache()->deleteItem('pages_' . $_POST['position']);
+                cache()->deleteItemsByTag('pages');
 
                 /* Set a nice success message */
-                Alerts::add_success(sprintf(language()->global->success_message->create1, '<strong>' . htmlspecialchars($_POST['title']) . '</strong>'));
+                Alerts::add_success(sprintf(l('global.success_message.create1'), '<strong>' . $_POST['title'] . '</strong>'));
 
                 redirect('admin/pages');
             }
@@ -92,12 +112,16 @@ class AdminPageCreate extends Controller {
             'title' => $_POST['title'] ?? '',
             'url' => $_POST['url'] ?? '',
             'description' => $_POST['description'] ?? '',
-            'editor' => $_POST['editor'] ?? 'wysiwyg',
+            'keywords' => $_POST['keywords'] ?? '',
+            'editor' => $_POST['editor'] ?? 'blocks',
             'content' => $_POST['content'] ?? '',
-            'type' => $_POST['type'] ?? '',
-            'position' => $_POST['position'] ?? '',
+            'type' => $_POST['type'] ?? 'internal',
+            'position' => $_POST['position'] ?? 'top',
+            'language' => $_POST['language'] ?? '',
             'icon' => $_POST['icon'] ?? '',
             'order' => $_POST['order'] ?? 0,
+            'open_in_new_tab' => $_POST['open_in_new_tab'] ?? 1,
+            'is_published' => $_POST['is_published'] ?? 1,
         ];
 
         $data = [
@@ -106,7 +130,7 @@ class AdminPageCreate extends Controller {
         ];
 
         /* Main View */
-        $view = new \Altum\Views\View('admin/page-create/index', (array) $this);
+        $view = new \Altum\View('admin/page-create/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
     }

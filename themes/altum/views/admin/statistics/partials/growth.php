@@ -3,51 +3,37 @@
 <?php ob_start() ?>
 <div class="card mb-5">
     <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-users fa-xs text-muted"></i> <?= language()->admin_statistics->growth->users->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['users']) ?></span> <?= language()->admin_statistics->growth->users->chart ?>
+        <div class="d-flex justify-content-between mb-4">
+            <h2 class="h4 text-truncate mb-0"><i class="fas fa-fw fa-users fa-xs text-primary-900 mr-2"></i> <?= l('admin_statistics.growth.users.header') ?></h2>
+
+            <div>
+                <span class="badge <?= $data->total['users'] > 0 ? 'badge-success' : 'badge-secondary' ?>"><?= ($data->total['users'] > 0 ? '+' : null) . nr($data->total['users']) ?></span>
             </div>
         </div>
 
-        <div class="chart-container">
+        <div class="chart-container <?= $data->total['users'] ? null : 'd-none' ?>">
             <canvas id="users"></canvas>
         </div>
+        <?= $data->total['users'] ? null : include_view(THEME_PATH . 'views/partials/no_chart_data.php', ['has_wrapper' => false]); ?>
     </div>
 </div>
 
 <div class="card mb-5">
     <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-user-friends fa-xs text-muted"></i> <?= language()->admin_statistics->growth->users_logs->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['users_logs']) ?></span> <?= language()->admin_statistics->growth->users_logs->chart ?>
+        <div class="d-flex justify-content-between mb-4">
+            <h2 class="h4 text-truncate mb-0"><i class="fas fa-fw fa-user-friends fa-xs text-primary-900 mr-2"></i> <?= l('admin_statistics.growth.users_logs.header') ?></h2>
+
+            <div>
+                <span class="badge <?= $data->total['users_logs'] > 0 ? 'badge-success' : 'badge-secondary' ?>"><?= ($data->total['users_logs'] > 0 ? '+' : null) . nr($data->total['users_logs']) ?></span>
             </div>
         </div>
 
-        <div class="chart-container">
+        <div class="chart-container <?= $data->total['users_logs'] ? null : 'd-none' ?>">
             <canvas id="users_logs"></canvas>
         </div>
+        <?= $data->total['users_logs'] ? null : include_view(THEME_PATH . 'views/partials/no_chart_data.php', ['has_wrapper' => false]); ?>
     </div>
 </div>
-
-<?php if(in_array(settings()->license->type, ['Extended License', 'extended'])): ?>
-    <div class="card mb-5">
-        <div class="card-body">
-            <h2 class="h4"><i class="fa fa-fw fa-tags fa-xs text-muted"></i> <?= language()->admin_statistics->growth->redeemed_codes->header ?></h2>
-            <div class="d-flex flex-column flex-xl-row">
-                <div class="mb-2 mb-xl-0 mr-4">
-                    <span class="font-weight-bold"><?= nr($data->total['redeemed_codes']) ?></span> <?= language()->admin_statistics->growth->redeemed_codes->chart ?>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <canvas id="redeemed_codes"></canvas>
-            </div>
-        </div>
-    </div>
-<?php endif ?>
-
 <?php $html = ob_get_clean() ?>
 
 <?php ob_start() ?>
@@ -60,8 +46,8 @@
     /* Display chart */
     let users_chart = document.getElementById('users').getContext('2d');
     color_gradient = users_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)');
+    color_gradient.addColorStop(0, set_hex_opacity(color, 0.1));
+    color_gradient.addColorStop(1, set_hex_opacity(color, 0.025));
 
     new Chart(users_chart, {
         type: 'line',
@@ -69,7 +55,7 @@
             labels: <?= $data->users_chart['labels'] ?>,
             datasets: [
                 {
-                    label: <?= json_encode(language()->admin_statistics->growth->users->chart) ?>,
+                    label: <?= json_encode(l('admin_statistics.growth.users.chart')) ?>,
                     data: <?= $data->users_chart['users'] ?? '[]' ?>,
                     backgroundColor: color_gradient,
                     borderColor: color,
@@ -83,8 +69,8 @@
 
     let users_logs_chart = document.getElementById('users_logs').getContext('2d');
     color_gradient = users_logs_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)');
+    color_gradient.addColorStop(0, set_hex_opacity(color, 0.1));
+    color_gradient.addColorStop(1, set_hex_opacity(color, 0.025));
 
     new Chart(users_logs_chart, {
         type: 'line',
@@ -92,7 +78,7 @@
             labels: <?= $data->users_logs_chart['labels'] ?>,
             datasets: [
                 {
-                    label: <?= json_encode(language()->admin_statistics->growth->users_logs->chart) ?>,
+                    label: <?= json_encode(l('admin_statistics.growth.users_logs.chart')) ?>,
                     data: <?= $data->users_logs_chart['users_logs'] ?? '[]' ?>,
                     backgroundColor: color_gradient,
                     borderColor: color,
@@ -102,32 +88,6 @@
         },
         options: chart_options
     });
-
-
-    <?php if(in_array(settings()->license->type, ['Extended License', 'extended'])): ?>
-    let redeemed_codes_chart = document.getElementById('redeemed_codes').getContext('2d');
-    color_gradient = redeemed_codes_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)')
-
-    new Chart(redeemed_codes_chart, {
-        type: 'line',
-        data: {
-            labels: <?= $data->redeemed_codes_chart['labels'] ?>,
-            datasets: [
-                {
-                    label: <?= json_encode(language()->admin_statistics->growth->redeemed_codes->chart) ?>,
-                    data: <?= $data->redeemed_codes_chart['redeemed_codes'] ?? '[]' ?>,
-                    backgroundColor: color_gradient,
-                    borderColor: color,
-                    fill: true
-                }
-            ]
-        },
-        options: chart_options
-    });
-    <?php endif ?>
-
 </script>
 <?php $javascript = ob_get_clean() ?>
 

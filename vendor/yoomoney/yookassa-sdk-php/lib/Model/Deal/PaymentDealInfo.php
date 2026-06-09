@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -89,7 +89,10 @@ class PaymentDealInfo extends AbstractObject
         }
         if (!is_array($value) && !($value instanceof \Traversable)) {
             throw new InvalidPropertyValueTypeException(
-                'Invalid settlements value type in deal', 0, 'deal.settlements', $value
+                'Invalid settlements value type in deal',
+                0,
+                'deal.settlements',
+                $value
             );
         }
         $this->_settlements = array();
@@ -100,7 +103,10 @@ class PaymentDealInfo extends AbstractObject
                 $this->addSettlement($val);
             } else {
                 throw new InvalidPropertyValueTypeException(
-                    'Invalid settlements value type in deal', 0, 'deal.settlements['.$key.']', $val
+                    'Invalid settlements value type in deal',
+                    0,
+                    'deal.settlements[' . $key . ']',
+                    $val
                 );
             }
         }

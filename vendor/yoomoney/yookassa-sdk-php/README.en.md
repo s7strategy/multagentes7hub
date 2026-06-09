@@ -1,12 +1,11 @@
 # The YooKassa API PHP Client Library
 
-[![Build Status](https://travis-ci.org/yoomoney/yookassa-sdk-php.svg?branch=master)](https://travis-ci.org/yoomoney/yookassa-sdk-php)
-[![Latest Stable Version](https://poser.pugx.org/yoomoney/yookassa-sdk-php/v/stable)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
-[![Total Downloads](https://poser.pugx.org/yoomoney/yookassa-sdk-php/downloads)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
-[![Monthly Downloads](https://poser.pugx.org/yoomoney/yookassa-sdk-php/d/monthly)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
-[![License](https://poser.pugx.org/yoomoney/yookassa-sdk-php/license)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
+[![Latest Stable Version](https://img.shields.io/packagist/v/yoomoney/yookassa-sdk-php?label=stable)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
+[![Total Downloads](https://img.shields.io/packagist/dt/yoomoney/yookassa-sdk-php)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
+[![Monthly Downloads](https://img.shields.io/packagist/dm/yoomoney/yookassa-sdk-php)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
+[![License](https://img.shields.io/packagist/l/yoomoney/yookassa-sdk-php)](https://packagist.org/packages/yoomoney/yookassa-sdk-php)
 
-[Russian](https://github.com/yoomoney/yookassa-sdk-php/blob/master/README.md) | English
+[Russian](README.md) | English
 
 This product is used for managing payments under [The YooKassa API](https://yookassa.ru/en/developers/api)
 For usage by those who implemented YooKassa using the API method.
@@ -24,12 +23,12 @@ composer require yoomoney/yookassa-sdk-php
 ```
 
 ### Do the following for the composer.json file of your project:
-1. Add a string `"yoomoney/yookassa-sdk-php": "^2.1"` to the list of dependencies of your project in the composer.json file
+1. Add a string `"yoomoney/yookassa-sdk-php": "^2.8"` to the list of dependencies of your project in the composer.json file
 ```
 ...
    "require": {
         "php": ">=5.3.2",
-        "yoomoney/yookassa-sdk-php": "^2.1"
+        "yoomoney/yookassa-sdk-php": "^2.8"
 ...
 ```
 2. Refresh the project's dependencies. In the console, navigate to the catalog with composer.json and run the following command:
@@ -43,7 +42,7 @@ require __DIR__ . '/vendor/autoload.php';
 
 ### Manually
 
-1. Download [the YooKassa API PHP Client Library archive](https://github.com/yoomoney/yookassa-sdk-php/archive/master.zip), extract it and copy the lib catalog to the required place of your project.
+1. Download [the YooKassa API PHP Client Library archive](https://git.yoomoney.ru/rest/api/latest/projects/SDK/repos/yookassa-sdk-php/archive?format=zip), extract it and copy the lib catalog to the required place of your project.
 2. Adjust your project's code to activate automated uploading of files for our product:
 ```php
 require __DIR__ . '/lib/autoload.php'; 
@@ -64,42 +63,61 @@ $client->setAuth('shopId', 'secretKey');
    
    [More details in our documentation for the YooKassa API](https://yookassa.ru/en/developers/api#create_payment).
 
-   [More details in our documentation for the YooKassa SDK](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/readme.md).
+   [More details in our documentation for the YooKassa SDK](docs/readme.md).
 
 ## Examples of using the API SDK
 
-#### [YooKassa SDK Settings](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/01-configuration.md)
-* [Authentication](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/01-configuration.md#Аутентификация)
-* [Statistics about the environment used](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/01-configuration.md#Статистические-данные-об-используемом-окружении)
-* [Getting information about the store](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/01-configuration.md#Получение-информации-о-магазине)
-* [Working with Webhook](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/01-configuration.md#Работа-с-Webhook)
-* [Notifications](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/01-configuration.md#Входящие-уведомления)
+#### [YooKassa SDK Settings](docs/examples/01-configuration.md)
+* [Additional settings for Curl](docs/examples/01-configuration.md#Установка-дополнительных-настроек-для-Curl)
+* [Authentication](docs/examples/01-configuration.md#Аутентификация)
+* [Statistics about the environment used](docs/examples/01-configuration.md#Статистические-данные-об-используемом-окружении)
+* [Getting information about the store](docs/examples/01-configuration.md#Получение-информации-о-магазине)
+* [Working with Webhook](docs/examples/01-configuration.md#Работа-с-Webhook)
+* [Notifications](docs/examples/01-configuration.md#Входящие-уведомления)
 
-#### [Working with payments](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md)
-* [Request to create a payment](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md#Запрос-на-создание-платежа)
-* [Request to create a payment via the builder](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md#Запрос-на-создание-платежа-через-билдер)
-* [Request for partial payment confirmation](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md#Запрос-на-частичное-подтверждение-платежа)
-* [Request to cancel an incomplete payment](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md#Запрос-на-отмену-незавершенного-платежа)
-* [Get payment information](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md#Получить-информацию-о-платеже)
-* [Get a list of payments with filtering](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/02-payments.md#Получить-список-платежей-с-фильтрацией)
+#### [Working with payments](docs/examples/02-payments.md)
+* [Request to create a payment](docs/examples/02-payments.md#Запрос-на-создание-платежа)
+* [Request to create a payment via the builder](docs/examples/02-payments.md#Запрос-на-создание-платежа-через-билдер)
+* [Request for partial payment confirmation](docs/examples/02-payments.md#Запрос-на-частичное-подтверждение-платежа)
+* [Request to cancel an incomplete payment](docs/examples/02-payments.md#Запрос-на-отмену-незавершенного-платежа)
+* [Get payment information](docs/examples/02-payments.md#Получить-информацию-о-платеже)
+* [Get a list of payments with filtering](docs/examples/02-payments.md#Получить-список-платежей-с-фильтрацией)
 
-#### [Working with refunds](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/03-refunds.md)
-* [Request to create a refund](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/03-refunds.md#Запрос-на-создание-возврата)
-* [Request to create a refund via the builder](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/03-refunds.md#Запрос-на-создание-возврата-через-билдер)
-* [Get refund information](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/03-refunds.md#Получить-информацию-о-возврате)
-* [Get a list of returns with filtering](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/03-refunds.md#Получить-список-возвратов-с-фильтрацией)
+#### [Working with refunds](docs/examples/03-refunds.md)
+* [Request to create a refund](docs/examples/03-refunds.md#Запрос-на-создание-возврата)
+* [Request to create a refund via the builder](docs/examples/03-refunds.md#Запрос-на-создание-возврата-через-билдер)
+* [Get refund information](docs/examples/03-refunds.md#Получить-информацию-о-возврате)
+* [Get a list of returns with filtering](docs/examples/03-refunds.md#Получить-список-возвратов-с-фильтрацией)
 
-#### [Working with receipts](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/04-receipts.md)
-* [Request to create a receipt](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/04-receipts.md#Запрос-на-создание-чека)
-* [Request to create a receipt via the builder](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/04-receipts.md#Запрос-на-создание-чека-через-билдер)
-* [Get information about the receipt](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/04-receipts.md#Получить-информацию-о-чеке)
-* [Get a list of receipts with filtering](https://github.com/yoomoney/yookassa-sdk-php/blob/master/docs/examples/04-receipts.md#Получить-список-чеков-с-фильтрацией)
+#### [Working with receipts](docs/examples/04-receipts.md)
+* [Request to create a receipt](docs/examples/04-receipts.md#Запрос-на-создание-чека)
+* [Request to create a receipt via the builder](docs/examples/04-receipts.md#Запрос-на-создание-чека-через-билдер)
+* [Get information about the receipt](docs/examples/04-receipts.md#Получить-информацию-о-чеке)
+* [Get a list of receipts with filtering](docs/examples/04-receipts.md#Получить-список-чеков-с-фильтрацией)
 
-#### [Working with deals](docs/examples/05-deals.md)
+#### [Working with safe deals](docs/examples/05-deals.md)
 * [Request to create a deal](docs/examples/05-deals.md#Запрос-на-создание-сделки)
 * [Request to create a deal via the builder](docs/examples/05-deals.md#Запрос-на-создание-сделки-через-билдер)
 * [Request to create a payment with info about deal](docs/examples/05-deals.md#Запрос-на-создание-платежа-с-привязкой-к-сделке)
-* [Request to create a payout](docs/examples/05-deals.md#Запрос-на-выплату-продавцу)
 * [Get deal information](docs/examples/05-deals.md#Получить-информацию-о-сделке)
 * [Get a list of deals with filtering](docs/examples/05-deals.md#Получить-список-сделок-с-фильтрацией)
-* [Get payout information](docs/examples/05-deals.md#Получить-информацию-о-выплате)
+
+#### [Working with payouts](docs/examples/06-payouts.md)
+* [Request to create a payout](docs/examples/06-payouts.md#Запрос-на-выплату-продавцу)
+  * [Payouts to bank card](docs/examples/06-payouts.md#проведение-выплаты-на-банковскую-карту)
+  * [Payouts to YooMoney wallets](docs/examples/06-payouts.md#проведение-выплаты-на-кошелек-юmoney)
+  * [Payouts via Fast Payment Service](docs/examples/06-payouts.md#проведение-выплаты-через-сбп)
+  * [Payouts to self-employed](docs/examples/06-payouts.md#выплаты-самозанятым)
+  * [Payouts by safe deal](docs/examples/06-payouts.md#проведение-выплаты-по-безопасной-сделке)
+* [Get payout information](docs/examples/06-payouts.md#Получить-информацию-о-выплате)
+
+#### [Working with self-employed](docs/examples/07-self-employed.md)
+* [Creation of self-employed](docs/examples/07-self-employed.md#Запрос-на-создание-самозанятого)
+* [Get information about self-employed](docs/examples/07-self-employed.md#Получить-информацию-о-самозанятом)
+
+#### [Working with personal data](docs/examples/08-personal-data.md)
+* [Creation of personal data](docs/examples/08-personal-data.md#Создание-персональных-данных)
+* [Get information about personal data](docs/examples/08-personal-data.md#Получить-информацию-о-персональных-данных)
+
+#### [Working with the list of Fast Payment Service participants](docs/examples/09-sbp-banks.md)
+* [Get a list of Fast Payment Service participants](docs/examples/09-sbp-banks.md#Получить-список-участников-СБП)

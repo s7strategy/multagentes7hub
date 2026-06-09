@@ -21,19 +21,28 @@ class ImageRenderer extends Renderer
     /**
      * @inheritdoc
      */
-    public function render(SVGRasterizer $rasterizer, array $options, SVGNode $context)
+    public function render(SVGRasterizer $rasterizer, array $options, SVGNode $context): void
     {
-        $href   = $options['href'];
-        $x      = self::prepareLengthX($options['x'], $rasterizer) + $rasterizer->getOffsetX();
-        $y      = self::prepareLengthY($options['y'], $rasterizer) + $rasterizer->getOffsetY();
-        $width  = self::prepareLengthX($options['width'], $rasterizer);
-        $height = self::prepareLengthY($options['height'], $rasterizer);
+        $transform = $rasterizer->getCurrentTransform();
+
+        $x      = $options['x'] ?? 0;
+        $y      = $options['y'] ?? 0;
+        $transform->map($x, $y);
+
+        // TODO support "auto" values for width and height
+
+        $width  = $options['width'] ?? 0;
+        $height = $options['height'] ?? 0;
+        if ($width <= 0 || $height <= 0) {
+            return;
+        }
+        $transform->resize($width, $height);
 
         $image = $rasterizer->getImage();
 
-        $img = $this->loadImage($href, $width, $height);
+        $img = $this->loadImage($options['href'], $width, $height);
 
-        if (!empty($img) && is_resource($img)) {
+        if (!empty($img) && (is_resource($img) || $img instanceof \GdImage)) {
             imagecopyresampled(
                 $image,         // dst
                 $img,           // src
@@ -63,7 +72,7 @@ class ImageRenderer extends Renderer
      *
      * @return resource The loaded image.
      */
-    private function loadImage($href, $w, $h)
+    private function loadImage(string $href, int $w, int $h)
     {
         $content = $this->loadImageContent($href);
 
@@ -82,7 +91,7 @@ class ImageRenderer extends Renderer
      *
      * @return string The image content.
      */
-    private function loadImageContent($href)
+    private function loadImageContent(string $href): string
     {
         $dataPrefix = 'data:';
 

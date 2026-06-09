@@ -4,3 +4,6 @@ debug.log
 uploads/
 .idea/
 .vscode/
+temp_v58/
+temp_translations/
+*.py

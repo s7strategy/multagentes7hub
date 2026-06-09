@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -61,7 +61,7 @@ class CreatePostReceiptRequestSerializer
         }
 
         $customer = $request->getCustomer();
-        if (!empty($customer)) {
+        if ($customer !== null) {
             $result['customer'] = $customer->jsonSerialize();
         }
 
@@ -86,9 +86,9 @@ class CreatePostReceiptRequestSerializer
     {
         $result = array();
 
-        if ($request->getType() === ReceiptType::PAYMENT) {
+        if ($request->getObjectType() === ReceiptType::PAYMENT) {
             $result['payment_id'] = $request->getObjectId();
-        } elseif ($request->getType() === ReceiptType::REFUND) {
+        } elseif ($request->getObjectType() === ReceiptType::REFUND) {
             $result['refund_id'] = $request->getObjectId();
         }
 

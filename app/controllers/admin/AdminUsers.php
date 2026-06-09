@@ -1,28 +1,35 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Middlewares\Authentication;
-use Altum\Middlewares\Csrf;
-use Altum\Models\Model;
 use Altum\Models\Plan;
 use Altum\Models\User;
+
+defined('ALTUMCODE') || die();
 
 class AdminUsers extends Controller {
 
     public function index() {
 
         /* Prepare the filtering system */
-        $filters = (new \Altum\Filters(['status', 'plan_id', 'country', 'type', 'referred_by'], ['name', 'email'], ['email', 'datetime', 'last_activity', 'name', 'total_logins']));
-        $filters->set_default_order_by('user_id', 'DESC');
+        $filters = (new \Altum\Filters(['status', 'source', 'plan_id', 'device_type', 'country', 'continent_code', 'type', 'referred_by', 'is_newsletter_subscribed', 'language'], ['name', 'email', 'city_name', 'os_name', 'browser_name', 'browser_language'], ['user_id', 'email', 'datetime', 'last_activity', 'name', 'total_logins', 'plan_expiration_date']));
+        $filters->set_default_order_by('user_id', $this->user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `users` WHERE 1 = 1 {$filters->get_sql_where()}")->fetch_object()->total ?? 0;
@@ -47,20 +54,16 @@ class AdminUsers extends Controller {
         }
 
         /* Export handler */
-        process_export_json($users, 'include', ['user_id', 'email', 'name', 'billing', 'plan_id', 'plan_settings', 'plan_expiration_date', 'plan_trial_done', 'status', 'language', 'timezone', 'country', 'datetime', 'last_activity', 'total_logins']);
-        process_export_csv($users, 'include', ['user_id', 'email', 'name', 'plan_id', 'plan_expiration_date', 'plan_trial_done', 'status', 'language', 'timezone', 'country', 'datetime', 'last_activity', 'total_logins']);
+        process_export_json($users, 'include', ['user_id', 'email', 'name', 'billing', 'plan_id', 'plan_settings', 'plan_expiration_date', 'plan_trial_done', 'status', 'source', 'language', 'timezone', 'continent_code', 'country', 'city_name', 'datetime', 'next_cleanup_datetime', 'last_activity', 'total_logins']);
+        process_export_csv($users, 'include', ['user_id', 'email', 'name', 'plan_id', 'plan_expiration_date', 'plan_trial_done', 'status', 'source', 'language', 'timezone', 'continent_code', 'country', 'city_name', 'datetime', 'next_cleanup_datetime', 'last_activity', 'total_logins']);
 
         /* Requested plan details */
-        $plans = [];
+        $plans = (new \Altum\Models\Plan())->get_plans();
         $plans['free'] = (new Plan())->get_plan_by_id('free');
         $plans['custom'] = (new Plan())->get_plan_by_id('custom');
-        $plans_result = database()->query("SELECT `plan_id`, `name` FROM `plans`");
-        while($row = $plans_result->fetch_object()) {
-            $plans[$row->plan_id] = $row;
-        }
 
         /* Prepare the pagination view */
-        $pagination = (new \Altum\Views\View('partials/pagination', (array) $this))->run(['paginator' => $paginator]);
+        $pagination = (new \Altum\View('partials/admin_pagination', (array) $this))->run(['paginator' => $paginator]);
 
         /* Main View */
         $data = [
@@ -71,7 +74,7 @@ class AdminUsers extends Controller {
             'filters' => $filters
         ];
 
-        $view = new \Altum\Views\View('admin/users/index', (array) $this);
+        $view = new \Altum\View('admin/users/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 
@@ -83,8 +86,8 @@ class AdminUsers extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
             redirect('admin/users');
         }
 
@@ -92,22 +95,31 @@ class AdminUsers extends Controller {
             redirect('admin/users');
         }
 
-        /* Check if user exists */
+        /* Check if resource exists */
         if(!$user = db()->where('user_id', $user_id)->getOne('users')) {
+            redirect('admin/users');
+        }
+
+        if($user->status != 1) {
+            Alerts::add_error(l('admin_user_login_modal.error_message.disabled'));
             redirect('admin/users');
         }
 
         if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
 
             /* Logout of the admin */
-            Authentication::logout(false);
+            \Altum\Authentication::logout(false);
 
             /* Login as the new user */
             session_start();
             $_SESSION['user_id'] = $user->user_id;
+            $_SESSION['user_password_hash'] = md5($user->password);
+
+            /* Tell the script that we're actually logged in as an admin in the background */
+            $_SESSION['admin_user_id'] = $this->user->user_id;
 
             /* Set a nice success message */
-            Alerts::add_success(sprintf(language()->admin_user_login_modal->success_message, $user->name));
+            Alerts::add_success(sprintf(l('admin_user_login_modal.success_message'), $user->name));
 
             redirect('dashboard');
 
@@ -127,29 +139,36 @@ class AdminUsers extends Controller {
             redirect('admin/users');
         }
 
-        if(!isset($_POST['type']) || (isset($_POST['type']) && !in_array($_POST['type'], ['delete']))) {
+        if(!isset($_POST['type'])) {
             redirect('admin/users');
         }
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check()) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+            set_time_limit(0);
 
             switch($_POST['type']) {
                 case 'delete':
 
                     foreach($_POST['selected'] as $user_id) {
+                        /* Do not allow self-deletion */
+                        if($user_id == $this->user->user_id) {
+                            continue;
+                        }
+
                         (new User())->delete((int) $user_id);
                     }
                     break;
             }
 
             /* Set a nice success message */
-            Alerts::add_success(language()->admin_bulk_delete_modal->success_message);
+            Alerts::add_success(l('bulk_delete_modal.success_message'));
 
         }
 
@@ -162,12 +181,13 @@ class AdminUsers extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
+        /* Do not allow self-deletion */
         if($user_id == $this->user->user_id) {
-            Alerts::add_error(language()->admin_users->error_message->self_delete);
+            Alerts::add_error(l('admin_users.error_message.self_delete'));
         }
 
         if(!$user = db()->where('user_id', $user_id)->getOne('users')) {
@@ -180,7 +200,7 @@ class AdminUsers extends Controller {
             (new User())->delete($user_id);
 
             /* Set a nice success message */
-            Alerts::add_success(sprintf(language()->global->success_message->delete1, '<strong>' . $user->name . '</strong>'));
+            Alerts::add_success(sprintf(l('global.success_message.delete1'), '<strong>' . $user->name . '</strong>'));
 
         }
 

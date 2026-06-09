@@ -1,13 +1,20 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
-const ALTUMCODE = 1;
+defined('ALTUMCODE') || die();
 define('ROOT_PATH', realpath(__DIR__ . '/..') . '/');
 const APP_PATH = ROOT_PATH . 'app/';
 const PLUGINS_PATH = ROOT_PATH . 'plugins/';
@@ -19,6 +26,11 @@ const UPLOADS_PATH = ROOT_PATH . 'uploads/';
 const UPLOADS_URL_PATH = 'uploads/';
 const CACHE_DEFAULT_SECONDS = 2592000;
 
+/* Starting to include the required files */
+require_once APP_PATH . 'includes/debug.php';
+if(!DEBUG) require_once APP_PATH . 'includes/500.php';
+require_once APP_PATH . 'includes/product.php';
+
 /* Config file */
 require_once ROOT_PATH . 'config.php';
 
@@ -29,84 +41,66 @@ define('COOKIE_PATH', preg_replace('|https?://[^/]+|i', '', SITE_URL));
 session_set_cookie_params([
     'lifetime' => null,
     'path' => COOKIE_PATH,
-    'samesite' => 'Lax'
+    'samesite' => 'Lax',
+    'secure' => str_starts_with(SITE_URL, 'https://'),
 ]);
 
 /* Only start a session handler if we need to */
 $should_start_session = !isset($_GET['altum'])
     || (
-        isset($_GET['altum'])
-        && !(mb_strpos($_GET['altum'], 'cron') === 0)
-        && !(mb_strpos($_GET['altum'], 'sitemap') === 0)
+        !str_starts_with($_GET['altum'], 'cron')
+        && !str_starts_with($_GET['altum'], 'sitemap')
+        && !str_starts_with($_GET['altum'], 'webhook-')
+        && !str_starts_with($_GET['altum'], 'api/')
     );
 
 if($should_start_session) {
     session_start();
 }
 
-/* Starting to include the required files */
-require_once APP_PATH . 'includes/debug.php';
-require_once APP_PATH . 'includes/product.php';
+/* Autoloader */
+spl_autoload_register (function ($class) {
+    $namespace_prefix = 'Altum';
+    $split = explode('\\', $class);
 
-/* Load the traits */
-require_once APP_PATH . 'traits/Paramsable.php';
-require_once APP_PATH . 'traits/Apiable.php';
+    if($split[0] !== $namespace_prefix) {
+        return;
+    }
 
-/* Require the core files */
-require_once APP_PATH . 'core/App.php';
-require_once APP_PATH . 'core/Router.php';
+    /* Altum core */
+    if(isset($split[1]) && !isset($split[2])) {
+        require_once APP_PATH . 'core/' . $split[1] . '.php';
+    }
+
+    /* Traits, Models, Helpers */
+    if(isset($split[1], $split[2]) && in_array($split[1], ['Traits', 'Models', 'Helpers'])) {
+        $folder = mb_strtolower($split[1]);
+        require_once APP_PATH . $folder . '/' . $split[2] . '.php';
+    }
+
+    /* Payment Gateways helpers */
+    if(isset($split[1], $split[2]) && $split[1] == 'PaymentGateways') {
+        require_once APP_PATH . 'helpers/payment-gateways/' . $split[2] . '.php';
+    }
+
+    /* Qr codes helpers */
+    if(isset($split[1], $split[2]) && $split[1] == 'QrCodes') {
+        require_once APP_PATH . 'helpers/qr-codes/' . $split[2] . '.php';
+    }
+});
+
+/* Require files */
 require_once APP_PATH . 'core/Controller.php';
 require_once APP_PATH . 'core/Model.php';
-require_once APP_PATH . 'core/View.php';
-require_once APP_PATH . 'core/Middleware.php';
-require_once APP_PATH . 'core/Language.php';
-require_once APP_PATH . 'core/Settings.php';
-require_once APP_PATH . 'core/Title.php';
-require_once APP_PATH . 'core/Meta.php';
-require_once APP_PATH . 'core/Database.php';
-require_once APP_PATH . 'core/MysqliDb.php';
-require_once APP_PATH . 'core/Logger.php';
-require_once APP_PATH . 'core/Plugin.php';
-
-/* Load the middlewares */
-require_once APP_PATH . 'middlewares/Authentication.php';
-require_once APP_PATH . 'middlewares/Csrf.php';
-
-/* Load the models */
-require_once APP_PATH . 'models/Plan.php';
-require_once APP_PATH . 'models/Page.php';
-require_once APP_PATH . 'models/User.php';
-require_once APP_PATH . 'models/Payments.php';
-require_once APP_PATH . 'models/Settings.php';
-require_once APP_PATH . 'models/Domain.php';
-require_once APP_PATH . 'models/Project.php';
-require_once APP_PATH . 'models/Pixel.php';
-require_once APP_PATH . 'models/Link.php';
-require_once APP_PATH . 'models/BiolinkBlock.php';
-require_once APP_PATH . 'models/QrCode.php';
 
 /* Load some helpers */
-require_once APP_PATH . 'helpers/Cache.php';
-require_once APP_PATH . 'helpers/ThemeStyle.php';
-require_once APP_PATH . 'helpers/Event.php';
 require_once APP_PATH . 'helpers/Link.php';
-require_once APP_PATH . 'helpers/Date.php';
-require_once APP_PATH . 'helpers/Captcha.php';
-require_once APP_PATH . 'helpers/Response.php';
+require_once APP_PATH . 'helpers/core.php';
+require_once APP_PATH . 'helpers/others.php';
 require_once APP_PATH . 'helpers/links.php';
 require_once APP_PATH . 'helpers/strings.php';
 require_once APP_PATH . 'helpers/email.php';
-require_once APP_PATH . 'helpers/notifications.php';
-require_once APP_PATH . 'helpers/others.php';
-require_once APP_PATH . 'helpers/Paginator.php';
-require_once APP_PATH . 'helpers/Filters.php';
-require_once APP_PATH . 'helpers/Alerts.php';
-require_once APP_PATH . 'helpers/core.php';
-require_once APP_PATH . 'helpers/Paypal.php';
-require_once APP_PATH . 'helpers/Paystack.php';
-require_once APP_PATH . 'helpers/Coinbase.php';
-require_once APP_PATH . 'helpers/Uploads.php';
-require_once APP_PATH . 'helpers/phpbiolinks.php';
+require_once APP_PATH . 'helpers/66uptime.php';
 
 /* Autoload for vendor */
 require_once ROOT_PATH . 'vendor/autoload.php';

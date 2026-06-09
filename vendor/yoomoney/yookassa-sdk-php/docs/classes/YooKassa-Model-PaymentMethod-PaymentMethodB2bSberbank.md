@@ -54,8 +54,8 @@
 | public | [setTitle()](../classes/YooKassa-Model-PaymentMethod-AbstractPaymentMethod.md#method_setTitle) |  | Устанавливает название метода оплаты |
 | public | [setVatData()](../classes/YooKassa-Model-PaymentMethod-PaymentMethodB2bSberbank.md#method_setVatData) |  | Устанавливает назначение платежа |
 | public | [toArray()](../classes/YooKassa-Common-AbstractObject.md#method_toArray) |  | Возвращает ассоциативный массив со свойствами текущего объекта для его дальнейшей JSON сериализации Является алиасом метода AbstractObject::jsonSerialize() |
-| protected | [_setType()](../classes/YooKassa-Model-PaymentMethod-AbstractPaymentMethod.md#method__setType) |  | Устанавливает тип объекта |
 | protected | [getUnknownProperties()](../classes/YooKassa-Common-AbstractObject.md#method_getUnknownProperties) |  | Возвращает массив свойств которые не существуют, но были заданы у объекта |
+| protected | [setType()](../classes/YooKassa-Model-PaymentMethod-AbstractPaymentMethod.md#method_setType) |  | Устанавливает тип объекта |
 
 ---
 ### Details
@@ -475,10 +475,10 @@ public offsetGet(string $offset) : mixed
 
 
 <a name="method_offsetSet" class="anchor"></a>
-#### public offsetSet() : mixed
+#### public offsetSet() : void
 
 ```php
-public offsetSet(string $offset, mixed $value) : mixed
+public offsetSet(string $offset, mixed $value) : void
 ```
 
 **Summary**
@@ -494,14 +494,14 @@ public offsetSet(string $offset, mixed $value) : mixed
 | <code lang="php">string</code> | offset  | Имя свойства |
 | <code lang="php">mixed</code> | value  | Значение свойства |
 
-**Returns:** mixed - 
+**Returns:** void - 
 
 
 <a name="method_offsetUnset" class="anchor"></a>
-#### public offsetUnset() : mixed
+#### public offsetUnset() : void
 
 ```php
-public offsetUnset(string $offset) : mixed
+public offsetUnset(string $offset) : void
 ```
 
 **Summary**
@@ -516,7 +516,7 @@ public offsetUnset(string $offset) : mixed
 | ---- | ---- | ----------- |
 | <code lang="php">string</code> | offset  | Имя удаляемого свойства |
 
-**Returns:** mixed - 
+**Returns:** void - 
 
 
 <a name="method_setId" class="anchor"></a>
@@ -633,7 +633,7 @@ public setTitle(string $value) : mixed
 #### public setVatData() : mixed
 
 ```php
-public setVatData(\YooKassa\Model\PaymentData\B2b\Sberbank\VatData $vatData) : mixed
+public setVatData(\YooKassa\Model\PaymentData\B2b\Sberbank\VatData|array $vatData) : mixed
 ```
 
 **Summary**
@@ -646,7 +646,7 @@ public setVatData(\YooKassa\Model\PaymentData\B2b\Sberbank\VatData $vatData) : m
 ##### Parameters:
 | Type | Name | Description |
 | ---- | ---- | ----------- |
-| <code lang="php">\YooKassa\Model\PaymentData\B2b\Sberbank\VatData</code> | vatData  | Данные об НДС |
+| <code lang="php">\YooKassa\Model\PaymentData\B2b\Sberbank\VatData OR array</code> | vatData  | Данные об НДС |
 
 **Returns:** mixed - 
 
@@ -669,28 +669,6 @@ public toArray() : array
 **Returns:** array - Ассоциативный массив со свойствами текущего объекта
 
 
-<a name="method__setType" class="anchor"></a>
-#### protected _setType() : mixed
-
-```php
-protected _setType(string $value) : mixed
-```
-
-**Summary**
-
-Устанавливает тип объекта
-
-**Details:**
-* Inherited From: [\YooKassa\Model\PaymentMethod\AbstractPaymentMethod](../classes/YooKassa-Model-PaymentMethod-AbstractPaymentMethod.md)
-
-##### Parameters:
-| Type | Name | Description |
-| ---- | ---- | ----------- |
-| <code lang="php">string</code> | value  | Тип объекта |
-
-**Returns:** mixed - 
-
-
 <a name="method_getUnknownProperties" class="anchor"></a>
 #### protected getUnknownProperties() : array
 
@@ -708,6 +686,28 @@ protected getUnknownProperties() : array
 **Returns:** array - Ассоциативный массив с не существующими у текущего объекта свойствами
 
 
+<a name="method_setType" class="anchor"></a>
+#### protected setType() : mixed
+
+```php
+protected setType(string $value) : mixed
+```
+
+**Summary**
+
+Устанавливает тип объекта
+
+**Details:**
+* Inherited From: [\YooKassa\Model\PaymentMethod\AbstractPaymentMethod](../classes/YooKassa-Model-PaymentMethod-AbstractPaymentMethod.md)
+
+##### Parameters:
+| Type | Name | Description |
+| ---- | ---- | ----------- |
+| <code lang="php">string</code> | value  | Тип объекта |
+
+**Returns:** mixed - 
+
+
 
 ---
 
@@ -719,11 +719,11 @@ protected getUnknownProperties() : array
 
 ### Reports
 * [Errors - 0](../reports/errors.md)
-* [Markers - 0](../reports/markers.md)
-* [Deprecated - 13](../reports/deprecated.md)
+* [Markers - 1](../reports/markers.md)
+* [Deprecated - 43](../reports/deprecated.md)
 
 ---
 
-This document was automatically generated from source code comments on 2021-11-16 using [phpDocumentor](http://www.phpdoc.org/)
+This document was automatically generated from source code comments on 2025-07-15 using [phpDocumentor](http://www.phpdoc.org/)
 
-&copy; 2021 YooMoney
+&copy; 2025 YooMoney

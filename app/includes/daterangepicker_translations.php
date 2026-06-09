@@ -1,45 +1,54 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
+
+defined('ALTUMCODE') || die();
 
 /* Translations for the datepicker external library */
 return [
-    'direction' => language()->direction,
+    'direction' => l('direction'),
     'format' => 'YYYY-MM-DD',
     'separator' => ' - ',
-    'applyLabel' => language()->global->date->apply,
-    'cancelLabel' => language()->global->date->cancel,
-    'fromLabel' => language()->global->date->from,
-    'toLabel' => language()->global->date->to,
-    'customRangeLabel' => language()->global->date->custom,
+    'applyLabel' => l('global.date.apply'),
+    'cancelLabel' => l('global.date.cancel'),
+    'fromLabel' => l('global.date.from'),
+    'toLabel' => l('global.date.to'),
+    'customRangeLabel' => l('global.date.custom'),
     'weekLabel' => 'W',
     'daysOfWeek' => [
-        language()->global->date->short_days->{7},
-        language()->global->date->short_days->{1},
-        language()->global->date->short_days->{2},
-        language()->global->date->short_days->{3},
-        language()->global->date->short_days->{4},
-        language()->global->date->short_days->{5},
-        language()->global->date->short_days->{6}
+        l('global.date.short_days.7'),
+        l('global.date.short_days.1'),
+        l('global.date.short_days.2'),
+        l('global.date.short_days.3'),
+        l('global.date.short_days.4'),
+        l('global.date.short_days.5'),
+        l('global.date.short_days.6')
     ],
     'monthNames' => [
-        language()->global->date->long_months->{1},
-        language()->global->date->long_months->{2},
-        language()->global->date->long_months->{3},
-        language()->global->date->long_months->{4},
-        language()->global->date->long_months->{5},
-        language()->global->date->long_months->{6},
-        language()->global->date->long_months->{7},
-        language()->global->date->long_months->{8},
-        language()->global->date->long_months->{9},
-        language()->global->date->long_months->{10},
-        language()->global->date->long_months->{11},
-        language()->global->date->long_months->{12},
+        l('global.date.long_months.1'),
+        l('global.date.long_months.2'),
+        l('global.date.long_months.3'),
+        l('global.date.long_months.4'),
+        l('global.date.long_months.5'),
+        l('global.date.long_months.6'),
+        l('global.date.long_months.7'),
+        l('global.date.long_months.8'),
+        l('global.date.long_months.9'),
+        l('global.date.long_months.10'),
+        l('global.date.long_months.11'),
+        l('global.date.long_months.12'),
     ],
     'firstDay' => 1
 ];

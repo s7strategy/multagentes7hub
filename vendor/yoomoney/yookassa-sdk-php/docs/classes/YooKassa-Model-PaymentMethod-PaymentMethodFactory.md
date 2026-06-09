@@ -10,7 +10,9 @@
 
 ---
 ### Constants
-* No constants found
+| Visibility | Name | Flag | Summary |
+| ----------:| ---- | ---- | ------- |
+| public | [YANDEX_MONEY](../classes/YooKassa-Model-PaymentMethod-PaymentMethodFactory.md#constant_YANDEX_MONEY) | *deprecated* |  |
 
 ---
 ### Methods
@@ -25,6 +27,18 @@
 * Package: YooKassa
 * Class Hierarchy:
   * \YooKassa\Model\PaymentMethod\PaymentMethodFactory
+
+---
+## Constants
+<a name="constant_YANDEX_MONEY" class="anchor"></a>
+###### ~~YANDEX_MONEY~~
+```php
+YANDEX_MONEY = 'yandex_money'
+```
+
+**deprecated**
+Для поддержки старых платежей
+
 
 ---
 ## Methods
@@ -84,11 +98,11 @@ public factoryFromArray(array $data, string|null $type = null) : \YooKassa\Model
 
 ### Reports
 * [Errors - 0](../reports/errors.md)
-* [Markers - 0](../reports/markers.md)
-* [Deprecated - 13](../reports/deprecated.md)
+* [Markers - 1](../reports/markers.md)
+* [Deprecated - 43](../reports/deprecated.md)
 
 ---
 
-This document was automatically generated from source code comments on 2021-11-16 using [phpDocumentor](http://www.phpdoc.org/)
+This document was automatically generated from source code comments on 2025-07-15 using [phpDocumentor](http://www.phpdoc.org/)
 
-&copy; 2021 YooMoney
+&copy; 2025 YooMoney

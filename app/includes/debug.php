@@ -1,21 +1,35 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
-/* Error reportings depending on the running mode set in the index.php file */
+defined('ALTUMCODE') || die();
+
 if(DEBUG) {
     ini_set('display_errors', 1);
     ini_set('display_startup_errors', 1);
     error_reporting(E_ALL);
 } else {
+    error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
     ini_set('display_errors', 'Off');
 }
 
-ini_set('log_errors', 1);
-ini_set('error_log', ROOT_PATH . 'debug.log');
+if(LOGGING) {
+    ini_set('log_errors', 1);
+    ini_set('error_log', UPLOADS_PATH . 'logs/' . date('Y-m-d') . '.log');
+} else {
+    ini_set('log_errors', 0);
+}
 
+ini_set('html_errors', 0);

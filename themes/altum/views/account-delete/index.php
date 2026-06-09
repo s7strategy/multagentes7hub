@@ -1,27 +1,35 @@
 <?php defined('ALTUMCODE') || die() ?>
 
-<header class="header pb-0">
-    <div class="container">
-        <?= $this->views['account_header'] ?>
-    </div>
-</header>
-
-<section class="container pt-5">
-
+<div class="container">
     <?= \Altum\Alerts::output_alerts() ?>
 
-    <h2 class="h4"><?= language()->account_delete->header ?></h2>
-    <p class="text-muted"><?= language()->account_delete->subheader ?></p>
+    <?= $this->views['account_header_menu'] ?>
 
-    <form action="" method="post" role="form">
-        <input type="hidden" name="token" value="<?= \Altum\Middlewares\Csrf::get() ?>" />
+    <div class="d-flex align-items-center mb-3">
+        <h1 class="h4 m-0"><?= l('account_delete.header') ?></h1>
 
-        <div class="form-group">
-            <label for="current_password"><?= language()->account_delete->current_password ?></label>
-            <input type="password" id="current_password" name="current_password" class="form-control" />
+        <div class="ml-2">
+            <span data-toggle="tooltip" title="<?= l('account_delete.subheader') ?>">
+                <i class="fas fa-fw fa-info-circle text-muted"></i>
+            </span>
         </div>
+    </div>
 
-        <button type="submit" name="submit" class="btn btn-block btn-secondary"><?= language()->global->delete ?></button>
-    </form>
+    <div class="card">
+        <div class="card-body">
 
-</section>
+            <form action="" method="post" role="form">
+                <input type="hidden" name="token" value="<?= \Altum\Csrf::get() ?>" />
+
+                <div class="form-group" data-password-toggle-view data-password-toggle-view-show="<?= l('global.show') ?>" data-password-toggle-view-hide="<?= l('global.hide') ?>">
+                    <label for="current_password"><i class="fas fa-fw fa-sm fa-unlock text-muted mr-1"></i> <?= l('account_delete.current_password') ?></label>
+                    <input type="password" id="current_password" name="current_password" class="form-control <?= \Altum\Alerts::has_field_errors('current_password') ? 'is-invalid' : null ?>" required="required" />
+                    <?= \Altum\Alerts::output_field_error('current_password') ?>
+                </div>
+
+                <button type="submit" name="submit" class="btn btn-block btn-danger"><?= l('global.delete') ?></button>
+            </form>
+
+        </div>
+    </div>
+</div>

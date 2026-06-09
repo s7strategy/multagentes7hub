@@ -11,7 +11,7 @@
 }(this, function () { 'use strict';
 
   function _typeof(obj) {
-    if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") {
+    if(typeof Symbol === "function" && typeof Symbol.iterator === "symbol") {
       _typeof = function (obj) {
         return typeof obj;
       };
@@ -25,7 +25,7 @@
   }
 
   function _defineProperty(obj, key, value) {
-    if (key in obj) {
+    if(key in obj) {
       Object.defineProperty(obj, key, {
         value: value,
         enumerable: true,
@@ -45,7 +45,7 @@
         var source = arguments[i];
 
         for (var key in source) {
-          if (Object.prototype.hasOwnProperty.call(source, key)) {
+          if(Object.prototype.hasOwnProperty.call(source, key)) {
             target[key] = source[key];
           }
         }
@@ -62,7 +62,7 @@
       var source = arguments[i] != null ? arguments[i] : {};
       var ownKeys = Object.keys(source);
 
-      if (typeof Object.getOwnPropertySymbols === 'function') {
+      if(typeof Object.getOwnPropertySymbols === 'function') {
         ownKeys = ownKeys.concat(Object.getOwnPropertySymbols(source).filter(function (sym) {
           return Object.getOwnPropertyDescriptor(source, sym).enumerable;
         }));
@@ -77,14 +77,14 @@
   }
 
   function _objectWithoutPropertiesLoose(source, excluded) {
-    if (source == null) return {};
+    if(source == null) return {};
     var target = {};
     var sourceKeys = Object.keys(source);
     var key, i;
 
     for (i = 0; i < sourceKeys.length; i++) {
       key = sourceKeys[i];
-      if (excluded.indexOf(key) >= 0) continue;
+      if(excluded.indexOf(key) >= 0) continue;
       target[key] = source[key];
     }
 
@@ -92,19 +92,19 @@
   }
 
   function _objectWithoutProperties(source, excluded) {
-    if (source == null) return {};
+    if(source == null) return {};
 
     var target = _objectWithoutPropertiesLoose(source, excluded);
 
     var key, i;
 
-    if (Object.getOwnPropertySymbols) {
+    if(Object.getOwnPropertySymbols) {
       var sourceSymbolKeys = Object.getOwnPropertySymbols(source);
 
       for (i = 0; i < sourceSymbolKeys.length; i++) {
         key = sourceSymbolKeys[i];
-        if (excluded.indexOf(key) >= 0) continue;
-        if (!Object.prototype.propertyIsEnumerable.call(source, key)) continue;
+        if(excluded.indexOf(key) >= 0) continue;
+        if(!Object.prototype.propertyIsEnumerable.call(source, key)) continue;
         target[key] = source[key];
       }
     }
@@ -117,7 +117,7 @@
   }
 
   function _arrayWithoutHoles(arr) {
-    if (Array.isArray(arr)) {
+    if(Array.isArray(arr)) {
       for (var i = 0, arr2 = new Array(arr.length); i < arr.length; i++) arr2[i] = arr[i];
 
       return arr2;
@@ -125,7 +125,7 @@
   }
 
   function _iterableToArray(iter) {
-    if (Symbol.iterator in Object(iter) || Object.prototype.toString.call(iter) === "[object Arguments]") return Array.from(iter);
+    if(Symbol.iterator in Object(iter) || Object.prototype.toString.call(iter) === "[object Arguments]") return Array.from(iter);
   }
 
   function _nonIterableSpread() {
@@ -165,16 +165,16 @@
   el,
   /**String*/
   selector) {
-    if (!selector) return;
+    if(!selector) return;
     selector[0] === '>' && (selector = selector.substring(1));
 
-    if (el) {
+    if(el) {
       try {
-        if (el.matches) {
+        if(el.matches) {
           return el.matches(selector);
-        } else if (el.msMatchesSelector) {
+        } else if(el.msMatchesSelector) {
           return el.msMatchesSelector(selector);
-        } else if (el.webkitMatchesSelector) {
+        } else if(el.webkitMatchesSelector) {
           return el.webkitMatchesSelector(selector);
         }
       } catch (_) {
@@ -196,15 +196,15 @@
   selector,
   /**HTMLElement*/
   ctx, includeCTX) {
-    if (el) {
+    if(el) {
       ctx = ctx || document;
 
       do {
-        if (selector != null && (selector[0] === '>' ? el.parentNode === ctx && matches(el, selector) : matches(el, selector)) || includeCTX && el === ctx) {
+        if(selector != null && (selector[0] === '>' ? el.parentNode === ctx && matches(el, selector) : matches(el, selector)) || includeCTX && el === ctx) {
           return el;
         }
 
-        if (el === ctx) break;
+        if(el === ctx) break;
         /* jshint boss:true */
       } while (el = getParentOrHost(el));
     }
@@ -215,8 +215,8 @@
   var R_SPACE = /\s+/g;
 
   function toggleClass(el, name, state) {
-    if (el && name) {
-      if (el.classList) {
+    if(el && name) {
+      if(el.classList) {
         el.classList[state ? 'add' : 'remove'](name);
       } else {
         var className = (' ' + el.className + ' ').replace(R_SPACE, ' ').replace(' ' + name + ' ', ' ');
@@ -228,17 +228,17 @@
   function css(el, prop, val) {
     var style = el && el.style;
 
-    if (style) {
-      if (val === void 0) {
-        if (document.defaultView && document.defaultView.getComputedStyle) {
+    if(style) {
+      if(val === void 0) {
+        if(document.defaultView && document.defaultView.getComputedStyle) {
           val = document.defaultView.getComputedStyle(el, '');
-        } else if (el.currentStyle) {
+        } else if(el.currentStyle) {
           val = el.currentStyle;
         }
 
         return prop === void 0 ? val : val[prop];
       } else {
-        if (!(prop in style) && prop.indexOf('webkit') === -1) {
+        if(!(prop in style) && prop.indexOf('webkit') === -1) {
           prop = '-webkit-' + prop;
         }
 
@@ -253,7 +253,7 @@
     do {
       var transform = css(el, 'transform');
 
-      if (transform && transform !== 'none') {
+      if(transform && transform !== 'none') {
         appliedTransforms = transform + ' ' + appliedTransforms;
       }
       /* jshint boss:true */
@@ -267,12 +267,12 @@
   }
 
   function find(ctx, tagName, iterator) {
-    if (ctx) {
+    if(ctx) {
       var list = ctx.getElementsByTagName(tagName),
           i = 0,
           n = list.length;
 
-      if (iterator) {
+      if(iterator) {
         for (; i < n; i++) {
           iterator(list[i], i);
         }
@@ -285,7 +285,7 @@
   }
 
   function getWindowScrollingElement() {
-    if (IE11OrLess) {
+    if(IE11OrLess) {
       return document.documentElement;
     } else {
       return document.scrollingElement;
@@ -303,10 +303,10 @@
 
 
   function getRect(el, relativeToContainingBlock, relativeToNonStaticParent, undoScale, container) {
-    if (!el.getBoundingClientRect && el !== window) return;
+    if(!el.getBoundingClientRect && el !== window) return;
     var elRect, top, left, bottom, right, height, width;
 
-    if (el !== window && el !== getWindowScrollingElement()) {
+    if(el !== window && el !== getWindowScrollingElement()) {
       elRect = el.getBoundingClientRect();
       top = elRect.top;
       left = elRect.left;
@@ -323,14 +323,14 @@
       width = window.innerWidth;
     }
 
-    if ((relativeToContainingBlock || relativeToNonStaticParent) && el !== window) {
+    if((relativeToContainingBlock || relativeToNonStaticParent) && el !== window) {
       // Adjust for translate()
       container = container || el.parentNode; // solves #1123 (see: https://stackoverflow.com/a/37953806/6088312)
       // Not needed on <= IE11
 
-      if (!IE11OrLess) {
+      if(!IE11OrLess) {
         do {
-          if (container && container.getBoundingClientRect && (css(container, 'transform') !== 'none' || relativeToNonStaticParent && css(container, 'position') !== 'static')) {
+          if(container && container.getBoundingClientRect && (css(container, 'transform') !== 'none' || relativeToNonStaticParent && css(container, 'position') !== 'static')) {
             var containerRect = container.getBoundingClientRect(); // Set relative to edges of padding box of container
 
             top -= containerRect.top + parseInt(css(container, 'border-top-width'));
@@ -345,13 +345,13 @@
       }
     }
 
-    if (undoScale && el !== window) {
+    if(undoScale && el !== window) {
       // Adjust for scale()
       var elMatrix = matrix(container || el),
           scaleX = elMatrix && elMatrix.a,
           scaleY = elMatrix && elMatrix.d;
 
-      if (elMatrix) {
+      if(elMatrix) {
         top /= scaleY;
         left /= scaleX;
         width /= scaleX;
@@ -389,14 +389,14 @@
       var parentSideVal = getRect(parent)[parentSide],
           visible = void 0;
 
-      if (parentSide === 'top' || parentSide === 'left') {
+      if(parentSide === 'top' || parentSide === 'left') {
         visible = elSideVal >= parentSideVal;
       } else {
         visible = elSideVal <= parentSideVal;
       }
 
-      if (!visible) return parent;
-      if (parent === getWindowScrollingElement()) break;
+      if(!visible) return parent;
+      if(parent === getWindowScrollingElement()) break;
       parent = getParentAutoScrollElement(parent, false);
     }
 
@@ -418,8 +418,8 @@
         children = el.children;
 
     while (i < children.length) {
-      if (children[i].style.display !== 'none' && children[i] !== Sortable.ghost && children[i] !== Sortable.dragged && closest(children[i], options.draggable, el, false)) {
-        if (currentChild === childNum) {
+      if(children[i].style.display !== 'none' && children[i] !== Sortable.ghost && children[i] !== Sortable.dragged && closest(children[i], options.draggable, el, false)) {
+        if(currentChild === childNum) {
           return children[i];
         }
 
@@ -460,14 +460,14 @@
   function index(el, selector) {
     var index = 0;
 
-    if (!el || !el.parentNode) {
+    if(!el || !el.parentNode) {
       return -1;
     }
     /* jshint boss:true */
 
 
     while (el = el.previousElementSibling) {
-      if (el.nodeName.toUpperCase() !== 'TEMPLATE' && el !== Sortable.clone && (!selector || matches(el, selector))) {
+      if(el.nodeName.toUpperCase() !== 'TEMPLATE' && el !== Sortable.clone && (!selector || matches(el, selector))) {
         index++;
       }
     }
@@ -487,7 +487,7 @@
         offsetTop = 0,
         winScroller = getWindowScrollingElement();
 
-    if (el) {
+    if(el) {
       do {
         var elMatrix = matrix(el),
             scaleX = elMatrix.a,
@@ -509,10 +509,10 @@
 
   function indexOfObject(arr, obj) {
     for (var i in arr) {
-      if (!arr.hasOwnProperty(i)) continue;
+      if(!arr.hasOwnProperty(i)) continue;
 
       for (var key in obj) {
-        if (obj.hasOwnProperty(key) && obj[key] === arr[i][key]) return Number(i);
+        if(obj.hasOwnProperty(key) && obj[key] === arr[i][key]) return Number(i);
       }
     }
 
@@ -521,18 +521,18 @@
 
   function getParentAutoScrollElement(el, includeSelf) {
     // skip to window
-    if (!el || !el.getBoundingClientRect) return getWindowScrollingElement();
+    if(!el || !el.getBoundingClientRect) return getWindowScrollingElement();
     var elem = el;
     var gotSelf = false;
 
     do {
       // we don't need to get elem css if it isn't even overflowing in the first place (performance)
-      if (elem.clientWidth < elem.scrollWidth || elem.clientHeight < elem.scrollHeight) {
+      if(elem.clientWidth < elem.scrollWidth || elem.clientHeight < elem.scrollHeight) {
         var elemCSS = css(elem);
 
-        if (elem.clientWidth < elem.scrollWidth && (elemCSS.overflowX == 'auto' || elemCSS.overflowX == 'scroll') || elem.clientHeight < elem.scrollHeight && (elemCSS.overflowY == 'auto' || elemCSS.overflowY == 'scroll')) {
-          if (!elem.getBoundingClientRect || elem === document.body) return getWindowScrollingElement();
-          if (gotSelf || includeSelf) return elem;
+        if(elem.clientWidth < elem.scrollWidth && (elemCSS.overflowX == 'auto' || elemCSS.overflowX == 'scroll') || elem.clientHeight < elem.scrollHeight && (elemCSS.overflowY == 'auto' || elemCSS.overflowY == 'scroll')) {
+          if(!elem.getBoundingClientRect || elem === document.body) return getWindowScrollingElement();
+          if(gotSelf || includeSelf) return elem;
           gotSelf = true;
         }
       }
@@ -544,9 +544,9 @@
   }
 
   function extend(dst, src) {
-    if (dst && src) {
+    if(dst && src) {
       for (var key in src) {
-        if (src.hasOwnProperty(key)) {
+        if(src.hasOwnProperty(key)) {
           dst[key] = src[key];
         }
       }
@@ -563,11 +563,11 @@
 
   function throttle(callback, ms) {
     return function () {
-      if (!_throttleTimeout) {
+      if(!_throttleTimeout) {
         var args = arguments,
             _this = this;
 
-        if (args.length === 1) {
+        if(args.length === 1) {
           callback.call(_this, args[0]);
         } else {
           callback.apply(_this, args);
@@ -594,9 +594,9 @@
     var Polymer = window.Polymer;
     var $ = window.jQuery || window.Zepto;
 
-    if (Polymer && Polymer.dom) {
+    if(Polymer && Polymer.dom) {
       return Polymer.dom(el).cloneNode(true);
-    } else if ($) {
+    } else if($) {
       return $(el).clone(true)[0];
     } else {
       return el.cloneNode(true);
@@ -627,20 +627,20 @@
     return {
       captureAnimationState: function captureAnimationState() {
         animationStates = [];
-        if (!this.options.animation) return;
+        if(!this.options.animation) return;
         var children = [].slice.call(this.el.children);
         children.forEach(function (child) {
-          if (css(child, 'display') === 'none' || child === Sortable.ghost) return;
+          if(css(child, 'display') === 'none' || child === Sortable.ghost) return;
           animationStates.push({
             target: child,
             rect: getRect(child)
           });
           var fromRect = getRect(child); // If animating: compensate for current animation
 
-          if (child.thisAnimationDuration) {
+          if(child.thisAnimationDuration) {
             var childMatrix = matrix(child, true);
 
-            if (childMatrix) {
+            if(childMatrix) {
               fromRect.top -= childMatrix.f;
               fromRect.left -= childMatrix.e;
             }
@@ -660,9 +660,9 @@
       animateAll: function animateAll(callback) {
         var _this = this;
 
-        if (!this.options.animation) {
+        if(!this.options.animation) {
           clearTimeout(animationCallbackId);
-          if (typeof callback === 'function') callback();
+          if(typeof callback === 'function') callback();
           return;
         }
 
@@ -678,7 +678,7 @@
               animatingRect = state.rect,
               targetMatrix = matrix(target, true);
 
-          if (targetMatrix) {
+          if(targetMatrix) {
             // Compensate for current animation
             toRect.top -= targetMatrix.f;
             toRect.left -= targetMatrix.e;
@@ -686,11 +686,11 @@
 
           target.toRect = toRect; // If element is scrolled out of view: Do not animate
 
-          if ((isScrolledPast(target, toRect, 'bottom', 'top') || isScrolledPast(target, toRect, 'top', 'bottom') || isScrolledPast(target, toRect, 'right', 'left') || isScrolledPast(target, toRect, 'left', 'right')) && (isScrolledPast(target, animatingRect, 'bottom', 'top') || isScrolledPast(target, animatingRect, 'top', 'bottom') || isScrolledPast(target, animatingRect, 'right', 'left') || isScrolledPast(target, animatingRect, 'left', 'right')) && (isScrolledPast(target, fromRect, 'bottom', 'top') || isScrolledPast(target, fromRect, 'top', 'bottom') || isScrolledPast(target, fromRect, 'right', 'left') || isScrolledPast(target, fromRect, 'left', 'right'))) return;
+          if((isScrolledPast(target, toRect, 'bottom', 'top') || isScrolledPast(target, toRect, 'top', 'bottom') || isScrolledPast(target, toRect, 'right', 'left') || isScrolledPast(target, toRect, 'left', 'right')) && (isScrolledPast(target, animatingRect, 'bottom', 'top') || isScrolledPast(target, animatingRect, 'top', 'bottom') || isScrolledPast(target, animatingRect, 'right', 'left') || isScrolledPast(target, animatingRect, 'left', 'right')) && (isScrolledPast(target, fromRect, 'bottom', 'top') || isScrolledPast(target, fromRect, 'top', 'bottom') || isScrolledPast(target, fromRect, 'right', 'left') || isScrolledPast(target, fromRect, 'left', 'right'))) return;
 
-          if (target.thisAnimationDuration) {
+          if(target.thisAnimationDuration) {
             // Could also check if animatingRect is between fromRect and toRect
-            if (isRectEqual(prevFromRect, toRect) && !isRectEqual(fromRect, toRect) && // Make sure animatingRect is on line between toRect & fromRect
+            if(isRectEqual(prevFromRect, toRect) && !isRectEqual(fromRect, toRect) && // Make sure animatingRect is on line between toRect & fromRect
             (animatingRect.top - toRect.top) / (animatingRect.left - toRect.left) === (fromRect.top - toRect.top) / (fromRect.left - toRect.left)) {
               // If returning to same place as started from animation and on same axis
               time = calculateRealTime(animatingRect, prevFromRect, prevToRect, _this.options);
@@ -698,18 +698,18 @@
           } // if fromRect != toRect: animate
 
 
-          if (!isRectEqual(toRect, fromRect)) {
+          if(!isRectEqual(toRect, fromRect)) {
             target.prevFromRect = fromRect;
             target.prevToRect = toRect;
 
-            if (!time) {
+            if(!time) {
               time = _this.options.animation;
             }
 
             _this.animate(target, animatingRect, time);
           }
 
-          if (time) {
+          if(time) {
             animating = true;
             animationTime = Math.max(animationTime, time);
             clearTimeout(target.animationResetTimer);
@@ -725,18 +725,18 @@
         });
         clearTimeout(animationCallbackId);
 
-        if (!animating) {
-          if (typeof callback === 'function') callback();
+        if(!animating) {
+          if(typeof callback === 'function') callback();
         } else {
           animationCallbackId = setTimeout(function () {
-            if (typeof callback === 'function') callback();
+            if(typeof callback === 'function') callback();
           }, animationTime);
         }
 
         animationStates = [];
       },
       animate: function animate(target, prev, duration) {
-        if (duration) {
+        if(duration) {
           css(target, 'transition', '');
           css(target, 'transform', '');
           var currentRect = getRect(target),
@@ -781,7 +781,7 @@
     mount: function mount(plugin) {
       // Set default static properties
       for (var option in defaults) {
-        if (defaults.hasOwnProperty(option) && !(option in plugin)) {
+        if(defaults.hasOwnProperty(option) && !(option in plugin)) {
           plugin[option] = defaults[option];
         }
       }
@@ -794,9 +794,9 @@
       this.eventCanceled = false;
       var eventNameGlobal = eventName + 'Global';
       plugins.forEach(function (plugin) {
-        if (!sortable[plugin.pluginName]) return; // Fire global events if it exists in this sortable
+        if(!sortable[plugin.pluginName]) return; // Fire global events if it exists in this sortable
 
-        if (sortable[plugin.pluginName][eventNameGlobal]) {
+        if(sortable[plugin.pluginName][eventNameGlobal]) {
           _this.eventCanceled = !!sortable[plugin.pluginName][eventNameGlobal](_objectSpread({
             sortable: sortable
           }, evt));
@@ -804,7 +804,7 @@
         // and plugin has event defined
 
 
-        if (sortable.options[plugin.pluginName] && sortable[plugin.pluginName][eventName]) {
+        if(sortable.options[plugin.pluginName] && sortable[plugin.pluginName][eventName]) {
           _this.eventCanceled = _this.eventCanceled || !!sortable[plugin.pluginName][eventName](_objectSpread({
             sortable: sortable
           }, evt));
@@ -814,7 +814,7 @@
     initializePlugins: function initializePlugins(sortable, el, defaults) {
       plugins.forEach(function (plugin) {
         var pluginName = plugin.pluginName;
-        if (!sortable.options[pluginName] && !plugin.initializeByDefault) return;
+        if(!sortable.options[pluginName] && !plugin.initializeByDefault) return;
         var initialized = new plugin(sortable, el);
         initialized.sortable = sortable;
         sortable[pluginName] = initialized; // Add default options from plugin
@@ -823,10 +823,10 @@
       });
 
       for (var option in sortable.options) {
-        if (!sortable.options.hasOwnProperty(option)) continue;
+        if(!sortable.options.hasOwnProperty(option)) continue;
         var modified = this.modifyOption(sortable, option, sortable.options[option]);
 
-        if (typeof modified !== 'undefined') {
+        if(typeof modified !== 'undefined') {
           sortable.options[option] = modified;
         }
       }
@@ -834,7 +834,7 @@
     getEventOptions: function getEventOptions(name, sortable) {
       var eventOptions = {};
       plugins.forEach(function (plugin) {
-        if (typeof plugin.eventOptions !== 'function') return;
+        if(typeof plugin.eventOptions !== 'function') return;
 
         _extends(eventOptions, plugin.eventOptions.call(sortable, name));
       });
@@ -844,9 +844,9 @@
       var modifiedValue;
       plugins.forEach(function (plugin) {
         // Plugin must exist on the Sortable
-        if (!sortable[plugin.pluginName]) return; // If static option listener exists for this option, call in the context of the Sortable's instance of this plugin
+        if(!sortable[plugin.pluginName]) return; // If static option listener exists for this option, call in the context of the Sortable's instance of this plugin
 
-        if (plugin.optionListeners && typeof plugin.optionListeners[name] === 'function') {
+        if(plugin.optionListeners && typeof plugin.optionListeners[name] === 'function') {
           modifiedValue = plugin.optionListeners[name].call(sortable[plugin.pluginName], value);
         }
       });
@@ -874,7 +874,7 @@
         options = sortable.options,
         onName = 'on' + name.charAt(0).toUpperCase() + name.substr(1); // Support for new CustomEvent feature
 
-    if (window.CustomEvent && !IE11OrLess && !Edge) {
+    if(window.CustomEvent && !IE11OrLess && !Edge) {
       evt = new CustomEvent(name, {
         bubbles: true,
         cancelable: true
@@ -901,11 +901,11 @@
       evt[option] = allEventOptions[option];
     }
 
-    if (rootEl) {
+    if(rootEl) {
       rootEl.dispatchEvent(evt);
     }
 
-    if (options[onName]) {
+    if(options[onName]) {
       options[onName].call(sortable, evt);
     }
   }
@@ -963,7 +963,7 @@
     }, info));
   }
 
-  if (typeof window === "undefined" || !window.document) {
+  if(typeof window === "undefined" || !window.document) {
     throw new Error("Sortable.js requires a window with a document");
   }
 
@@ -1006,7 +1006,7 @@
   supportDraggable = !ChromeForAndroid && !IOS && 'draggable' in document.createElement('div'),
       supportCssPointerEvents = function () {
     // false when <= IE11
-    if (IE11OrLess) {
+    if(IE11OrLess) {
       return false;
     }
 
@@ -1024,15 +1024,15 @@
         firstChildWidth = firstChildCSS && parseInt(firstChildCSS.marginLeft) + parseInt(firstChildCSS.marginRight) + getRect(child1).width,
         secondChildWidth = secondChildCSS && parseInt(secondChildCSS.marginLeft) + parseInt(secondChildCSS.marginRight) + getRect(child2).width;
 
-    if (elCSS.display === 'flex') {
+    if(elCSS.display === 'flex') {
       return elCSS.flexDirection === 'column' || elCSS.flexDirection === 'column-reverse' ? 'vertical' : 'horizontal';
     }
 
-    if (elCSS.display === 'grid') {
+    if(elCSS.display === 'grid') {
       return elCSS.gridTemplateColumns.split(' ').length <= 1 ? 'vertical' : 'horizontal';
     }
 
-    if (child1 && firstChildCSS["float"] !== 'none') {
+    if(child1 && firstChildCSS["float"] !== 'none') {
       var touchingSideChild2 = firstChildCSS["float"] === 'left' ? 'left' : 'right';
       return child2 && (secondChildCSS.clear === 'both' || secondChildCSS.clear === touchingSideChild2) ? 'vertical' : 'horizontal';
     }
@@ -1058,13 +1058,13 @@
   _detectNearestEmptySortable = function _detectNearestEmptySortable(x, y) {
     var ret;
     sortables.some(function (sortable) {
-      if (lastChild(sortable)) return;
+      if(lastChild(sortable)) return;
       var rect = getRect(sortable),
           threshold = sortable[expando].options.emptyInsertThreshold,
           insideHorizontally = x >= rect.left - threshold && x <= rect.right + threshold,
           insideVertically = y >= rect.top - threshold && y <= rect.bottom + threshold;
 
-      if (threshold && insideHorizontally && insideVertically) {
+      if(threshold && insideHorizontally && insideVertically) {
         return ret = sortable;
       }
     });
@@ -1075,15 +1075,15 @@
       return function (to, from, dragEl, evt) {
         var sameGroup = to.options.group.name && from.options.group.name && to.options.group.name === from.options.group.name;
 
-        if (value == null && (pull || sameGroup)) {
+        if(value == null && (pull || sameGroup)) {
           // Default pull value
           // Default pull and put value if same group
           return true;
-        } else if (value == null || value === false) {
+        } else if(value == null || value === false) {
           return false;
-        } else if (pull && value === 'clone') {
+        } else if(pull && value === 'clone') {
           return value;
-        } else if (typeof value === 'function') {
+        } else if(typeof value === 'function') {
           return toFn(value(to, from, dragEl, evt), pull)(to, from, dragEl, evt);
         } else {
           var otherGroup = (pull ? to : from).options.group.name;
@@ -1095,7 +1095,7 @@
     var group = {};
     var originalGroup = options.group;
 
-    if (!originalGroup || _typeof(originalGroup) != 'object') {
+    if(!originalGroup || _typeof(originalGroup) != 'object') {
       originalGroup = {
         name: originalGroup
       };
@@ -1108,19 +1108,19 @@
     options.group = group;
   },
       _hideGhostForTarget = function _hideGhostForTarget() {
-    if (!supportCssPointerEvents && ghostEl) {
+    if(!supportCssPointerEvents && ghostEl) {
       css(ghostEl, 'display', 'none');
     }
   },
       _unhideGhostForTarget = function _unhideGhostForTarget() {
-    if (!supportCssPointerEvents && ghostEl) {
+    if(!supportCssPointerEvents && ghostEl) {
       css(ghostEl, 'display', '');
     }
   }; // #1184 fix - Prevent click event on fallback if dragged but item not changed position
 
 
   document.addEventListener('click', function (evt) {
-    if (ignoreNextClick) {
+    if(ignoreNextClick) {
       evt.preventDefault();
       evt.stopPropagation && evt.stopPropagation();
       evt.stopImmediatePropagation && evt.stopImmediatePropagation();
@@ -1130,17 +1130,17 @@
   }, true);
 
   var nearestEmptyInsertDetectEvent = function nearestEmptyInsertDetectEvent(evt) {
-    if (dragEl) {
+    if(dragEl) {
       evt = evt.touches ? evt.touches[0] : evt;
 
       var nearest = _detectNearestEmptySortable(evt.clientX, evt.clientY);
 
-      if (nearest) {
+      if(nearest) {
         // Create imitation event
         var event = {};
 
         for (var i in evt) {
-          if (evt.hasOwnProperty(i)) {
+          if(evt.hasOwnProperty(i)) {
             event[i] = evt[i];
           }
         }
@@ -1155,7 +1155,7 @@
   };
 
   var _checkOutsideTargetEl = function _checkOutsideTargetEl(evt) {
-    if (dragEl) {
+    if(dragEl) {
       dragEl.parentNode[expando]._isOutsideThisEl(evt.target);
     }
   };
@@ -1167,7 +1167,7 @@
 
 
   function Sortable(el, options) {
-    if (!(el && el.nodeType && el.nodeType === 1)) {
+    if(!(el && el.nodeType && el.nodeType === 1)) {
       throw "Sortable: `el` must be an HTMLElement, not ".concat({}.toString.call(el));
     }
 
@@ -1231,7 +1231,7 @@
 
 
     for (var fn in this) {
-      if (fn.charAt(0) === '_' && typeof this[fn] === 'function') {
+      if(fn.charAt(0) === '_' && typeof this[fn] === 'function') {
         this[fn] = this[fn].bind(this);
       }
     } // Setup drag mode
@@ -1239,20 +1239,20 @@
 
     this.nativeDraggable = options.forceFallback ? false : supportDraggable;
 
-    if (this.nativeDraggable) {
+    if(this.nativeDraggable) {
       // Touch start threshold cannot be greater than the native dragstart threshold
       this.options.touchStartThreshold = 1;
     } // Bind events
 
 
-    if (options.supportPointer) {
+    if(options.supportPointer) {
       on(el, 'pointerdown', this._onTapStart);
     } else {
       on(el, 'mousedown', this._onTapStart);
       on(el, 'touchstart', this._onTapStart);
     }
 
-    if (this.nativeDraggable) {
+    if(this.nativeDraggable) {
       on(el, 'dragover', this);
       on(el, 'dragenter', this);
     }
@@ -1269,7 +1269,7 @@
   {
     constructor: Sortable,
     _isOutsideThisEl: function _isOutsideThisEl(target) {
-      if (!this.el.contains(target) && target !== this.el) {
+      if(!this.el.contains(target) && target !== this.el) {
         lastTarget = null;
       }
     },
@@ -1279,7 +1279,7 @@
     _onTapStart: function _onTapStart(
     /** Event|TouchEvent */
     evt) {
-      if (!evt.cancelable) return;
+      if(!evt.cancelable) return;
 
       var _this = this,
           el = this.el,
@@ -1294,26 +1294,26 @@
       _saveInputCheckedState(el); // Don't trigger start event when an element is been dragged, otherwise the evt.oldindex always wrong when set option.group.
 
 
-      if (dragEl) {
+      if(dragEl) {
         return;
       }
 
-      if (/mousedown|pointerdown/.test(type) && evt.button !== 0 || options.disabled) {
+      if(/mousedown|pointerdown/.test(type) && evt.button !== 0 || options.disabled) {
         return; // only left button and enabled
       } // cancel dnd if original target is content editable
 
 
-      if (originalTarget.isContentEditable) {
+      if(originalTarget.isContentEditable) {
         return;
       }
 
       target = closest(target, options.draggable, el, false);
 
-      if (target && target.animated) {
+      if(target && target.animated) {
         return;
       }
 
-      if (lastDownEl === target) {
+      if(lastDownEl === target) {
         // Ignoring duplicate `down`
         return;
       } // Get the index of the dragged element within its parent
@@ -1322,8 +1322,8 @@
       oldIndex = index(target);
       oldDraggableIndex = index(target, options.draggable); // Check filter
 
-      if (typeof filter === 'function') {
-        if (filter.call(this, evt, target, this)) {
+      if(typeof filter === 'function') {
+        if(filter.call(this, evt, target, this)) {
           _dispatchEvent({
             sortable: _this,
             rootEl: originalTarget,
@@ -1339,11 +1339,11 @@
           preventOnFilter && evt.cancelable && evt.preventDefault();
           return; // cancel dnd
         }
-      } else if (filter) {
+      } else if(filter) {
         filter = filter.split(',').some(function (criteria) {
           criteria = closest(originalTarget, criteria.trim(), el, false);
 
-          if (criteria) {
+          if(criteria) {
             _dispatchEvent({
               sortable: _this,
               rootEl: criteria,
@@ -1360,13 +1360,13 @@
           }
         });
 
-        if (filter) {
+        if(filter) {
           preventOnFilter && evt.cancelable && evt.preventDefault();
           return; // cancel dnd
         }
       }
 
-      if (options.handle && !closest(originalTarget, options.handle, el, false)) {
+      if(options.handle && !closest(originalTarget, options.handle, el, false)) {
         return;
       } // Prepare `dragstart`
 
@@ -1386,7 +1386,7 @@
           ownerDocument = el.ownerDocument,
           dragStartFn;
 
-      if (target && !dragEl && target.parentNode === el) {
+      if(target && !dragEl && target.parentNode === el) {
         rootEl = el;
         dragEl = target;
         parentEl = dragEl.parentNode;
@@ -1408,7 +1408,7 @@
             evt: evt
           });
 
-          if (Sortable.eventCanceled) {
+          if(Sortable.eventCanceled) {
             _this._onDrop();
 
             return;
@@ -1418,7 +1418,7 @@
 
           _this._disableDelayedDragEvents();
 
-          if (!FireFox && _this.nativeDraggable) {
+          if(!FireFox && _this.nativeDraggable) {
             dragEl.draggable = true;
           } // Bind the events: dragstart/dragend
 
@@ -1447,7 +1447,7 @@
         on(ownerDocument, 'touchend', _this._onDrop);
         on(ownerDocument, 'touchcancel', _this._onDrop); // Make dragEl draggable (must be before delay for FireFox)
 
-        if (FireFox && this.nativeDraggable) {
+        if(FireFox && this.nativeDraggable) {
           this.options.touchStartThreshold = 4;
           dragEl.draggable = true;
         }
@@ -1456,8 +1456,8 @@
           evt: evt
         }); // Delay is impossible for native DnD in Edge or IE
 
-        if (options.delay && (!options.delayOnTouchOnly || touch) && (!this.nativeDraggable || !(Edge || IE11OrLess))) {
-          if (Sortable.eventCanceled) {
+        if(options.delay && (!options.delayOnTouchOnly || touch) && (!this.nativeDraggable || !(Edge || IE11OrLess))) {
+          if(Sortable.eventCanceled) {
             this._onDrop();
 
             return;
@@ -1483,7 +1483,7 @@
     e) {
       var touch = e.touches ? e.touches[0] : e;
 
-      if (Math.max(Math.abs(touch.clientX - this._lastX), Math.abs(touch.clientY - this._lastY)) >= Math.floor(this.options.touchStartThreshold / (this.nativeDraggable && window.devicePixelRatio || 1))) {
+      if(Math.max(Math.abs(touch.clientX - this._lastX), Math.abs(touch.clientY - this._lastY)) >= Math.floor(this.options.touchStartThreshold / (this.nativeDraggable && window.devicePixelRatio || 1))) {
         this._disableDelayedDrag();
       }
     },
@@ -1509,10 +1509,10 @@
     touch) {
       touch = touch || evt.pointerType == 'touch' && evt;
 
-      if (!this.nativeDraggable || touch) {
-        if (this.options.supportPointer) {
+      if(!this.nativeDraggable || touch) {
+        if(this.options.supportPointer) {
           on(document, 'pointermove', this._onTouchMove);
-        } else if (touch) {
+        } else if(touch) {
           on(document, 'touchmove', this._onTouchMove);
         } else {
           on(document, 'mousemove', this._onTouchMove);
@@ -1523,7 +1523,7 @@
       }
 
       try {
-        if (document.selection) {
+        if(document.selection) {
           // Timeout neccessary for IE9
           _nextTick(function () {
             document.selection.empty();
@@ -1537,12 +1537,12 @@
 
       awaitingDragStarted = false;
 
-      if (rootEl && dragEl) {
+      if(rootEl && dragEl) {
         pluginEvent('dragStarted', this, {
           evt: evt
         });
 
-        if (this.nativeDraggable) {
+        if(this.nativeDraggable) {
           on(document, 'dragover', _checkOutsideTargetEl);
         }
 
@@ -1563,7 +1563,7 @@
       }
     },
     _emulateDragOver: function _emulateDragOver() {
-      if (touchEvt) {
+      if(touchEvt) {
         this._lastX = touchEvt.clientX;
         this._lastY = touchEvt.clientY;
 
@@ -1574,15 +1574,15 @@
 
         while (target && target.shadowRoot) {
           target = target.shadowRoot.elementFromPoint(touchEvt.clientX, touchEvt.clientY);
-          if (target === parent) break;
+          if(target === parent) break;
           parent = target;
         }
 
         dragEl.parentNode[expando]._isOutsideThisEl(target);
 
-        if (parent) {
+        if(parent) {
           do {
-            if (parent[expando]) {
+            if(parent[expando]) {
               var inserted = void 0;
               inserted = parent[expando]._onDragOver({
                 clientX: touchEvt.clientX,
@@ -1591,7 +1591,7 @@
                 rootEl: parent
               });
 
-              if (inserted && !this.options.dragoverBubble) {
+              if(inserted && !this.options.dragoverBubble) {
                 break;
               }
             }
@@ -1608,7 +1608,7 @@
     _onTouchMove: function _onTouchMove(
     /**TouchEvent*/
     evt) {
-      if (tapEvt) {
+      if(tapEvt) {
         var options = this.options,
             fallbackTolerance = options.fallbackTolerance,
             fallbackOffset = options.fallbackOffset,
@@ -1621,8 +1621,8 @@
             dy = (touch.clientY - tapEvt.clientY + fallbackOffset.y) / (scaleY || 1) + (relativeScrollOffset ? relativeScrollOffset[1] - ghostRelativeParentInitialScroll[1] : 0) / (scaleY || 1),
             translate3d = evt.touches ? 'translate3d(' + dx + 'px,' + dy + 'px,0)' : 'translate(' + dx + 'px,' + dy + 'px)'; // only set the status to dragging, when we are actually dragging
 
-        if (!Sortable.active && !awaitingDragStarted) {
-          if (fallbackTolerance && Math.max(Math.abs(touch.clientX - this._lastX), Math.abs(touch.clientY - this._lastY)) < fallbackTolerance) {
+        if(!Sortable.active && !awaitingDragStarted) {
+          if(fallbackTolerance && Math.max(Math.abs(touch.clientX - this._lastX), Math.abs(touch.clientY - this._lastY)) < fallbackTolerance) {
             return;
           }
 
@@ -1640,12 +1640,12 @@
     _appendGhost: function _appendGhost() {
       // Bug if using scale(): https://stackoverflow.com/questions/2637058
       // Not being adjusted for
-      if (!ghostEl) {
+      if(!ghostEl) {
         var container = this.options.fallbackOnBody ? document.body : rootEl,
             rect = getRect(dragEl, true, PositionGhostAbsolutely, true, container),
             options = this.options; // Position absolutely
 
-        if (PositionGhostAbsolutely) {
+        if(PositionGhostAbsolutely) {
           // Get relatively positioned parent
           ghostRelativeParent = container;
 
@@ -1653,8 +1653,8 @@
             ghostRelativeParent = ghostRelativeParent.parentNode;
           }
 
-          if (ghostRelativeParent !== document.body && ghostRelativeParent !== document.documentElement) {
-            if (ghostRelativeParent === document) ghostRelativeParent = getWindowScrollingElement();
+          if(ghostRelativeParent !== document.body && ghostRelativeParent !== document.documentElement) {
+            if(ghostRelativeParent === document) ghostRelativeParent = getWindowScrollingElement();
             rect.top += ghostRelativeParent.scrollTop;
             rect.left += ghostRelativeParent.scrollLeft;
           } else {
@@ -1697,7 +1697,7 @@
         evt: evt
       });
 
-      if (Sortable.eventCanceled) {
+      if(Sortable.eventCanceled) {
         this._onDrop();
 
         return;
@@ -1705,7 +1705,7 @@
 
       pluginEvent('setupClone', this);
 
-      if (!Sortable.eventCanceled) {
+      if(!Sortable.eventCanceled) {
         cloneEl = clone(dragEl);
         cloneEl.draggable = false;
         cloneEl.style['will-change'] = '';
@@ -1719,9 +1719,9 @@
 
       _this.cloneId = _nextTick(function () {
         pluginEvent('clone', _this);
-        if (Sortable.eventCanceled) return;
+        if(Sortable.eventCanceled) return;
 
-        if (!_this.options.removeCloneOnHide) {
+        if(!_this.options.removeCloneOnHide) {
           rootEl.insertBefore(cloneEl, dragEl);
         }
 
@@ -1734,7 +1734,7 @@
       });
       !fallback && toggleClass(dragEl, options.dragClass, true); // Set proper drop events
 
-      if (fallback) {
+      if(fallback) {
         ignoreNextClick = true;
         _this._loopId = setInterval(_this._emulateDragOver, 50);
       } else {
@@ -1743,7 +1743,7 @@
         off(document, 'touchend', _this._onDrop);
         off(document, 'touchcancel', _this._onDrop);
 
-        if (dataTransfer) {
+        if(dataTransfer) {
           dataTransfer.effectAllowed = 'move';
           options.setData && options.setData.call(_this, dataTransfer, dragEl);
         }
@@ -1758,7 +1758,7 @@
       on(document, 'selectstart', _this);
       moved = true;
 
-      if (Safari) {
+      if(Safari) {
         css(document.body, 'user-select', 'none');
       }
     },
@@ -1781,7 +1781,7 @@
           _this = this,
           completedFired = false;
 
-      if (_silent) return;
+      if(_silent) return;
 
       function dragOverEvent(name, extra) {
         pluginEvent(name, _this, _objectSpread({
@@ -1808,7 +1808,7 @@
 
         _this.captureAnimationState();
 
-        if (_this !== fromSortable) {
+        if(_this !== fromSortable) {
           fromSortable.captureAnimationState();
         }
       } // Return invocation when dragEl is inserted (or completed)
@@ -1819,28 +1819,28 @@
           insertion: insertion
         });
 
-        if (insertion) {
+        if(insertion) {
           // Clones must be hidden before folding animation to capture dragRectAbsolute properly
-          if (isOwner) {
+          if(isOwner) {
             activeSortable._hideClone();
           } else {
             activeSortable._showClone(_this);
           }
 
-          if (_this !== fromSortable) {
+          if(_this !== fromSortable) {
             // Set ghost class to new sortable's ghost class
             toggleClass(dragEl, putSortable ? putSortable.options.ghostClass : activeSortable.options.ghostClass, false);
             toggleClass(dragEl, options.ghostClass, true);
           }
 
-          if (putSortable !== _this && _this !== Sortable.active) {
+          if(putSortable !== _this && _this !== Sortable.active) {
             putSortable = _this;
-          } else if (_this === Sortable.active && putSortable) {
+          } else if(_this === Sortable.active && putSortable) {
             putSortable = null;
           } // Animation
 
 
-          if (fromSortable === _this) {
+          if(fromSortable === _this) {
             _this._ignoreWhileAnimating = target;
           }
 
@@ -1849,19 +1849,19 @@
             _this._ignoreWhileAnimating = null;
           });
 
-          if (_this !== fromSortable) {
+          if(_this !== fromSortable) {
             fromSortable.animateAll();
             fromSortable._ignoreWhileAnimating = null;
           }
         } // Null lastTarget if it is not inside a previously swapped element
 
 
-        if (target === dragEl && !dragEl.animated || target === el && !target.animated) {
+        if(target === dragEl && !dragEl.animated || target === el && !target.animated) {
           lastTarget = null;
         } // no bubbling and not fallback
 
 
-        if (!options.dragoverBubble && !evt.rootEl && target !== document) {
+        if(!options.dragoverBubble && !evt.rootEl && target !== document) {
           dragEl.parentNode[expando]._isOutsideThisEl(evt.target); // Do not detect for empty insert if already inserted
 
 
@@ -1887,28 +1887,28 @@
         });
       }
 
-      if (evt.preventDefault !== void 0) {
+      if(evt.preventDefault !== void 0) {
         evt.cancelable && evt.preventDefault();
       }
 
       target = closest(target, options.draggable, el, true);
       dragOverEvent('dragOver');
-      if (Sortable.eventCanceled) return completedFired;
+      if(Sortable.eventCanceled) return completedFired;
 
-      if (dragEl.contains(evt.target) || target.animated && target.animatingX && target.animatingY || _this._ignoreWhileAnimating === target) {
+      if(dragEl.contains(evt.target) || target.animated && target.animatingX && target.animatingY || _this._ignoreWhileAnimating === target) {
         return completed(false);
       }
 
       ignoreNextClick = false;
 
-      if (activeSortable && !options.disabled && (isOwner ? canSort || (revert = !rootEl.contains(dragEl)) // Reverting item into the original list
+      if(activeSortable && !options.disabled && (isOwner ? canSort || (revert = !rootEl.contains(dragEl)) // Reverting item into the original list
       : putSortable === this || (this.lastPutMode = activeGroup.checkPull(this, activeSortable, dragEl, evt)) && group.checkPut(this, activeSortable, dragEl, evt))) {
         vertical = this._getDirection(evt, target) === 'vertical';
         dragRect = getRect(dragEl);
         dragOverEvent('dragOverValid');
-        if (Sortable.eventCanceled) return completedFired;
+        if(Sortable.eventCanceled) return completedFired;
 
-        if (revert) {
+        if(revert) {
           parentEl = rootEl; // actualization
 
           capture();
@@ -1917,8 +1917,8 @@
 
           dragOverEvent('revert');
 
-          if (!Sortable.eventCanceled) {
-            if (nextEl) {
+          if(!Sortable.eventCanceled) {
+            if(nextEl) {
               rootEl.insertBefore(dragEl, nextEl);
             } else {
               rootEl.appendChild(dragEl);
@@ -1930,22 +1930,22 @@
 
         var elLastChild = lastChild(el, options.draggable);
 
-        if (!elLastChild || _ghostIsLast(evt, vertical, this) && !elLastChild.animated) {
+        if(!elLastChild || _ghostIsLast(evt, vertical, this) && !elLastChild.animated) {
           // If already at end of list: Do not insert
-          if (elLastChild === dragEl) {
+          if(elLastChild === dragEl) {
             return completed(false);
           } // assign target only if condition is true
 
 
-          if (elLastChild && el === evt.target) {
+          if(elLastChild && el === evt.target) {
             target = elLastChild;
           }
 
-          if (target) {
+          if(target) {
             targetRect = getRect(target);
           }
 
-          if (_onMove(rootEl, el, dragEl, dragRect, target, targetRect, evt, !!target) !== false) {
+          if(_onMove(rootEl, el, dragEl, dragRect, target, targetRect, evt, !!target) !== false) {
             capture();
             el.appendChild(dragEl);
             parentEl = el; // actualization
@@ -1953,7 +1953,7 @@
             changed();
             return completed(true);
           }
-        } else if (target.parentNode === el) {
+        } else if(target.parentNode === el) {
           targetRect = getRect(target);
           var direction = 0,
               targetBeforeFirstSwap,
@@ -1963,7 +1963,7 @@
               scrolledPastTop = isScrolledPast(target, null, 'top', 'top') || isScrolledPast(dragEl, null, 'top', 'top'),
               scrollBefore = scrolledPastTop ? scrolledPastTop.scrollTop : void 0;
 
-          if (lastTarget !== target) {
+          if(lastTarget !== target) {
             targetBeforeFirstSwap = targetRect[side1];
             pastFirstInvertThresh = false;
             isCircumstantialInvert = !differentRowCol && options.invertSwap || differentLevel;
@@ -1972,7 +1972,7 @@
           direction = _getSwapDirection(evt, target, targetRect, vertical, differentRowCol ? 1 : options.swapThreshold, options.invertedSwapThreshold == null ? options.swapThreshold : options.invertedSwapThreshold, isCircumstantialInvert, lastTarget === target);
           var sibling;
 
-          if (direction !== 0) {
+          if(direction !== 0) {
             // Check if target is beside dragEl in respective direction (ignoring hidden elements)
             var dragIndex = index(dragEl);
 
@@ -1983,7 +1983,7 @@
           } // If dragEl is already beside target: Do not insert
 
 
-          if (direction === 0 || sibling === target) {
+          if(direction === 0 || sibling === target) {
             return completed(false);
           }
 
@@ -1995,8 +1995,8 @@
 
           var moveVector = _onMove(rootEl, el, dragEl, dragRect, target, targetRect, evt, after);
 
-          if (moveVector !== false) {
-            if (moveVector === 1 || moveVector === -1) {
+          if(moveVector !== false) {
+            if(moveVector === 1 || moveVector === -1) {
               after = moveVector === 1;
             }
 
@@ -2004,21 +2004,21 @@
             setTimeout(_unsilent, 30);
             capture();
 
-            if (after && !nextSibling) {
+            if(after && !nextSibling) {
               el.appendChild(dragEl);
             } else {
               target.parentNode.insertBefore(dragEl, after ? nextSibling : target);
             } // Undo chrome's scroll adjustment (has no effect on other browsers)
 
 
-            if (scrolledPastTop) {
+            if(scrolledPastTop) {
               scrollBy(scrolledPastTop, 0, scrollBefore - scrolledPastTop.scrollTop);
             }
 
             parentEl = dragEl.parentNode; // actualization
             // must be done before animation
 
-            if (targetBeforeFirstSwap !== undefined && !isCircumstantialInvert) {
+            if(targetBeforeFirstSwap !== undefined && !isCircumstantialInvert) {
               targetMoveDistance = Math.abs(targetBeforeFirstSwap - getRect(target)[side1]);
             }
 
@@ -2027,7 +2027,7 @@
           }
         }
 
-        if (el.contains(dragEl)) {
+        if(el.contains(dragEl)) {
           return completed(false);
         }
       }
@@ -2066,7 +2066,7 @@
       newIndex = index(dragEl);
       newDraggableIndex = index(dragEl, options.draggable);
 
-      if (Sortable.eventCanceled) {
+      if(Sortable.eventCanceled) {
         this._nulling();
 
         return;
@@ -2083,7 +2083,7 @@
       _cancelNextTick(this._dragStartId); // Unbind events
 
 
-      if (this.nativeDraggable) {
+      if(this.nativeDraggable) {
         off(document, 'drop', this);
         off(el, 'dragstart', this._onDragStart);
       }
@@ -2092,25 +2092,25 @@
 
       this._offUpEvents();
 
-      if (Safari) {
+      if(Safari) {
         css(document.body, 'user-select', '');
       }
 
-      if (evt) {
-        if (moved) {
+      if(evt) {
+        if(moved) {
           evt.cancelable && evt.preventDefault();
           !options.dropBubble && evt.stopPropagation();
         }
 
         ghostEl && ghostEl.parentNode && ghostEl.parentNode.removeChild(ghostEl);
 
-        if (rootEl === parentEl || putSortable && putSortable.lastPutMode !== 'clone') {
+        if(rootEl === parentEl || putSortable && putSortable.lastPutMode !== 'clone') {
           // Remove clone(s)
           cloneEl && cloneEl.parentNode && cloneEl.parentNode.removeChild(cloneEl);
         }
 
-        if (dragEl) {
-          if (this.nativeDraggable) {
+        if(dragEl) {
+          if(this.nativeDraggable) {
             off(dragEl, 'dragend', this);
           }
 
@@ -2119,7 +2119,7 @@
           dragEl.style['will-change'] = ''; // Remove classes
           // ghostClass is added in dragStarted
 
-          if (moved && !awaitingDragStarted) {
+          if(moved && !awaitingDragStarted) {
             toggleClass(dragEl, putSortable ? putSortable.options.ghostClass : this.options.ghostClass, false);
           }
 
@@ -2134,8 +2134,8 @@
             originalEvent: evt
           });
 
-          if (rootEl !== parentEl) {
-            if (newIndex >= 0) {
+          if(rootEl !== parentEl) {
+            if(newIndex >= 0) {
               // Add event
               _dispatchEvent({
                 rootEl: parentEl,
@@ -2172,8 +2172,8 @@
 
             putSortable && putSortable.save();
           } else {
-            if (newIndex !== oldIndex) {
-              if (newIndex >= 0) {
+            if(newIndex !== oldIndex) {
+              if(newIndex >= 0) {
                 // drag & drop within the same list
                 _dispatchEvent({
                   sortable: this,
@@ -2192,9 +2192,9 @@
             }
           }
 
-          if (Sortable.active) {
+          if(Sortable.active) {
             /* jshint eqnull:true */
-            if (newIndex == null || newIndex === -1) {
+            if(newIndex == null || newIndex === -1) {
               newIndex = oldIndex;
               newDraggableIndex = oldDraggableIndex;
             }
@@ -2234,7 +2234,7 @@
 
         case 'dragenter':
         case 'dragover':
-          if (dragEl) {
+          if(dragEl) {
             this._onDragOver(evt);
 
             _globalDragOver(evt);
@@ -2263,7 +2263,7 @@
       for (; i < n; i++) {
         el = children[i];
 
-        if (closest(el, options.draggable, this.el, false)) {
+        if(closest(el, options.draggable, this.el, false)) {
           order.push(el.getAttribute(options.dataIdAttr) || _generateId(el));
         }
       }
@@ -2281,12 +2281,12 @@
       this.toArray().forEach(function (id, i) {
         var el = rootEl.children[i];
 
-        if (closest(el, this.options.draggable, rootEl, false)) {
+        if(closest(el, this.options.draggable, rootEl, false)) {
           items[id] = el;
         }
       }, this);
       order.forEach(function (id) {
-        if (items[id]) {
+        if(items[id]) {
           rootEl.removeChild(items[id]);
           rootEl.appendChild(items[id]);
         }
@@ -2320,18 +2320,18 @@
     option: function option(name, value) {
       var options = this.options;
 
-      if (value === void 0) {
+      if(value === void 0) {
         return options[name];
       } else {
         var modifiedValue = PluginManager.modifyOption(this, name, value);
 
-        if (typeof modifiedValue !== 'undefined') {
+        if(typeof modifiedValue !== 'undefined') {
           options[name] = modifiedValue;
         } else {
           options[name] = value;
         }
 
-        if (name === 'group') {
+        if(name === 'group') {
           _prepareGroup(options);
         }
       }
@@ -2348,7 +2348,7 @@
       off(el, 'touchstart', this._onTapStart);
       off(el, 'pointerdown', this._onTapStart);
 
-      if (this.nativeDraggable) {
+      if(this.nativeDraggable) {
         off(el, 'dragover', this);
         off(el, 'dragenter', this);
       } // Remove draggable attributes
@@ -2364,12 +2364,12 @@
       this.el = el = null;
     },
     _hideClone: function _hideClone() {
-      if (!cloneHidden) {
+      if(!cloneHidden) {
         pluginEvent('hideClone', this);
-        if (Sortable.eventCanceled) return;
+        if(Sortable.eventCanceled) return;
         css(cloneEl, 'display', 'none');
 
-        if (this.options.removeCloneOnHide && cloneEl.parentNode) {
+        if(this.options.removeCloneOnHide && cloneEl.parentNode) {
           cloneEl.parentNode.removeChild(cloneEl);
         }
 
@@ -2377,25 +2377,25 @@
       }
     },
     _showClone: function _showClone(putSortable) {
-      if (putSortable.lastPutMode !== 'clone') {
+      if(putSortable.lastPutMode !== 'clone') {
         this._hideClone();
 
         return;
       }
 
-      if (cloneHidden) {
+      if(cloneHidden) {
         pluginEvent('showClone', this);
-        if (Sortable.eventCanceled) return; // show clone at dragEl or original position
+        if(Sortable.eventCanceled) return; // show clone at dragEl or original position
 
-        if (rootEl.contains(dragEl) && !this.options.group.revertClone) {
+        if(rootEl.contains(dragEl) && !this.options.group.revertClone) {
           rootEl.insertBefore(cloneEl, dragEl);
-        } else if (nextEl) {
+        } else if(nextEl) {
           rootEl.insertBefore(cloneEl, nextEl);
         } else {
           rootEl.appendChild(cloneEl);
         }
 
-        if (this.options.group.revertClone) {
+        if(this.options.group.revertClone) {
           this._animate(dragEl, cloneEl);
         }
 
@@ -2408,7 +2408,7 @@
   function _globalDragOver(
   /**Event*/
   evt) {
-    if (evt.dataTransfer) {
+    if(evt.dataTransfer) {
       evt.dataTransfer.dropEffect = 'move';
     }
 
@@ -2421,7 +2421,7 @@
         onMoveFn = sortable.options.onMove,
         retVal; // Support for new CustomEvent feature
 
-    if (window.CustomEvent && !IE11OrLess && !Edge) {
+    if(window.CustomEvent && !IE11OrLess && !Edge) {
       evt = new CustomEvent('move', {
         bubbles: true,
         cancelable: true
@@ -2441,7 +2441,7 @@
     evt.originalEvent = originalEvent;
     fromEl.dispatchEvent(evt);
 
-    if (onMoveFn) {
+    if(onMoveFn) {
       retVal = onMoveFn.call(sortable, evt, originalEvent);
     }
 
@@ -2469,19 +2469,19 @@
         targetS2 = vertical ? targetRect.bottom : targetRect.right,
         invert = false;
 
-    if (!invertSwap) {
+    if(!invertSwap) {
       // Never invert or create dragEl shadow when target movemenet causes mouse to move past the end of regular swapThreshold
-      if (isLastTarget && targetMoveDistance < targetLength * swapThreshold) {
+      if(isLastTarget && targetMoveDistance < targetLength * swapThreshold) {
         // multiplied only by swapThreshold because mouse will already be inside target by (1 - threshold) * targetLength / 2
         // check if past first invert threshold on side opposite of lastDirection
-        if (!pastFirstInvertThresh && (lastDirection === 1 ? mouseOnAxis > targetS1 + targetLength * invertedSwapThreshold / 2 : mouseOnAxis < targetS2 - targetLength * invertedSwapThreshold / 2)) {
+        if(!pastFirstInvertThresh && (lastDirection === 1 ? mouseOnAxis > targetS1 + targetLength * invertedSwapThreshold / 2 : mouseOnAxis < targetS2 - targetLength * invertedSwapThreshold / 2)) {
           // past first invert threshold, do not restrict inverted threshold to dragEl shadow
           pastFirstInvertThresh = true;
         }
 
-        if (!pastFirstInvertThresh) {
+        if(!pastFirstInvertThresh) {
           // dragEl shadow (target move distance shadow)
-          if (lastDirection === 1 ? mouseOnAxis < targetS1 + targetMoveDistance // over dragEl shadow
+          if(lastDirection === 1 ? mouseOnAxis < targetS1 + targetMoveDistance // over dragEl shadow
           : mouseOnAxis > targetS2 - targetMoveDistance) {
             return -lastDirection;
           }
@@ -2490,7 +2490,7 @@
         }
       } else {
         // Regular
-        if (mouseOnAxis > targetS1 + targetLength * (1 - swapThreshold) / 2 && mouseOnAxis < targetS2 - targetLength * (1 - swapThreshold) / 2) {
+        if(mouseOnAxis > targetS1 + targetLength * (1 - swapThreshold) / 2 && mouseOnAxis < targetS2 - targetLength * (1 - swapThreshold) / 2) {
           return _getInsertDirection(target);
         }
       }
@@ -2498,9 +2498,9 @@
 
     invert = invert || invertSwap;
 
-    if (invert) {
+    if(invert) {
       // Invert of regular
-      if (mouseOnAxis < targetS1 + targetLength * invertedSwapThreshold / 2 || mouseOnAxis > targetS2 - targetLength * invertedSwapThreshold / 2) {
+      if(mouseOnAxis < targetS1 + targetLength * invertedSwapThreshold / 2 || mouseOnAxis > targetS2 - targetLength * invertedSwapThreshold / 2) {
         return mouseOnAxis > targetS1 + targetLength / 2 ? 1 : -1;
       }
     }
@@ -2516,7 +2516,7 @@
 
 
   function _getInsertDirection(target) {
-    if (index(dragEl) < index(target)) {
+    if(index(dragEl) < index(target)) {
       return 1;
     } else {
       return -1;
@@ -2563,7 +2563,7 @@
 
 
   on(document, 'touchmove', function (evt) {
-    if ((Sortable.active || awaitingDragStarted) && evt.cancelable) {
+    if((Sortable.active || awaitingDragStarted) && evt.cancelable) {
       evt.preventDefault();
     }
   }); // Export utils
@@ -2597,13 +2597,13 @@
       plugins[_key] = arguments[_key];
     }
 
-    if (plugins[0].constructor === Array) plugins = plugins[0];
+    if(plugins[0].constructor === Array) plugins = plugins[0];
     plugins.forEach(function (plugin) {
-      if (!plugin.prototype || !plugin.prototype.constructor) {
+      if(!plugin.prototype || !plugin.prototype.constructor) {
         throw "Sortable: Mounted plugin must be a constructor function, not ".concat({}.toString.call(el));
       }
 
-      if (plugin.utils) Sortable.utils = _objectSpread({}, Sortable.utils, plugin.utils);
+      if(plugin.utils) Sortable.utils = _objectSpread({}, Sortable.utils, plugin.utils);
       PluginManager.mount(plugin);
     });
   };
@@ -2640,7 +2640,7 @@
       }; // Bind all private methods
 
       for (var fn in this) {
-        if (fn.charAt(0) === '_' && typeof this[fn] === 'function') {
+        if(fn.charAt(0) === '_' && typeof this[fn] === 'function') {
           this[fn] = this[fn].bind(this);
         }
       }
@@ -2650,12 +2650,12 @@
       dragStarted: function dragStarted(_ref) {
         var originalEvent = _ref.originalEvent;
 
-        if (this.sortable.nativeDraggable) {
+        if(this.sortable.nativeDraggable) {
           on(document, 'dragover', this._handleAutoScroll);
         } else {
-          if (this.sortable.options.supportPointer) {
+          if(this.sortable.options.supportPointer) {
             on(document, 'pointermove', this._handleFallbackAutoScroll);
-          } else if (originalEvent.touches) {
+          } else if(originalEvent.touches) {
             on(document, 'touchmove', this._handleFallbackAutoScroll);
           } else {
             on(document, 'mousemove', this._handleFallbackAutoScroll);
@@ -2666,12 +2666,12 @@
         var originalEvent = _ref2.originalEvent;
 
         // For when bubbling is canceled and using fallback (fallback 'touchmove' always reached)
-        if (!this.sortable.options.dragOverBubble && !originalEvent.rootEl) {
+        if(!this.sortable.options.dragOverBubble && !originalEvent.rootEl) {
           this._handleAutoScroll(originalEvent);
         }
       },
       drop: function drop() {
-        if (this.sortable.nativeDraggable) {
+        if(this.sortable.nativeDraggable) {
           off(document, 'dragover', this._handleAutoScroll);
         } else {
           off(document, 'pointermove', this._handleFallbackAutoScroll);
@@ -2701,18 +2701,18 @@
         // MACOS Safari does not have autoscroll,
         // Firefox and Chrome are good
 
-        if (fallback || Edge || IE11OrLess || Safari) {
+        if(fallback || Edge || IE11OrLess || Safari) {
           autoScroll(evt, this.options, elem, fallback); // Listener for pointer element change
 
           var ogElemScroller = getParentAutoScrollElement(elem, true);
 
-          if (scrolling && (!pointerElemChangedInterval || x !== lastAutoScrollX || y !== lastAutoScrollY)) {
+          if(scrolling && (!pointerElemChangedInterval || x !== lastAutoScrollX || y !== lastAutoScrollY)) {
             pointerElemChangedInterval && clearPointerElemChangedInterval(); // Detect for pointer elem change, emulating native DnD behaviour
 
             pointerElemChangedInterval = setInterval(function () {
               var newElem = getParentAutoScrollElement(document.elementFromPoint(x, y), true);
 
-              if (newElem !== ogElemScroller) {
+              if(newElem !== ogElemScroller) {
                 ogElemScroller = newElem;
                 clearAutoScrolls();
               }
@@ -2724,7 +2724,7 @@
           }
         } else {
           // if DnD is enabled (and browser has good autoscrolling), first autoscroll will already scroll, so get parent autoscroll of first autoscroll
-          if (!this.sortable.options.bubbleScroll || getParentAutoScrollElement(elem, true) === getWindowScrollingElement()) {
+          if(!this.sortable.options.bubbleScroll || getParentAutoScrollElement(elem, true) === getWindowScrollingElement()) {
             clearAutoScrolls();
             return;
           }
@@ -2752,20 +2752,20 @@
 
   var autoScroll = throttle(function (evt, options, rootEl, isFallback) {
     // Bug: https://bugzilla.mozilla.org/show_bug.cgi?id=505521
-    if (!options.scroll) return;
+    if(!options.scroll) return;
     var sens = options.scrollSensitivity,
         speed = options.scrollSpeed,
         winScroller = getWindowScrollingElement();
     var scrollThisInstance = false,
         scrollCustomFn; // New scroll root, set scrollEl
 
-    if (scrollRootEl !== rootEl) {
+    if(scrollRootEl !== rootEl) {
       scrollRootEl = rootEl;
       clearAutoScrolls();
       scrollEl = options.scroll;
       scrollCustomFn = options.scrollFn;
 
-      if (scrollEl === true) {
+      if(scrollEl === true) {
         scrollEl = getParentAutoScrollElement(rootEl, true);
       }
     }
@@ -2790,7 +2790,7 @@
           scrollPosX = el.scrollLeft,
           scrollPosY = el.scrollTop;
 
-      if (el === winScroller) {
+      if(el === winScroller) {
         canScrollX = width < scrollWidth && (elCSS.overflowX === 'auto' || elCSS.overflowX === 'scroll' || elCSS.overflowX === 'visible');
         canScrollY = height < scrollHeight && (elCSS.overflowY === 'auto' || elCSS.overflowY === 'scroll' || elCSS.overflowY === 'visible');
       } else {
@@ -2801,27 +2801,27 @@
       var vx = canScrollX && (Math.abs(right - evt.clientX) <= sens && scrollPosX + width < scrollWidth) - (Math.abs(left - evt.clientX) <= sens && !!scrollPosX);
       var vy = canScrollY && (Math.abs(bottom - evt.clientY) <= sens && scrollPosY + height < scrollHeight) - (Math.abs(top - evt.clientY) <= sens && !!scrollPosY);
 
-      if (!autoScrolls[layersOut]) {
+      if(!autoScrolls[layersOut]) {
         for (var i = 0; i <= layersOut; i++) {
-          if (!autoScrolls[i]) {
+          if(!autoScrolls[i]) {
             autoScrolls[i] = {};
           }
         }
       }
 
-      if (autoScrolls[layersOut].vx != vx || autoScrolls[layersOut].vy != vy || autoScrolls[layersOut].el !== el) {
+      if(autoScrolls[layersOut].vx != vx || autoScrolls[layersOut].vy != vy || autoScrolls[layersOut].el !== el) {
         autoScrolls[layersOut].el = el;
         autoScrolls[layersOut].vx = vx;
         autoScrolls[layersOut].vy = vy;
         clearInterval(autoScrolls[layersOut].pid);
 
-        if (vx != 0 || vy != 0) {
+        if(vx != 0 || vy != 0) {
           scrollThisInstance = true;
           /* jshint loopfunc:true */
 
           autoScrolls[layersOut].pid = setInterval(function () {
             // emulate drag over during autoscroll (fallback), emulating native DnD behaviour
-            if (isFallback && this.layer === 0) {
+            if(isFallback && this.layer === 0) {
               Sortable.active._onTouchMove(touchEvt$1); // To move ghost if it is positioned absolutely
 
             }
@@ -2829,8 +2829,8 @@
             var scrollOffsetY = autoScrolls[this.layer].vy ? autoScrolls[this.layer].vy * speed : 0;
             var scrollOffsetX = autoScrolls[this.layer].vx ? autoScrolls[this.layer].vx * speed : 0;
 
-            if (typeof scrollCustomFn === 'function') {
-              if (scrollCustomFn.call(Sortable.dragged.parentNode[expando], scrollOffsetX, scrollOffsetY, evt, touchEvt$1, autoScrolls[this.layer].el) !== 'continue') {
+            if(typeof scrollCustomFn === 'function') {
+              if(scrollCustomFn.call(Sortable.dragged.parentNode[expando], scrollOffsetX, scrollOffsetY, evt, touchEvt$1, autoScrolls[this.layer].el) !== 'continue') {
                 return;
               }
             }
@@ -2861,7 +2861,7 @@
     var target = document.elementFromPoint(originalEvent.clientX, originalEvent.clientY);
     unhideGhostForTarget();
 
-    if (toSortable && !toSortable.el.contains(target)) {
+    if(toSortable && !toSortable.el.contains(target)) {
       dispatchSortableEvent('spill');
       this.onSpill(dragEl);
     }
@@ -2879,7 +2879,7 @@
       this.sortable.captureAnimationState();
       var nextSibling = getChild(this.sortable.el, this.startIndex, this.sortable.options);
 
-      if (nextSibling) {
+      if(nextSibling) {
         this.sortable.el.insertBefore(dragEl, nextSibling);
       } else {
         this.sortable.el.appendChild(dragEl);
@@ -2929,21 +2929,21 @@
             onMove = _ref2.onMove,
             activeSortable = _ref2.activeSortable,
             changed = _ref2.changed;
-        if (!activeSortable.options.swap) return;
+        if(!activeSortable.options.swap) return;
         var el = this.sortable.el,
             options = this.sortable.options;
 
-        if (target && target !== el) {
+        if(target && target !== el) {
           var prevSwapEl = lastSwapEl;
 
-          if (onMove(target) !== false) {
+          if(onMove(target) !== false) {
             toggleClass(target, options.swapClass, true);
             lastSwapEl = target;
           } else {
             lastSwapEl = null;
           }
 
-          if (prevSwapEl && prevSwapEl !== lastSwapEl) {
+          if(prevSwapEl && prevSwapEl !== lastSwapEl) {
             toggleClass(prevSwapEl, options.swapClass, false);
           }
         }
@@ -2959,13 +2959,13 @@
         var options = this.sortable.options;
         lastSwapEl && toggleClass(lastSwapEl, options.swapClass, false);
 
-        if (lastSwapEl && (options.swap || putSortable && putSortable.options.swap)) {
-          if (dragEl !== lastSwapEl) {
+        if(lastSwapEl && (options.swap || putSortable && putSortable.options.swap)) {
+          if(dragEl !== lastSwapEl) {
             toSortable.captureAnimationState();
-            if (toSortable !== activeSortable) activeSortable.captureAnimationState();
+            if(toSortable !== activeSortable) activeSortable.captureAnimationState();
             swapNodes(dragEl, lastSwapEl);
             toSortable.animateAll();
-            if (toSortable !== activeSortable) activeSortable.animateAll();
+            if(toSortable !== activeSortable) activeSortable.animateAll();
           }
         }
       },
@@ -2988,11 +2988,11 @@
         p2 = n2.parentNode,
         i1,
         i2;
-    if (!p1 || !p2 || p1.isEqualNode(n2) || p2.isEqualNode(n1)) return;
+    if(!p1 || !p2 || p1.isEqualNode(n2) || p2.isEqualNode(n1)) return;
     i1 = index(n1);
     i2 = index(n2);
 
-    if (p1.isEqualNode(p2) && i1 < i2) {
+    if(p1.isEqualNode(p2) && i1 < i2) {
       i2++;
     }
 
@@ -3018,12 +3018,12 @@
     function MultiDrag(sortable) {
       // Bind all private methods
       for (var fn in this) {
-        if (fn.charAt(0) === '_' && typeof this[fn] === 'function') {
+        if(fn.charAt(0) === '_' && typeof this[fn] === 'function') {
           this[fn] = this[fn].bind(this);
         }
       }
 
-      if (sortable.options.supportPointer) {
+      if(sortable.options.supportPointer) {
         on(document, 'pointerup', this._deselectMultiDrag);
       } else {
         on(document, 'mouseup', this._deselectMultiDrag);
@@ -3038,7 +3038,7 @@
         setData: function setData(dataTransfer, dragEl) {
           var data = '';
 
-          if (multiDragElements.length && multiDragSortable === sortable) {
+          if(multiDragElements.length && multiDragSortable === sortable) {
             multiDragElements.forEach(function (multiDragElement, i) {
               data += (!i ? '' : ', ') + multiDragElement.textContent;
             });
@@ -3063,7 +3063,7 @@
       },
       setupClone: function setupClone(_ref2) {
         var sortable = _ref2.sortable;
-        if (!this.isMultiDrag) return;
+        if(!this.isMultiDrag) return;
 
         for (var _i = 0; _i < multiDragElements.length; _i++) {
           multiDragClones.push(clone(multiDragElements[_i]));
@@ -3082,10 +3082,10 @@
         var sortable = _ref3.sortable,
             rootEl = _ref3.rootEl,
             dispatchSortableEvent = _ref3.dispatchSortableEvent;
-        if (!this.isMultiDrag) return;
+        if(!this.isMultiDrag) return;
 
-        if (!sortable.options.removeCloneOnHide) {
-          if (multiDragElements.length && multiDragSortable === sortable) {
+        if(!sortable.options.removeCloneOnHide) {
+          if(multiDragElements.length && multiDragSortable === sortable) {
             insertMultiDragClones(true, rootEl);
             dispatchSortableEvent('clone');
             return true;
@@ -3095,7 +3095,7 @@
       showClone: function showClone(_ref4) {
         var cloneNowShown = _ref4.cloneNowShown,
             rootEl = _ref4.rootEl;
-        if (!this.isMultiDrag) return;
+        if(!this.isMultiDrag) return;
         insertMultiDragClones(false, rootEl);
         multiDragClones.forEach(function (clone) {
           css(clone, 'display', '');
@@ -3107,11 +3107,11 @@
       hideClone: function hideClone(_ref5) {
         var sortable = _ref5.sortable,
             cloneNowHidden = _ref5.cloneNowHidden;
-        if (!this.isMultiDrag) return;
+        if(!this.isMultiDrag) return;
         multiDragClones.forEach(function (clone) {
           css(clone, 'display', 'none');
 
-          if (sortable.options.removeCloneOnHide && clone.parentNode) {
+          if(sortable.options.removeCloneOnHide && clone.parentNode) {
             clone.parentNode.removeChild(clone);
           }
         });
@@ -3122,7 +3122,7 @@
       dragStartGlobal: function dragStartGlobal(_ref6) {
         var sortable = _ref6.sortable;
 
-        if (!this.isMultiDrag && multiDragSortable) {
+        if(!this.isMultiDrag && multiDragSortable) {
           multiDragSortable.multiDrag._deselectMultiDrag();
         }
 
@@ -3137,9 +3137,9 @@
       },
       dragStarted: function dragStarted(_ref7) {
         var sortable = _ref7.sortable;
-        if (!this.isMultiDrag) return;
+        if(!this.isMultiDrag) return;
 
-        if (sortable.options.sort) {
+        if(sortable.options.sort) {
           // Capture rects,
           // hide multi drag elements (by positioning them absolute),
           // set multi drag elements rects to dragRect,
@@ -3148,14 +3148,14 @@
           // unset rects & remove from DOM
           sortable.captureAnimationState();
 
-          if (sortable.options.animation) {
+          if(sortable.options.animation) {
             multiDragElements.forEach(function (multiDragElement) {
-              if (multiDragElement === dragEl$1) return;
+              if(multiDragElement === dragEl$1) return;
               css(multiDragElement, 'position', 'absolute');
             });
             var dragRect = getRect(dragEl$1, false, true, true);
             multiDragElements.forEach(function (multiDragElement) {
-              if (multiDragElement === dragEl$1) return;
+              if(multiDragElement === dragEl$1) return;
               setRect(multiDragElement, dragRect);
             });
             folding = true;
@@ -3167,14 +3167,14 @@
           folding = false;
           initialFolding = false;
 
-          if (sortable.options.animation) {
+          if(sortable.options.animation) {
             multiDragElements.forEach(function (multiDragElement) {
               unsetRect(multiDragElement);
             });
           } // Remove all auxiliary multidrag items from el, if sorting enabled
 
 
-          if (sortable.options.sort) {
+          if(sortable.options.sort) {
             removeMultiDragElements();
           }
         });
@@ -3183,7 +3183,7 @@
         var target = _ref8.target,
             completed = _ref8.completed;
 
-        if (folding && ~multiDragElements.indexOf(target)) {
+        if(folding && ~multiDragElements.indexOf(target)) {
           return completed(false);
         }
       },
@@ -3193,7 +3193,7 @@
             sortable = _ref9.sortable,
             dragRect = _ref9.dragRect;
 
-        if (multiDragElements.length > 1) {
+        if(multiDragElements.length > 1) {
           // Setup unfold animation
           multiDragElements.forEach(function (multiDragElement) {
             sortable.addAnimationState({
@@ -3217,19 +3217,19 @@
             putSortable = _ref10.putSortable;
         var options = sortable.options;
 
-        if (insertion) {
+        if(insertion) {
           // Clones must be hidden before folding animation to capture dragRectAbsolute properly
-          if (isOwner) {
+          if(isOwner) {
             activeSortable._hideClone();
           }
 
           initialFolding = false; // If leaving sort:false root, or already folding - Fold to new location
 
-          if (options.animation && multiDragElements.length > 1 && (folding || !isOwner && !activeSortable.options.sort && !putSortable)) {
+          if(options.animation && multiDragElements.length > 1 && (folding || !isOwner && !activeSortable.options.sort && !putSortable)) {
             // Fold: Set all multi drag elements's rects to dragEl's rect when multi-drag elements are invisible
             var dragRectAbsolute = getRect(dragEl$1, false, true, true);
             multiDragElements.forEach(function (multiDragElement) {
-              if (multiDragElement === dragEl$1) return;
+              if(multiDragElement === dragEl$1) return;
               setRect(multiDragElement, dragRectAbsolute); // Move element(s) to end of parentEl so that it does not interfere with multi-drag clones insertion if they are inserted
               // while folding, and so that we can capture them again because old sortable will no longer be fromSortable
 
@@ -3239,19 +3239,19 @@
           } // Clones must be shown (and check to remove multi drags) after folding when interfering multiDragElements are moved out
 
 
-          if (!isOwner) {
+          if(!isOwner) {
             // Only remove if not folding (folding will remove them anyways)
-            if (!folding) {
+            if(!folding) {
               removeMultiDragElements();
             }
 
-            if (multiDragElements.length > 1) {
+            if(multiDragElements.length > 1) {
               var clonesHiddenBefore = clonesHidden;
 
               activeSortable._showClone(sortable); // Unfold animation for clones if showing from hidden
 
 
-              if (activeSortable.options.animation && !clonesHidden && clonesHiddenBefore) {
+              if(activeSortable.options.animation && !clonesHidden && clonesHiddenBefore) {
                 multiDragClones.forEach(function (clone) {
                   activeSortable.addAnimationState({
                     target: clone,
@@ -3275,7 +3275,7 @@
           multiDragElement.thisAnimationDuration = null;
         });
 
-        if (activeSortable.options.animation && !isOwner && activeSortable.multiDrag.isMultiDrag) {
+        if(activeSortable.options.animation && !isOwner && activeSortable.multiDrag.isMultiDrag) {
           clonesFromRect = _extends({}, dragRect);
           var dragMatrix = matrix(dragEl$1, true);
           clonesFromRect.top -= dragMatrix.f;
@@ -3283,7 +3283,7 @@
         }
       },
       dragOverAnimationComplete: function dragOverAnimationComplete() {
-        if (folding) {
+        if(folding) {
           folding = false;
           removeMultiDragElements();
         }
@@ -3297,18 +3297,18 @@
             oldIndex = _ref12.oldIndex,
             putSortable = _ref12.putSortable;
         var toSortable = putSortable || this.sortable;
-        if (!evt) return;
+        if(!evt) return;
         var options = sortable.options,
             children = parentEl.children; // Multi-drag selection
 
-        if (!dragStarted) {
-          if (options.multiDragKey && !this.multiDragKeyDown) {
+        if(!dragStarted) {
+          if(options.multiDragKey && !this.multiDragKeyDown) {
             this._deselectMultiDrag();
           }
 
           toggleClass(dragEl$1, options.selectedClass, !~multiDragElements.indexOf(dragEl$1));
 
-          if (!~multiDragElements.indexOf(dragEl$1)) {
+          if(!~multiDragElements.indexOf(dragEl$1)) {
             multiDragElements.push(dragEl$1);
             dispatchEvent({
               sortable: sortable,
@@ -3318,16 +3318,16 @@
               originalEvt: evt
             }); // Modifier activated, select from last to dragEl
 
-            if ((!options.multiDragKey || this.multiDragKeyDown) && evt.shiftKey && lastMultiDragSelect && sortable.el.contains(lastMultiDragSelect)) {
+            if((!options.multiDragKey || this.multiDragKeyDown) && evt.shiftKey && lastMultiDragSelect && sortable.el.contains(lastMultiDragSelect)) {
               var lastIndex = index(lastMultiDragSelect),
                   currentIndex = index(dragEl$1);
 
-              if (~lastIndex && ~currentIndex && lastIndex !== currentIndex) {
+              if(~lastIndex && ~currentIndex && lastIndex !== currentIndex) {
                 // Must include lastMultiDragSelect (select it), in case modified selection from no selection
                 // (but previous selection existed)
                 var n, _i2;
 
-                if (currentIndex > lastIndex) {
+                if(currentIndex > lastIndex) {
                   _i2 = lastIndex;
                   n = currentIndex;
                 } else {
@@ -3336,7 +3336,7 @@
                 }
 
                 for (; _i2 < n; _i2++) {
-                  if (~multiDragElements.indexOf(children[_i2])) continue;
+                  if(~multiDragElements.indexOf(children[_i2])) continue;
                   toggleClass(children[_i2], options.selectedClass, true);
                   multiDragElements.push(children[_i2]);
                   dispatchEvent({
@@ -3367,21 +3367,21 @@
         } // Multi-drag drop
 
 
-        if (dragStarted && this.isMultiDrag) {
+        if(dragStarted && this.isMultiDrag) {
           // Do not "unfold" after around dragEl if reverted
-          if ((parentEl[expando].options.sort || parentEl !== rootEl) && multiDragElements.length > 1) {
+          if((parentEl[expando].options.sort || parentEl !== rootEl) && multiDragElements.length > 1) {
             var dragRect = getRect(dragEl$1),
                 multiDragIndex = index(dragEl$1, ':not(.' + this.options.selectedClass + ')');
-            if (!initialFolding && options.animation) dragEl$1.thisAnimationDuration = null;
+            if(!initialFolding && options.animation) dragEl$1.thisAnimationDuration = null;
             toSortable.captureAnimationState();
 
-            if (!initialFolding) {
-              if (options.animation) {
+            if(!initialFolding) {
+              if(options.animation) {
                 dragEl$1.fromRect = dragRect;
                 multiDragElements.forEach(function (multiDragElement) {
                   multiDragElement.thisAnimationDuration = null;
 
-                  if (multiDragElement !== dragEl$1) {
+                  if(multiDragElement !== dragEl$1) {
                     var rect = folding ? getRect(multiDragElement) : dragRect;
                     multiDragElement.fromRect = rect; // Prepare unfold animation
 
@@ -3397,7 +3397,7 @@
 
               removeMultiDragElements();
               multiDragElements.forEach(function (multiDragElement) {
-                if (children[multiDragIndex]) {
+                if(children[multiDragIndex]) {
                   parentEl.insertBefore(multiDragElement, children[multiDragIndex]);
                 } else {
                   parentEl.appendChild(multiDragElement);
@@ -3408,16 +3408,16 @@
               // unfolding around dragEl, even though dragEl may not have his index changed, so update event
               // must be fired here as Sortable will not.
 
-              if (oldIndex === index(dragEl$1)) {
+              if(oldIndex === index(dragEl$1)) {
                 var update = false;
                 multiDragElements.forEach(function (multiDragElement) {
-                  if (multiDragElement.sortableIndex !== index(multiDragElement)) {
+                  if(multiDragElement.sortableIndex !== index(multiDragElement)) {
                     update = true;
                     return;
                   }
                 });
 
-                if (update) {
+                if(update) {
                   dispatchSortableEvent('update');
                 }
               }
@@ -3434,7 +3434,7 @@
         } // Remove clones if necessary
 
 
-        if (rootEl === parentEl || putSortable && putSortable.lastPutMode !== 'clone') {
+        if(rootEl === parentEl || putSortable && putSortable.lastPutMode !== 'clone') {
           multiDragClones.forEach(function (clone) {
             clone.parentNode && clone.parentNode.removeChild(clone);
           });
@@ -3454,13 +3454,13 @@
         off(document, 'keyup', this._checkKeyUp);
       },
       _deselectMultiDrag: function _deselectMultiDrag(evt) {
-        if (dragStarted) return; // Only deselect if selection is in this sortable
+        if(dragStarted) return; // Only deselect if selection is in this sortable
 
-        if (multiDragSortable !== this.sortable) return; // Only deselect if target is not item in this sortable
+        if(multiDragSortable !== this.sortable) return; // Only deselect if target is not item in this sortable
 
-        if (evt && closest(evt.target, this.sortable.options.draggable, this.sortable.el, false)) return; // Only deselect if left click
+        if(evt && closest(evt.target, this.sortable.options.draggable, this.sortable.el, false)) return; // Only deselect if left click
 
-        if (evt && evt.button !== 0) return;
+        if(evt && evt.button !== 0) return;
 
         while (multiDragElements.length) {
           var el = multiDragElements[0];
@@ -3476,12 +3476,12 @@
         }
       },
       _checkKeyDown: function _checkKeyDown(evt) {
-        if (evt.key === this.sortable.options.multiDragKey) {
+        if(evt.key === this.sortable.options.multiDragKey) {
           this.multiDragKeyDown = true;
         }
       },
       _checkKeyUp: function _checkKeyUp(evt) {
-        if (evt.key === this.sortable.options.multiDragKey) {
+        if(evt.key === this.sortable.options.multiDragKey) {
           this.multiDragKeyDown = false;
         }
       }
@@ -3496,9 +3496,9 @@
          */
         select: function select(el) {
           var sortable = el.parentNode[expando];
-          if (!sortable || !sortable.options.multiDrag || ~multiDragElements.indexOf(el)) return;
+          if(!sortable || !sortable.options.multiDrag || ~multiDragElements.indexOf(el)) return;
 
-          if (multiDragSortable && multiDragSortable !== sortable) {
+          if(multiDragSortable && multiDragSortable !== sortable) {
             multiDragSortable.multiDrag._deselectMultiDrag();
 
             multiDragSortable = sortable;
@@ -3515,7 +3515,7 @@
         deselect: function deselect(el) {
           var sortable = el.parentNode[expando],
               index = multiDragElements.indexOf(el);
-          if (!sortable || !sortable.options.multiDrag || !~index) return;
+          if(!sortable || !sortable.options.multiDrag || !~index) return;
           toggleClass(el, sortable.options.selectedClass, false);
           multiDragElements.splice(index, 1);
         }
@@ -3533,9 +3533,9 @@
 
           var newIndex;
 
-          if (folding && multiDragElement !== dragEl$1) {
+          if(folding && multiDragElement !== dragEl$1) {
             newIndex = -1;
-          } else if (folding) {
+          } else if(folding) {
             newIndex = index(multiDragElement, ':not(.' + _this.options.selectedClass + ')');
           } else {
             newIndex = index(multiDragElement);
@@ -3557,9 +3557,9 @@
         multiDragKey: function multiDragKey(key) {
           key = key.toLowerCase();
 
-          if (key === 'ctrl') {
+          if(key === 'ctrl') {
             key = 'Control';
-          } else if (key.length > 1) {
+          } else if(key.length > 1) {
             key = key.charAt(0).toUpperCase() + key.substr(1);
           }
 
@@ -3573,7 +3573,7 @@
     multiDragElements.forEach(function (multiDragElement) {
       var target = rootEl.children[multiDragElement.sortableIndex + (clonesInserted ? Number(i) : 0)];
 
-      if (target) {
+      if(target) {
         rootEl.insertBefore(multiDragElement, target);
       } else {
         rootEl.appendChild(multiDragElement);
@@ -3591,7 +3591,7 @@
     multiDragClones.forEach(function (clone) {
       var target = rootEl.children[clone.sortableIndex + (elementsInserted ? Number(i) : 0)];
 
-      if (target) {
+      if(target) {
         rootEl.insertBefore(clone, target);
       } else {
         rootEl.appendChild(clone);
@@ -3601,7 +3601,7 @@
 
   function removeMultiDragElements() {
     multiDragElements.forEach(function (multiDragElement) {
-      if (multiDragElement === dragEl$1) return;
+      if(multiDragElement === dragEl$1) return;
       multiDragElement.parentNode && multiDragElement.parentNode.removeChild(multiDragElement);
     });
   }

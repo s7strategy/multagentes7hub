@@ -5,6 +5,7 @@
 С помощью этого SDK вы можете работать с онлайн-платежами: отправлять запросы на оплату, 
 сохранять платежную информацию для повторных списаний, совершать возвраты и многое другое.
 
+* [Установка дополнительных настроек для Curl](#Установка-дополнительных-настроек-для-Curl)
 * [Аутентификация](#Аутентификация)
 * [Статистические данные об используемом окружении](#Статистические-данные-об-используемом-окружении)
 * [Получение информации о магазине](#Получение-информации-о-магазине)
@@ -12,8 +13,31 @@
 * [Входящие уведомления](#Входящие-уведомления)
 
 ---
+### Установка дополнительных настроек для Curl <a name="Установка-дополнительных-настроек-для-Curl"></a>
 
-### Аутентификация
+Чтобы установить дополнительные настройки Curl, можно воспользоваться методом `setAdvancedCurlOptions` класса `\YooKassa\Client\CurlClient`, 
+создав свой класс Curl клиента c наследованием от `\YooKassa\Client\CurlClient`. Далее можно переопределить метод `setAdvancedCurlOptions` и задать в нем установку 
+своих параметров методом `setCurlOption`.
+
+Создаем класс:
+```php
+class CustomCurlClient extends \YooKassa\Client\CurlClient
+{
+    public function setAdvancedCurlOptions()
+    {
+        $this->setCurlOption(CURLOPT_SSL_VERIFYPEER, false);
+    }
+}
+```
+
+И применяем новый класс:
+```php
+$client = new \YooKassa\Client(new CustomCurlClient());
+$client->setAuth('xxxxxx', 'test_XXXXXXX');
+```
+
+---
+### Аутентификация <a name="Аутентификация"></a>
 
 Для работы с API необходимо прописать в конфигурации данные аутентификации. Существует два способа аутентификации:
 - shopId + секретный ключ
@@ -31,7 +55,7 @@ $client->setAuthToken('token_XXXXXXX');
 
 ---
 
-### Статистические данные об используемом окружении
+### Статистические данные об используемом окружении <a name="Статистические-данные-об-используемом-окружении"></a>
 
 Для поддержки качества, а также быстрого реагирования на ошибки, SDK передает статистику в запросах к API ЮKassa.
 
@@ -52,7 +76,7 @@ $userAgent->setModule('YooKassa', '1.0.0');
 
 ---
 
-### Получение информации о магазине
+### Получение информации о магазине <a name="Получение-информации-о-магазине"></a> 
 
 После установки конфигурации можно проверить корректность данных, а также получить информацию о магазине.
 
@@ -87,7 +111,7 @@ array(5) {
 
 ---
 
-### Работа с Webhook
+### Работа с Webhook <a name="Работа-с-Webhook"></a>
 
 Если вы подключаетесь к API через Oauth-токен, то можете настроить получение уведомлений о смене статуса платежа или возврата.
 
@@ -100,7 +124,7 @@ array(5) {
 require_once 'vendor/autoload.php';
 
 $client = new \YooKassa\Client();
-$client->setAuth('xxxxxx', 'test_XXXXXXX');
+$client->setAuthToken('token_XXXXXXX');
 
 $webHookUrl = 'https://merchant-site.ru/payment-notification';
 $needWebHookList = array(
@@ -149,7 +173,7 @@ array(2) {
 ```
 [Подробнее в документации к API](https://yookassa.ru/developers/api?lang=php#webhook)
 
-### Входящие уведомления
+### Входящие уведомления <a name="Входящие-уведомления"></a>
 
 Если вы хотите отслеживать состояние платежей и возвратов, вы можете подписаться на уведомления ([webhook](#Работа-с-Webhook), callback).
 
@@ -180,6 +204,13 @@ try {
     $factory = new \YooKassa\Model\Notification\NotificationFactory();
     $notificationObject = $factory->factory($data);
     $responseObject = $notificationObject->getObject();
+    
+    $client = new \YooKassa\Client();
+
+    if (!$client->isNotificationIPTrusted($_SERVER['REMOTE_ADDR'])) {
+        header('HTTP/1.1 400 Something went wrong');
+        exit();
+    }
 
     if ($notificationObject->getEvent() === \YooKassa\Model\NotificationEventType::PAYMENT_SUCCEEDED) {
         $someData = array(
@@ -218,7 +249,6 @@ try {
     // Специфичная логика
     // ...
 
-    $client = new \YooKassa\Client();
     $client->setAuth('xxxxxx', 'test_XXXXXXX');
 
     // Получим актуальную информацию о платеже

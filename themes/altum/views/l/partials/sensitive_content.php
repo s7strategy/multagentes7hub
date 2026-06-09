@@ -2,25 +2,23 @@
 
 <body class="link-body">
     <div class="container animate__animated animate__fadeIn">
-        <div class="row justify-content-center mt-5 mt-lg-10">
-            <div class="col-md-8">
+        <div class="row justify-content-center mt-5 mt-lg-8">
+            <div class="col-md-8 py-6">
 
-                <div class="mb-4 d-flex">
-                    <div class="text-center">
-                        <h1 class="h3 mb-4"><?= language()->link->sensitive_content->header  ?></h1>
-                        <span class="text-muted">
-                            <?= language()->link->sensitive_content->subheader ?>
-                        </span>
-                    </div>
+                <div class="mb-4 text-center">
+                    <h1 class="h3"><?= l('link.sensitive_content.header')  ?></h1>
+                    <span class="text-muted">
+                        <?= l('link.sensitive_content.subheader') ?>
+                    </span>
                 </div>
 
                 <?= \Altum\Alerts::output_alerts() ?>
 
                 <form action="" method="post" role="form">
-                    <input type="hidden" name="token" value="<?= \Altum\Middlewares\Csrf::get() ?>" />
+                    <input type="hidden" name="token" value="<?= \Altum\Csrf::get() ?>" />
                     <input type="hidden" name="type" value="sensitive_content" />
 
-                    <button type="submit" name="submit" class="btn btn-block btn-primary mt-4"><?= language()->link->sensitive_content->button ?></button>
+                    <button type="submit" name="submit" class="btn btn-block btn-primary mt-4"><?= l('link.sensitive_content.button') ?></button>
                 </form>
 
             </div>

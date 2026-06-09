@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -33,6 +33,7 @@ namespace YooKassa\Model;
  *
  * @property-read string $rrn Retrieval Reference Number — уникальный идентификатор транзакции в системе эмитента
  * @property-read string $authCode Код авторизации банковской карты
+ * @property-read ThreeDSecure $threeDSecure Данные о прохождении пользователем аутентификации по 3‑D Secure
  */
 interface AuthorizationDetailsInterface
 {
@@ -40,12 +41,17 @@ interface AuthorizationDetailsInterface
      * Возвращает Retrieval Reference Number — уникальный идентификатор транзакции в системе эмитента
      * @return string|null Уникальный идентификатор транзакции
      */
-    function getRrn();
+    public function getRrn();
 
     /**
      * Возвращает код авторизации банковской карты
      * @return string|null Код авторизации банковской карты
      */
-    function getAuthCode();
+    public function getAuthCode();
 
+    /**
+     * Возвращает данные о прохождении пользователем аутентификации по 3‑D Secure
+     * @return ThreeDSecure|null Объект с данными о прохождении пользователем аутентификации по 3‑D Secure
+     */
+    public function getThreeDSecure();
 }

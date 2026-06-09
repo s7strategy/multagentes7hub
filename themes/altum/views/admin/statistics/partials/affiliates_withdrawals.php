@@ -3,19 +3,23 @@
 <?php ob_start() ?>
 <div class="card">
     <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-wallet fa-xs text-muted"></i> <?= language()->admin_statistics->affiliates_withdrawals->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['total_affiliates_withdrawals']) ?></span> <?= language()->admin_statistics->affiliates_withdrawals->chart_total_affiliates_withdrawals ?>
-            </div>
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['amount'], 2) . ' ' . settings()->payment->currency ?></span> <?= language()->admin_statistics->affiliates_withdrawals->chart_amount ?>
+        <div class="d-flex justify-content-between mb-4">
+            <h2 class="h4 text-truncate mb-0"><i class="fas fa-fw fa-wallet fa-xs text-primary-900 mr-2"></i> <?= l('admin_statistics.affiliates_withdrawals.header') ?></h2>
+
+            <div>
+                <span class="badge <?= $data->total['total_affiliates_withdrawals'] > 0 ? 'badge-success' : 'badge-secondary' ?>" data-toggle="tooltip" title="<?= l('admin_statistics.affiliates_withdrawals.chart_total_affiliates_withdrawals') ?>">
+                    <?= ($data->total['total_affiliates_withdrawals'] > 0 ? '+' : null) . nr($data->total['total_affiliates_withdrawals']) ?>
+                </span>
+                <span class="badge <?= $data->total['amount'] > 0 ? 'badge-success' : 'badge-secondary' ?>" data-toggle="tooltip" title="<?= l('admin_statistics.affiliates_commissions.chart_amount') ?>">
+                    <?= ($data->total['amount'] > 0 ? '+' : null) . nr($data->total['amount'], 2) . ' ' . settings()->payment->default_currency ?>
+                </span>
             </div>
         </div>
 
-        <div class="chart-container">
+        <div class="chart-container <?= $data->total['total_affiliates_withdrawals'] ? null : 'd-none' ?>">
             <canvas id="affiliates_withdrawals"></canvas>
         </div>
+        <?= $data->total['total_affiliates_withdrawals'] ? null : include_view(THEME_PATH . 'views/partials/no_chart_data.php', ['has_wrapper' => false]); ?>
     </div>
 </div>
 <?php $html = ob_get_clean() ?>
@@ -31,12 +35,12 @@
     let affiliates_withdrawals_chart = document.getElementById('affiliates_withdrawals').getContext('2d');
 
     let amount_color_gradient = affiliates_withdrawals_chart.createLinearGradient(0, 0, 0, 250);
-    amount_color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    amount_color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)')
+    amount_color_gradient.addColorStop(0, set_hex_opacity(amount_color, 0.1));
+    amount_color_gradient.addColorStop(1, set_hex_opacity(amount_color, 0.025));
 
     let total_affiliates_withdrawals_color_gradient = affiliates_withdrawals_chart.createLinearGradient(0, 0, 0, 250);
-    total_affiliates_withdrawals_color_gradient.addColorStop(0, 'rgba(160, 174, 192, .1)');
-    total_affiliates_withdrawals_color_gradient.addColorStop(1, 'rgba(160, 174, 192, 0.025)')
+    total_affiliates_withdrawals_color_gradient.addColorStop(0, set_hex_opacity(total_affiliates_withdrawals_color, 0.1));
+    total_affiliates_withdrawals_color_gradient.addColorStop(1, set_hex_opacity(total_affiliates_withdrawals_color, 0.025));
 
     new Chart(affiliates_withdrawals_chart, {
         type: 'line',
@@ -44,14 +48,14 @@
             labels: <?= $data->affiliates_withdrawals_chart['labels'] ?>,
             datasets: [
                 {
-                    label: <?= json_encode(language()->admin_statistics->affiliates_withdrawals->chart_total_affiliates_withdrawals) ?>,
+                    label: <?= json_encode(l('admin_statistics.affiliates_withdrawals.chart_total_affiliates_withdrawals')) ?>,
                     data: <?= $data->affiliates_withdrawals_chart['total_affiliates_withdrawals'] ?? '[]' ?>,
                     backgroundColor: total_affiliates_withdrawals_color_gradient,
                     borderColor: total_affiliates_withdrawals_color,
                     fill: true
                 },
                 {
-                    label: <?= json_encode(language()->admin_statistics->affiliates_withdrawals->chart_amount) ?>,
+                    label: <?= json_encode(l('admin_statistics.affiliates_withdrawals.chart_amount')) ?>,
                     data: <?= $data->affiliates_withdrawals_chart['amount'] ?? '[]' ?>,
                     backgroundColor: amount_color_gradient,
                     borderColor: amount_color,

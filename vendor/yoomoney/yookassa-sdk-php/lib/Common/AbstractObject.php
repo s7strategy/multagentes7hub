@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -61,6 +61,7 @@ abstract class AbstractObject implements \ArrayAccess, \JsonSerializable
         }
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Проверяет наличие свойства
      * @param string $offset Имя проверяемого свойства
@@ -79,6 +80,7 @@ abstract class AbstractObject implements \ArrayAccess, \JsonSerializable
         return array_key_exists($offset, $this->unknownProperties);
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Возвращает значение свойства
      * @param string $offset Имя свойства
@@ -88,19 +90,21 @@ abstract class AbstractObject implements \ArrayAccess, \JsonSerializable
     {
         $method = 'get' . ucfirst($offset);
         if (method_exists($this, $method)) {
-            return $this->{$method} ();
+            return $this->{$method}();
         }
         $method = 'get' . self::matchPropertyName($offset);
         if (method_exists($this, $method)) {
-            return $this->{$method} ();
+            return $this->{$method}();
         }
         return array_key_exists($offset, $this->unknownProperties) ? $this->unknownProperties[$offset] : null;
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Устанавливает значение свойства
      * @param string $offset Имя свойства
      * @param mixed $value Значение свойства
+     * @return void
      */
     public function offsetSet($offset, $value)
     {
@@ -117,19 +121,21 @@ abstract class AbstractObject implements \ArrayAccess, \JsonSerializable
         }
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Удаляет свойство
      * @param string $offset Имя удаляемого свойства
+     * @return void
      */
     public function offsetUnset($offset)
     {
         $method = 'set' . ucfirst($offset);
         if (method_exists($this, $method)) {
-            $this->{$method} (null);
+            $this->{$method}(null);
         } else {
             $method = 'set' . self::matchPropertyName($offset);
             if (method_exists($this, $method)) {
-                $this->{$method} (null);
+                $this->{$method}(null);
             } else {
                 unset($this->unknownProperties[$offset]);
             }
@@ -196,6 +202,7 @@ abstract class AbstractObject implements \ArrayAccess, \JsonSerializable
         return $this->jsonSerialize();
     }
 
+    #[\ReturnTypeWillChange]
     /**
      * Возвращает ассоциативный массив со свойствами текущего объекта для его дальнейшей JSON сериализации
      * @return array Ассоциативный массив со свойствами текущего объекта
@@ -212,7 +219,7 @@ abstract class AbstractObject implements \ArrayAccess, \JsonSerializable
                     continue;
                 }
                 $property = strtolower(preg_replace('/[A-Z]/', '_\0', lcfirst(substr($method, 3))));
-                $value = $this->serializeValueToJson($this->{$method} ());
+                $value = $this->serializeValueToJson($this->{$method}());
                 if ($value !== null) {
                     $result[$property] = $value;
                 }

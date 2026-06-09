@@ -15,7 +15,7 @@ SDK позволяет создавать безопасные сделки, п�
 
 ---
 
-### Запрос на создание сделки
+### Запрос на создание сделки <a name="Запрос-на-создание-сделки"></a>
 
 [Создание сделки в документации](https://yookassa.ru/developers/api?lang=php#create_deal)
 
@@ -52,7 +52,7 @@ if (!empty($response)) {
 ```
 ---
 
-### Запрос на создание платежа через билдер
+### Запрос на создание платежа через билдер <a name="Запрос-на-создание-сделки-через-билдер"></a>
 
 [Создание платежа в документации](https://yookassa.ru/developers/api?lang=php#create_payment)
 
@@ -93,7 +93,7 @@ var_dump($response);
 ```
 ---
 
-### Запрос на создание платежа с привязкой к сделке
+### Запрос на создание платежа с привязкой к сделке <a name="Запрос-на-создание-платежа-с-привязкой-к-сделке"></a>
 
 [Создание платежа в документации](https://yookassa.ru/developers/api?lang=php#create_payment)
 
@@ -159,7 +159,7 @@ var_dump($result);
 
 ---
 
-### Запрос на выплату продавцу
+### Запрос на выплату продавцу <a name="Запрос-на-выплату-продавцу"></a>
 
 [Выплата продавцу в документации](https://yookassa.ru/developers/api?lang=php#create_payout)
 
@@ -192,9 +192,7 @@ $request = array(
 );
 $idempotenceKey = uniqid('', true);
 try {
-    $idempotenceKey = uniqid('', true);
-    $result = $client->createPayout($request, $idempotenceKey
-    );
+    $result = $client->createPayout($request, $idempotenceKey);
 } catch (\Exception $e) {
     $result = $e;
 }
@@ -205,7 +203,7 @@ var_dump($result);
 
 ---
 
-### Получить информацию о сделке
+### Получить информацию о сделке <a name="Получить-информацию-о-сделке"></a>
 
 [Информация о сделке в документации](https://yookassa.ru/developers/api?lang=php#get_deal)
 
@@ -230,7 +228,7 @@ var_dump($response);
 ```
 ---
 
-### Получить список сделок с фильтрацией
+### Получить список сделок с фильтрацией <a name="Получить-список-сделок-с-фильтрацией"></a>
 
 [Список платежей в документации](https://yookassa.ru/developers/api?lang=php#get_deals_list)
 
@@ -280,7 +278,7 @@ try {
 
 ---
 
-### Получить информацию о выплате
+### Получить информацию о выплате <a name="Получить-информацию-о-выплате"></a>
 
 [Информация о выплате в документации](https://yookassa.ru/developers/api?lang=php#get_payout)
 

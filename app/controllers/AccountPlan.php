@@ -1,35 +1,38 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Logger;
-use Altum\Middlewares\Authentication;
-use Altum\Middlewares\Csrf;
-use Altum\Models\Model;
-use Altum\Models\Plan;
 use Altum\Models\User;
-use Altum\Response;
+
+defined('ALTUMCODE') || die();
 
 class AccountPlan extends Controller {
 
     public function index() {
 
-        Authentication::guard();
+        \Altum\Authentication::guard();
 
-        /* Establish the account header view */
-        $menu = new \Altum\Views\View('partials/account_header', (array) $this);
-        $this->add_view_content('account_header', $menu->run());
+        /* Get the account header menu */
+        $menu = new \Altum\View('partials/account_header_menu', (array) $this);
+        $this->add_view_content('account_header_menu', $menu->run());
 
-        /* Prepare the View */
-        $view = new \Altum\Views\View('account-plan/index', (array) $this);
+        /* Prepare the view */
+        $view = new \Altum\View('account-plan/index', (array) $this);
 
         $this->add_view_content('content', $view->run());
 
@@ -37,10 +40,10 @@ class AccountPlan extends Controller {
 
     public function cancel_subscription() {
 
-        Authentication::guard();
+        \Altum\Authentication::guard();
 
-        if(!Csrf::check()) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
             redirect('account-plan');
         }
 
@@ -54,7 +57,7 @@ class AccountPlan extends Controller {
             }
 
             /* Set a nice success message */
-            Alerts::add_success(language()->account_plan->success_message->subscription_canceled);
+            Alerts::add_success(l('account_plan.success_message.subscription_canceled'));
 
             redirect('account-plan');
 

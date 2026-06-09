@@ -3,16 +3,18 @@
 <?php ob_start() ?>
 <div class="card mb-5">
     <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-adjust fa-xs text-muted"></i> <?= language()->admin_statistics->pixels->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['pixels']) ?></span> <?= language()->admin_statistics->pixels->chart ?>
+        <div class="d-flex justify-content-between mb-4">
+            <h2 class="h4 text-truncate mb-0"><i class="fas fa-fw fa-adjust fa-xs text-primary-900 mr-2"></i> <?= l('admin_pixels.header') ?></h2>
+
+            <div>
+                <span class="badge <?= $data->total['pixels'] > 0 ? 'badge-success' : 'badge-secondary' ?>"><?= ($data->total['pixels'] > 0 ? '+' : null) . nr($data->total['pixels']) ?></span>
             </div>
         </div>
 
-        <div class="chart-container">
+        <div class="chart-container <?= $data->total['pixels'] ? null : 'd-none' ?>">
             <canvas id="pixels"></canvas>
         </div>
+        <?= $data->total['pixels'] ? null : include_view(THEME_PATH . 'views/partials/no_chart_data.php', ['has_wrapper' => false]); ?>
     </div>
 </div>
 <?php $html = ob_get_clean() ?>
@@ -25,8 +27,8 @@
     /* Prepare chart */
     let pixels_chart = document.getElementById('pixels').getContext('2d');
     color_gradient = pixels_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)');
+    color_gradient.addColorStop(0, set_hex_opacity(color, 0.1));
+    color_gradient.addColorStop(1, set_hex_opacity(color, 0.025));
 
     /* Display chart */
     new Chart(pixels_chart, {
@@ -34,7 +36,7 @@
         data: {
             labels: <?= $data->pixels_chart['labels'] ?>,
             datasets: [{
-                label: <?= json_encode(language()->admin_statistics->pixels->chart) ?>,
+                label: <?= json_encode(l('admin_pixels.title')) ?>,
                 data: <?= $data->pixels_chart['pixels'] ?? '[]' ?>,
                 backgroundColor: color_gradient,
                 borderColor: color,

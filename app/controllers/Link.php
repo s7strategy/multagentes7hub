@@ -1,29 +1,37 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Database\Database;
-use Altum\Middlewares\Authentication;
+use Altum\Models\BiolinksThemes;
 use Altum\Models\Domain;
 use Altum\Title;
+
+defined('ALTUMCODE') || die();
 
 class Link extends Controller {
     public $link;
 
     public function index() {
 
-        Authentication::guard();
+        \Altum\Authentication::guard();
 
         $link_id = isset($this->params[0]) ? (int) $this->params[0] : null;
-        $method = isset($this->params[1]) && in_array($this->params[1], ['settings', 'statistics']) ? $this->params[1] : 'settings';
+        $method = isset($this->params[1]) && in_array($this->params[1], ['settings', 'statistics', 'download']) ? $this->params[1] : 'settings';
 
         /* Make sure the link exists and is accessible to the user */
         if(!$this->link = db()->where('link_id', $link_id)->where('user_id', $this->user->user_id)->getOne('links')) {
@@ -31,48 +39,79 @@ class Link extends Controller {
         }
 
         $biolink_blocks = require APP_PATH . 'includes/biolink_blocks.php';
+        $links_types = require APP_PATH . 'includes/links_types.php';
 
-        $this->link->settings = json_decode($this->link->settings);
+        $this->link->settings = json_decode($this->link->settings ?? '');
         $this->link->pixels_ids = json_decode($this->link->pixels_ids ?? '[]');
+        $this->link->email_reports = json_decode($this->link->email_reports ?? '[]');
 
         /* Get the current domain if needed */
-        $this->link->domain = $this->link->domain_id ? (new Domain())->get_domain($this->link->domain_id) : null;
+        $this->link->domain = $this->link->domain_id ? (new Domain())->get_domain_by_domain_id($this->link->domain_id) : null;
 
         /* Determine the actual full url */
-        $this->link->full_url = $this->link->domain ? $this->link->domain->url . $this->link->url : SITE_URL . $this->link->url;
+        $this->link->full_url = $this->link->domain ? $this->link->domain->url . ($this->link->domain->link_id == $this->link->link_id ? null : $this->link->url) : SITE_URL . $this->link->url;
+
+        /* Static links need the / for proper asset pathing */
+        if($this->link->type == 'static') {
+            $this->link->full_url .= '/';
+        }
+
+        /* Set a custom title */
+        Title::set(sprintf(l('link.title'), $this->link->url));
 
         /* Handle code for different parts of the page */
         switch($method) {
             case 'settings':
 
+                /* Get available notification handlers */
+                $notification_handlers = (new \Altum\Models\NotificationHandlers())->get_notification_handlers_by_user_id($this->user->user_id);
+
                 if($this->link->type == 'biolink') {
+                    /* Get available themes */
+                    $biolinks_themes = (new BiolinksThemes())->get_biolinks_themes();
+
                     /* Get the links available for the biolink */
                     $link_links_result = database()->query("SELECT * FROM `biolinks_blocks` WHERE `link_id` = {$this->link->link_id} ORDER BY `order` ASC");
 
                     /* Add the modals for creating the links inside the biolink */
                     foreach($biolink_blocks as $key => $value) {
+                        if(!settings()->links->available_biolink_blocks->{$key}) continue;
+
                         $data = [
                             'link' => $this->link,
                             'biolink_blocks' => $biolink_blocks,
                         ];
 
-                        $view = new \Altum\Views\View('link/settings/biolink_blocks/' . $key . '/' . $key . '_create_modal', (array) $this);
+                        $view = new \Altum\View('link/settings/biolink_blocks/' . $key . '/' . $key . '_create_modal', (array) $this);
 
                         \Altum\Event::add_content($view->run($data), 'modals');
                     }
 
-                    $view = new \Altum\Views\View('link/settings/biolink_link_create_modal', (array) $this);
-                    \Altum\Event::add_content($view->run(['biolink_blocks' => $biolink_blocks,]), 'modals');
+                    $data = ['biolink_blocks' => $biolink_blocks,];
+                    $view = new \Altum\View('link/settings/biolink_link_create_modal', (array) $this);
+                    \Altum\Event::add_content($view->run($data), 'modals');
+
+                    $data = ['biolinks_themes' => $biolinks_themes,];
+                    $view = new \Altum\View('link/settings/biolink_themes_modal', (array) $this);
+                    \Altum\Event::add_content($view->run($data), 'modals');
                 }
 
                 /* Get the available domains to use */
-                $domains = (new Domain())->get_domains($this->user);
+                $domains = (new Domain())->get_available_domains_by_user($this->user);
 
                 /* Existing projects */
-                $projects = (new \Altum\Models\Project())->get_projects($this->user->user_id);
+                $projects = (new \Altum\Models\Projects())->get_projects_by_user_id($this->user->user_id);
+
+                /* Existing splash pages */
+                $splash_pages = (new \Altum\Models\SplashPages())->get_splash_pages_by_user_id($this->user->user_id);
 
                 /* Existing pixels */
                 $pixels = (new \Altum\Models\Pixel())->get_pixels($this->user->user_id);
+
+                /* Existing payment processors */
+                if(\Altum\Plugin::is_active('payment-blocks')) {
+                    $payment_processors = (new \Altum\Models\PaymentProcessor())->get_payment_processors_by_user_id($this->user->user_id);
+                }
 
                 /* Prepare variables for the view */
                 $data = [
@@ -81,8 +120,13 @@ class Link extends Controller {
                     'link_links_result' => $link_links_result ?? null,
                     'domains'           => $domains,
                     'projects'          => $projects,
+                    'splash_pages'      => $splash_pages,
                     'pixels'            => $pixels,
+                    'payment_processors'=> $payment_processors ?? null,
                     'biolink_blocks'    => $biolink_blocks,
+                    'biolinks_themes'   => $biolinks_themes ?? null,
+                    'links_types'       => $links_types,
+                    'notification_handlers' => $notification_handlers ?? null,
                 ];
 
                 break;
@@ -91,52 +135,98 @@ class Link extends Controller {
             case 'statistics':
 
                 if(!$this->user->plan_settings->statistics) {
-                    Alerts::add_info(language()->global->info_message->plan_feature_no_access);
+                    Alerts::add_info(l('global.info_message.plan_feature_no_access'));
                     redirect('links');
                 }
 
-                $type = isset($_GET['type']) && in_array($_GET['type'], ['overview', 'referrer_host', 'referrer_path', 'country', 'city_name', 'os', 'browser', 'device', 'language', 'utm_source', 'utm_medium', 'utm_campaign']) ? Database::clean_string($_GET['type']) : 'overview';
+                $action = isset($this->params[2]) && in_array($this->params[2], ['reset']) ? $this->params[2] : null;
 
-                $datetime = \Altum\Date::get_start_end_dates_new();
+                if($action) {
+                    switch($action) {
+                        case 'reset':
 
-                /* Get the required statistics */
-                $pageviews = [];
-                $pageviews_chart = [];
+                            if(empty($_POST)) {
+                                redirect('links');
+                            }
 
-                $pageviews_result = database()->query("
-                    SELECT
-                        COUNT(`id`) AS `pageviews`,
-                        SUM(`is_unique`) AS `visitors`,
-                        DATE_FORMAT(`datetime`, '{$datetime['query_date_format']}') AS `formatted_date`
-                    FROM
-                         `track_links`
-                    WHERE
-                        `link_id` = {$this->link->link_id}
-                        AND (`datetime` BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')
-                    GROUP BY
-                        `formatted_date`
-                    ORDER BY
-                        `formatted_date`
-                ");
+                            /* Team checks */
+                            if(\Altum\Teams::is_delegated() && !\Altum\Teams::has_access('delete.links')) {
+                                Alerts::add_info(l('global.info_message.team_no_access'));
+                                redirect('link/' . $this->link->link_id . '/statistics');
+                            }
 
-                /* Generate the raw chart data and save pageviews for later usage */
-                while($row = $pageviews_result->fetch_object()) {
-                    $pageviews[] = $row;
+                            //ALTUMCODE:DEMO if(DEMO) if($this->user->user_id == 1) Alerts::add_error('Please create an account on the demo to test out this function.');
 
-                    $row->formatted_date = $datetime['process']($row->formatted_date);
+                            if(!\Altum\Csrf::check()) {
+                                Alerts::add_error(l('global.error_message.invalid_csrf_token'));
+                                redirect('link/' . $this->link->link_id . '/statistics');
+                            }
 
-                    $pageviews_chart[$row->formatted_date] = [
-                        'pageviews' => $row->pageviews,
-                        'visitors' => $row->visitors
-                    ];
+                            $datetime = \Altum\Date::get_start_end_dates_new($_POST['start_date'], $_POST['end_date']);
+
+                            if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+                                /* Clear statistics data */
+                                database()->query("DELETE FROM `track_links` WHERE `link_id` = {$this->link->link_id} AND (`datetime` BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')");
+
+                                /* Set a nice success message */
+                                Alerts::add_success(l('global.success_message.update2'));
+
+                                redirect('link/' . $this->link->link_id . '/statistics');
+
+                            }
+
+                            redirect('link/' . $this->link->link_id . '/statistics');
+
+                            break;
+                    }
                 }
 
-                $pageviews_chart = get_chart_data($pageviews_chart);
+                $type = isset($_GET['type']) && in_array($_GET['type'], ['overview', 'entries', 'referrer_host', 'referrer_path', 'continent_code', 'country', 'city_name', 'os', 'browser', 'device', 'language', 'utm_source', 'utm_medium', 'utm_campaign', 'hour']) ? input_clean($_GET['type']) : 'overview';
+
+                $datetime = \Altum\Date::get_start_end_dates_new();
 
                 /* Get data based on what statistics are needed */
                 switch($type) {
                     case 'overview':
 
+                        /* Get the required statistics */
+                        $pageviews = [];
+                        $pageviews_chart = [];
+
+                        $convert_tz_sql = get_convert_tz_sql('`datetime`', $this->user->timezone);
+
+                        $pageviews_result = database()->query("
+                            SELECT
+                                COUNT(`id`) AS `pageviews`,
+                                SUM(`is_unique`) AS `visitors`,
+                                DATE_FORMAT({$convert_tz_sql}, '{$datetime['query_date_format']}') AS `formatted_date`
+                            FROM
+                                 `track_links`
+                            WHERE
+                                `link_id` = {$this->link->link_id}
+                                AND ({$convert_tz_sql} BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')
+                            GROUP BY
+                                `formatted_date`
+                            ORDER BY
+                                `formatted_date`
+                        ");
+
+                        /* Generate the raw chart data and save pageviews for later usage */
+                        while($row = $pageviews_result->fetch_object()) {
+                            $pageviews[] = $row;
+
+                            $row->formatted_date = $datetime['process']($row->formatted_date, true);
+
+                            $pageviews_chart[$row->formatted_date] = [
+                                'pageviews' => $row->pageviews,
+                                'visitors' => $row->visitors
+                            ];
+                        }
+
+                        $pageviews_chart = get_chart_data($pageviews_chart);
+
+                        $limit = $this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page;
                         $result = database()->query("
                             SELECT
                                 *
@@ -147,11 +237,39 @@ class Link extends Controller {
                                 AND (`datetime` BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')
                             ORDER BY
                                 `datetime` DESC
+                            LIMIT {$limit}
+                        ");
+
+                        break;
+
+                    case 'entries':
+
+                        /* Prepare the filtering system */
+                        $filters = (new \Altum\Filters([], [], ['datetime']));
+                        $filters->set_default_order_by('id', $this->user->preferences->default_order_type ?? settings()->main->default_order_type);
+                        $filters->set_default_results_per_page($this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
+
+                        /* Prepare the paginator */
+                        $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `track_links` WHERE `link_id` = {$this->link->link_id} AND (`datetime` BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}') {$filters->get_sql_where()}")->fetch_object()->total ?? 0;
+                        $paginator = (new \Altum\Paginator($total_rows, $filters->get_results_per_page(), $_GET['page'] ?? 1, url('link/' . $this->link->link_id . '/statistics?type=' . $type . '&start_date=' . $datetime['start_date'] . '&end_date=' . $datetime['end_date'] . $filters->get_get() . '&page=%d')));
+
+                        $result = database()->query("
+                            SELECT
+                                *
+                            FROM
+                                `track_links`
+                            WHERE
+                                `link_id` = {$this->link->link_id}
+                                AND (`datetime` BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')
+                            {$filters->get_sql_where()}
+                            {$filters->get_sql_order_by()}
+                            {$paginator->get_sql_limit()}
                         ");
 
                         break;
 
                     case 'referrer_host':
+                    case 'continent_code':
                     case 'country':
                     case 'os':
                     case 'browser':
@@ -161,6 +279,7 @@ class Link extends Controller {
                         $columns = [
                             'referrer_host' => 'referrer_host',
                             'referrer_path' => 'referrer_path',
+                            'continent_code' => 'continent_code',
                             'country' => 'country_code',
                             'city_name' => 'city_name',
                             'os' => 'os_name',
@@ -189,7 +308,7 @@ class Link extends Controller {
 
                     case 'referrer_path':
 
-                        $referrer_host = trim(Database::clean_string($_GET['referrer_host']));
+                        $referrer_host = input_clean($_GET['referrer_host']);
 
                         $result = database()->query("
                             SELECT
@@ -212,19 +331,21 @@ class Link extends Controller {
 
                     case 'city_name':
 
-                        $country_code = trim(Database::clean_string($_GET['country_code']));
+                        $country_code = isset($_GET['country_code']) ? input_clean($_GET['country_code']) : null;
 
                         $result = database()->query("
                             SELECT
                                 `city_name`,
+                                `country_code`,
                                 COUNT(*) AS `total`
                             FROM
                                  `track_links`
                             WHERE
                                 `link_id` = {$this->link->link_id}
-                                AND `country_code` = '{$country_code}'
+                                " . ($country_code ? "AND `country_code` = '{$country_code}'" : null) . "
                                 AND (`datetime` BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')
                             GROUP BY
+                                `country_code`,
                                 `city_name`
                             ORDER BY
                                 `total` DESC
@@ -256,7 +377,7 @@ class Link extends Controller {
 
                     case 'utm_medium':
 
-                        $utm_source = trim(Database::clean_string($_GET['utm_source']));
+                        $utm_source = input_clean($_GET['utm_source']);
 
                         $result = database()->query("
                             SELECT
@@ -279,8 +400,8 @@ class Link extends Controller {
 
                     case 'utm_campaign':
 
-                        $utm_source = trim(Database::clean_string($_GET['utm_source']));
-                        $utm_medium = trim(Database::clean_string($_GET['utm_medium']));
+                        $utm_source = input_clean($_GET['utm_source']);
+                        $utm_medium = input_clean($_GET['utm_medium']);
 
                         $result = database()->query("
                             SELECT
@@ -301,13 +422,38 @@ class Link extends Controller {
                         ");
 
                         break;
+
+                    case 'hour':
+
+                        /* Get the timezone conversion SQL */
+                        $convert_tz_sql = get_convert_tz_sql('`datetime`', $this->user->timezone);
+
+                        /* Group by HOUR after timezone adjustment */
+                        $result = database()->query("
+                            SELECT 
+                                HOUR({$convert_tz_sql}) AS `hour`,
+                                COUNT(*) AS `total`
+                            FROM
+                                `track_links`
+                            WHERE
+                                `link_id` = {$this->link->link_id}
+                                AND ({$convert_tz_sql} BETWEEN '{$datetime['query_start_date']}' AND '{$datetime['query_end_date']}')
+                            GROUP BY
+                                `hour`
+                            ORDER BY
+                                `hour`
+                        ");
+
+                        break;
                 }
 
                 switch($type) {
                     case 'overview':
 
                         $statistics_keys = [
+                            'continent_code',
                             'country_code',
+                            'city_name',
                             'referrer_host',
                             'device_type',
                             'os_name',
@@ -315,21 +461,34 @@ class Link extends Controller {
                             'browser_language'
                         ];
 
+                        $latest = [];
                         $statistics = [];
                         foreach($statistics_keys as $key) {
                             $statistics[$key] = [];
                             $statistics[$key . '_total_sum'] = 0;
                         }
 
+                        $has_data = $result->num_rows;
+
                         /* Start processing the rows from the database */
                         while($row = $result->fetch_object()) {
                             foreach($statistics_keys as $key) {
+
+                                /* Get country of city */
+//                                if($key == 'city_name' && $row->{$key}) {
+//                                    $test = $row->{$key} . '_country_code';
+//
+//                                    echo $test;
+//                                    $statistics[$key][$test] = $row->country_code;
+//                                }
 
                                 $statistics[$key][$row->{$key}] = isset($statistics[$key][$row->{$key}]) ? $statistics[$key][$row->{$key}] + 1 : 1;
 
                                 $statistics[$key . '_total_sum']++;
 
                             }
+
+                            $latest[] = $row;
                         }
 
                         foreach($statistics_keys as $key) {
@@ -342,11 +501,44 @@ class Link extends Controller {
                             'link' => $this->link,
                             'method' => $method,
                             'datetime' => $datetime,
+                            'latest' => $latest,
+                            'pageviews' => $pageviews,
+                            'pageviews_chart' => $pageviews_chart,
+                            'url' => 'link/' . $this->link->link_id,
                         ];
 
                         break;
 
+                    case 'entries':
+
+                        /* Store all the results from the database */
+                        $statistics = [];
+
+                        while($row = $result->fetch_object()) {
+                            $statistics[] = $row;
+                        }
+
+                        /* Prepare the pagination view */
+                        $pagination = (new \Altum\View('partials/pagination', (array) $this))->run(['paginator' => $paginator]);
+
+                        /* Prepare the statistics method View */
+                        $data = [
+                            'type' => $type,
+                            'rows' => $statistics,
+                            'link' => $this->link,
+                            'method' => $method,
+                            'datetime' => $datetime,
+                            'pagination' => $pagination,
+                            'filters' => $filters,
+                            'url' => 'link/' . $this->link->link_id,
+                        ];
+
+                        $has_data = count($statistics);
+
+                        break;
+
                     case 'referrer_host':
+                    case 'continent_code':
                     case 'country':
                     case 'city_name':
                     case 'os':
@@ -384,6 +576,32 @@ class Link extends Controller {
                             'utm_medium' => $utm_medium ?? null,
                         ];
 
+                        $has_data = count($statistics);
+
+                        break;
+
+                    case 'hour':
+
+                        $statistics = [];
+                        $statistics_total_sum = 0;
+
+                        while($row = $result->fetch_object()) {
+                            $statistics[] = $row;
+                            $statistics_total_sum += $row->total;
+                        }
+
+                        $data = [
+                            'rows' => $statistics,
+                            'total_sum' => $statistics_total_sum,
+                            'link' => $this->link,
+                            'method' => $method,
+                            'datetime' => $datetime,
+                            'type' => $type,
+                            'url' => 'link/' . $this->link->link_id,
+                        ];
+
+                        $has_data = count($statistics);
+
                         break;
                 }
 
@@ -391,7 +609,7 @@ class Link extends Controller {
                 process_export_csv($statistics, 'basic');
                 process_export_json($statistics, 'basic');
 
-                $view = new \Altum\Views\View('link/statistics/statistics_' . $type, (array) $this);
+                $view = new \Altum\View('link/statistics/statistics_' . $type, (array) $this);
                 $this->add_view_content('statistics', $view->run($data));
 
                 /* Prepare variables for the view */
@@ -400,37 +618,48 @@ class Link extends Controller {
                     'method' => $method,
                     'type' => $type,
                     'datetime' => $datetime,
-                    'pageviews' => $pageviews,
-                    'pageviews_chart' => $pageviews_chart
+                    'has_data' => $has_data,
                 ];
 
                 break;
 
+            case 'download':
+
+                /* Static links need the / for proper asset pathing */
+                if($this->link->type == 'static') {
+                    $this->link->full_url .= '/';
+
+                    $full_requested_file = \Altum\Uploads::get_path('static') . $this->link->settings->static_folder . '/';
+
+                    \Altum\Uploads::download_files_as_zip(['' => $full_requested_file], l('global.download'));
+
+                    die();
+                }
+
+                break;
         }
 
         /* Delete Modal */
-        $view = new \Altum\Views\View('links/link_delete_modal', (array) $this);
+        $view = new \Altum\View('links/link_delete_modal', (array) $this);
         \Altum\Event::add_content($view->run(), 'modals');
 
         /* Delete Modal */
-        $view = new \Altum\Views\View('biolink-block/biolink_block_delete_modal', (array) $this);
+        $view = new \Altum\View('biolink-block/biolink_block_delete_modal', (array) $this);
         \Altum\Event::add_content($view->run(), 'modals');
 
         /* Prepare the method View */
-        $view = new \Altum\Views\View('link/' . $method, (array) $this);
+        $view = new \Altum\View('link/' . $method, (array) $this);
         $this->add_view_content('method', $view->run($data));
 
-        /* Prepare the View */
+        /* Prepare the view */
         $data = [
-            'link'      => $this->link,
-            'method'    => $method
+            'link' => $this->link,
+            'method' => $method,
+            'links_types' => $links_types,
         ];
 
-        $view = new \Altum\Views\View('link/index', (array) $this);
+        $view = new \Altum\View('link/index', (array) $this);
         $this->add_view_content('content', $view->run($data));
-
-        /* Set a custom title */
-        Title::set(sprintf(language()->link->title, $this->link->url));
 
     }
 

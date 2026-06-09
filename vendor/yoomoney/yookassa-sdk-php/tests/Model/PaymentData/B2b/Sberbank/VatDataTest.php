@@ -31,7 +31,6 @@ class VatDataTest extends TestCase
         self::assertEquals($value['type'], $instance->getType());
         self::assertEquals($value['rate'], $instance->getRate());
         self::assertEquals($value['amount']->getValue(), $instance->getAmount()->getValue());
-
     }
 
     /**
@@ -63,7 +62,7 @@ class VatDataTest extends TestCase
             array(
                 array(
                     'type'   => VatDataType::CALCULATED,
-                    'rate'   => VatDataRate::RATE_18,
+                    'rate'   => VatDataRate::RATE_5,
                     'amount' => new MonetaryAmount(Random::int(1, 1000))
                 ),
             ),
@@ -130,6 +129,7 @@ class VatDataTest extends TestCase
     public function validRateDataProvider()
     {
         $result = array(
+            array(VatDataRate::RATE_5),
             array(VatDataRate::RATE_7),
             array(VatDataRate::RATE_10),
             array(VatDataRate::RATE_18),
@@ -245,8 +245,8 @@ class VatDataTest extends TestCase
      */
     protected function getAndSetTest($value, $property, $snakeCase = null)
     {
-        $getter = 'get'.ucfirst($property);
-        $setter = 'set'.ucfirst($property);
+        $getter = 'get' . ucfirst($property);
+        $setter = 'set' . ucfirst($property);
 
         $instance = $this->getTestInstance();
 

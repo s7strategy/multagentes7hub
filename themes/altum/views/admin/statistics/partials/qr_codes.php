@@ -3,16 +3,18 @@
 <?php ob_start() ?>
 <div class="card mb-5">
     <div class="card-body">
-        <h2 class="h4"><i class="fa fa-fw fa-qrcode fa-xs text-muted"></i> <?= language()->admin_statistics->qr_codes->header ?></h2>
-        <div class="d-flex flex-column flex-xl-row">
-            <div class="mb-2 mb-xl-0 mr-4">
-                <span class="font-weight-bold"><?= nr($data->total['qr_codes']) ?></span> <?= language()->admin_statistics->qr_codes->chart ?>
+        <div class="d-flex justify-content-between mb-4">
+            <h2 class="h4 text-truncate mb-0"><i class="fas fa-fw fa-qrcode fa-xs text-primary-900 mr-2"></i> <?= l('admin_statistics.qr_codes.header') ?></h2>
+
+            <div>
+                <span class="badge <?= $data->total['qr_codes'] > 0 ? 'badge-success' : 'badge-secondary' ?>"><?= ($data->total['qr_codes'] > 0 ? '+' : null) . nr($data->total['qr_codes']) ?></span>
             </div>
         </div>
 
-        <div class="chart-container">
+        <div class="chart-container <?= $data->total['qr_codes'] ? null : 'd-none' ?>">
             <canvas id="qr_codes"></canvas>
         </div>
+        <?= $data->total['qr_codes'] ? null : include_view(THEME_PATH . 'views/partials/no_chart_data.php', ['has_wrapper' => false]); ?>
     </div>
 </div>
 <?php $html = ob_get_clean() ?>
@@ -25,8 +27,8 @@
     /* Prepare chart */
     let qr_codes_chart = document.getElementById('qr_codes').getContext('2d');
     color_gradient = qr_codes_chart.createLinearGradient(0, 0, 0, 250);
-    color_gradient.addColorStop(0, 'rgba(63, 136, 253, .1)');
-    color_gradient.addColorStop(1, 'rgba(63, 136, 253, 0.025)');
+    color_gradient.addColorStop(0, set_hex_opacity(color, 0.1));
+    color_gradient.addColorStop(1, set_hex_opacity(color, 0.025));
 
     /* Display chart */
     new Chart(qr_codes_chart, {
@@ -34,7 +36,7 @@
         data: {
             labels: <?= $data->qr_codes_chart['labels'] ?>,
             datasets: [{
-                label: <?= json_encode(language()->admin_statistics->qr_codes->chart) ?>,
+                label: <?= json_encode(l('admin_statistics.qr_codes.chart')) ?>,
                 data: <?= $data->qr_codes_chart['qr_codes'] ?? '[]' ?>,
                 backgroundColor: color_gradient,
                 borderColor: color,

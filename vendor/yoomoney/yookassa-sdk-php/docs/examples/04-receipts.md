@@ -11,7 +11,7 @@
 
 ---
 
-### Запрос на создание чека
+### Запрос на создание чека <a name="Запрос-на-создание-чека"></a>
 
 [Информация о создании чека в документации](https://yookassa.ru/developers/api?lang=php#create_receipt)
 
@@ -64,7 +64,7 @@ var_dump($response);
 
 ---
 
-### Запрос на создание чека через билдер
+### Запрос на создание чека через билдер <a name="Запрос-на-создание-чека-через-билдер"></a>
 
 [Информация о создании чека в документации](https://yookassa.ru/developers/api?lang=php#create_receipt)
 
@@ -80,7 +80,7 @@ try {
     $inputDataMatrix = '010463003407001221SxMGorvNuq6Wk91fgr92sdfsdfghfgjh';
     $receiptBuilder = \YooKassa\Request\Receipts\CreatePostReceiptRequest::builder();
     $receiptBuilder->setType(\YooKassa\Model\ReceiptType::PAYMENT)
-        ->setObjectId('24b94598-000f-5000-9000-1b68e7b15f3f')
+        ->setObjectId('24b94598-000f-5000-9000-1b68e7b15f3f', \YooKassa\Model\ReceiptType::PAYMENT) // payment_id
         ->setCustomer(array(
             'email' => 'john.doe@merchant.com',
             'phone' => '71111111111',
@@ -138,7 +138,7 @@ var_dump($response);
 
 ---
 
-### Получить информацию о чеке
+### Получить информацию о чеке <a name="Получить-информацию-о-чеке"></a>
 
 [Информация о чеке в документации](https://yookassa.ru/developers/api?lang=php#get_receipt)
 
@@ -164,7 +164,7 @@ var_dump($response);
 
 ---
 
-### Получить список чеков с фильтрацией
+### Получить список чеков с фильтрацией <a name="Получить-список-чеков-с-фильтрацией"></a>
 
 [Список чеков в документации](https://yookassa.ru/developers/api?lang=php#get_receipts_list)
 

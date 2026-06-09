@@ -2,7 +2,8 @@
 
 namespace SVG\Rasterization\Renderers;
 
-use SVG\Rasterization\SVGRasterizer;
+use SVG\Fonts\FontRegistry;
+use SVG\Rasterization\Transform\Transform;
 
 /**
  * This renderer can draw ellipses (and circles).
@@ -18,20 +19,28 @@ class EllipseRenderer extends MultiPassRenderer
     /**
      * @inheritdoc
      */
-    protected function prepareRenderParams(SVGRasterizer $rasterizer, array $options)
+    protected function prepareRenderParams(array $options, Transform $transform, ?FontRegistry $fontRegistry): ?array
     {
-        return array(
-            'cx'        => self::prepareLengthX($options['cx'], $rasterizer) + $rasterizer->getOffsetX(),
-            'cy'        => self::prepareLengthY($options['cy'], $rasterizer) + $rasterizer->getOffsetY(),
-            'width'     => self::prepareLengthX($options['rx'], $rasterizer) * 2,
-            'height'    => self::prepareLengthY($options['ry'], $rasterizer) * 2,
-        );
+        $cx = $options['cx'] ?? 0;
+        $cy = $options['cy'] ?? 0;
+        $transform->map($cx, $cy);
+
+        $width = ($options['rx'] ?? $options['ry'] ?? 0) * 2;
+        $height = ($options['ry'] ?? $options['rx'] ?? 0) * 2;
+        $transform->resize($width, $height);
+
+        return [
+            'cx'        => $cx,
+            'cy'        => $cy,
+            'width'     => $width,
+            'height'    => $height,
+        ];
     }
 
     /**
      * @inheritdoc
      */
-    protected function renderFill($image, array $params, $color)
+    protected function renderFill($image, $params, int $color): void
     {
         imagefilledellipse($image, $params['cx'], $params['cy'], $params['width'], $params['height'], $color);
     }
@@ -39,9 +48,9 @@ class EllipseRenderer extends MultiPassRenderer
     /**
      * @inheritdoc
      */
-    protected function renderStroke($image, array $params, $color, $strokeWidth)
+    protected function renderStroke($image, $params, int $color, float $strokeWidth): void
     {
-        imagesetthickness($image, $strokeWidth);
+        imagesetthickness($image, round($strokeWidth));
 
         $width = $params['width'];
         if ($width % 2 === 0) {

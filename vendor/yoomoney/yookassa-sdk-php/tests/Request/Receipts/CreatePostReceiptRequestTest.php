@@ -133,8 +133,7 @@ class CreatePostReceiptRequestTest extends TestCase
                 new Settlement(array(
                     'type' => SettlementType::PREPAYMENT,
                     'amount' => new ReceiptItemAmount(10, 'RUB')))
-            )
-        );
+            ));
         self::assertFalse($instance->validate());
 
         $instance->setItems(array());
@@ -404,7 +403,7 @@ class CreatePostReceiptRequestTest extends TestCase
         $return = array();
         $count = Random::int(1, 10);
 
-        for ($i=0; $i < $count; $i++) {
+        for ($i = 0; $i < $count; $i++) {
             $return[] = $this->generateSettlement($i % 2 == 0);
         }
 
@@ -525,7 +524,7 @@ class CreatePostReceiptRequestTest extends TestCase
      */
     public function validDataProvider()
     {
-        $type = Random::value(ReceiptType::getValidValues());
+        $type = Random::value(ReceiptType::getEnabledValues());
         $result = array(
 
             array(
@@ -570,7 +569,7 @@ class CreatePostReceiptRequestTest extends TestCase
             ),
         );
         for ($i = 0; $i < 10; $i++) {
-            $type = Random::value(ReceiptType::getValidValues());
+            $type = Random::value(ReceiptType::getEnabledValues());
             $request = array(
                 'customer' => array(
                     'full_name' => Random::str(128),

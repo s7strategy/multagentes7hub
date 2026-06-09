@@ -1,26 +1,34 @@
 <?php
 /*
- * @copyright Copyright (c) 2021 AltumCode (https://altumcode.com/)
+ * Copyright (c) 2025 AltumCode (https://altumcode.com/)
  *
- * This software is exclusively sold through https://altumcode.com/ by the AltumCode author.
- * Downloading this product from any other sources and running it without a proper license is illegal,
- *  except the official ones linked from https://altumcode.com/.
+ * This software is licensed exclusively by AltumCode and is sold only via https://altumcode.com/.
+ * Unauthorized distribution, modification, or use of this software without a valid license is not permitted and may be subject to applicable legal actions.
+ *
+ * 🌍 View all other existing AltumCode projects via https://altumcode.com/
+ * 📧 Get in touch for support or general queries via https://altumcode.com/contact
+ * 📤 Download the latest version via https://altumcode.com/downloads
+ *
+ * 🐦 X/Twitter: https://x.com/AltumCode
+ * 📘 Facebook: https://facebook.com/altumcode
+ * 📸 Instagram: https://instagram.com/altumcode
  */
 
 namespace Altum\Controllers;
 
 use Altum\Alerts;
-use Altum\Middlewares\Csrf;
 use Altum\Models\Domain;
-use Altum\Models\Model;
+
+defined('ALTUMCODE') || die();
 
 class AdminDomains extends Controller {
 
     public function index() {
 
         /* Prepare the filtering system */
-        $filters = (new \Altum\Filters(['is_enabled', 'user_id', 'type'], ['host'], ['datetime', 'host']));
-        $filters->set_default_order_by('domain_id', 'DESC');
+        $filters = (new \Altum\Filters(['is_enabled', 'user_id', 'type'], ['host'], ['domain_id', 'last_datetime', 'datetime', 'host']));
+        $filters->set_default_order_by($this->user->preferences->domains_default_order_by, $this->user->preferences->default_order_type ?? settings()->main->default_order_type);
+        $filters->set_default_results_per_page($this->user->preferences->default_results_per_page ?? settings()->main->default_results_per_page);
 
         /* Prepare the paginator */
         $total_rows = database()->query("SELECT COUNT(*) AS `total` FROM `domains` WHERE 1 = 1 {$filters->get_sql_where()}")->fetch_object()->total ?? 0;
@@ -30,7 +38,7 @@ class AdminDomains extends Controller {
         $domains = [];
         $domains_result = database()->query("
             SELECT
-                `domains`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`
+                `domains`.*, `users`.`name` AS `user_name`, `users`.`email` AS `user_email`, `users`.`avatar` AS `user_avatar`
             FROM
                 `domains`
             LEFT JOIN
@@ -46,8 +54,12 @@ class AdminDomains extends Controller {
             $domains[] = $row;
         }
 
+        /* Export handler */
+        process_export_csv($domains, 'include', ['domain_id', 'user_id', 'scheme', 'host', 'custom_index_url', 'custom_not_found_url', 'is_enabled', 'last_datetime', 'datetime'], sprintf(l('admin_domains.title')));
+        process_export_json($domains, 'include', ['domain_id', 'user_id', 'scheme', 'host', 'custom_index_url', 'custom_not_found_url', 'is_enabled', 'last_datetime', 'datetime'], sprintf(l('admin_domains.title')));
+
         /* Prepare the pagination view */
-        $pagination = (new \Altum\Views\View('partials/pagination', (array) $this))->run(['paginator' => $paginator]);
+        $pagination = (new \Altum\View('partials/admin_pagination', (array) $this))->run(['paginator' => $paginator]);
 
         /* Main View */
         $data = [
@@ -56,7 +68,7 @@ class AdminDomains extends Controller {
             'pagination' => $pagination
         ];
 
-        $view = new \Altum\Views\View('admin/domains/index', (array) $this);
+        $view = new \Altum\View('admin/domains/index', (array) $this);
 
         $this->add_view_content('content', $view->run($data));
 
@@ -75,15 +87,17 @@ class AdminDomains extends Controller {
             redirect('admin/domains');
         }
 
-        if(!isset($_POST['type']) || (isset($_POST['type']) && !in_array($_POST['type'], ['delete']))) {
+        if(!isset($_POST['type'])) {
             redirect('admin/domains');
         }
 
-        if(!Csrf::check()) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check()) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!Alerts::has_field_errors() && !Alerts::has_errors()) {
+
+            set_time_limit(0);
 
             switch($_POST['type']) {
                 case 'delete':
@@ -96,7 +110,7 @@ class AdminDomains extends Controller {
             }
 
             /* Set a nice success message */
-            Alerts::add_success(language()->admin_bulk_delete_modal->success_message);
+            Alerts::add_success(l('bulk_delete_modal.success_message'));
 
         }
 
@@ -109,8 +123,8 @@ class AdminDomains extends Controller {
 
         //ALTUMCODE:DEMO if(DEMO) Alerts::add_error('This command is blocked on the demo.');
 
-        if(!Csrf::check('global_token')) {
-            Alerts::add_error(language()->global->error_message->invalid_csrf_token);
+        if(!\Altum\Csrf::check('global_token')) {
+            Alerts::add_error(l('global.error_message.invalid_csrf_token'));
         }
 
         if(!$domain = db()->where('domain_id', $domain_id)->getOne('domains')) {
@@ -122,7 +136,7 @@ class AdminDomains extends Controller {
             (new Domain())->delete($domain->domain_id);
 
             /* Set a nice success message */
-            Alerts::add_success(sprintf(language()->global->success_message->delete1, '<strong>' . $domain->host . '</strong>'));
+            Alerts::add_success(sprintf(l('global.success_message.delete1'), '<strong>' . $domain->host . '</strong>'));
 
         }
 

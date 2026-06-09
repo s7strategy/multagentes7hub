@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -30,14 +30,16 @@ use YooKassa\Common\AbstractEnum;
 
 /**
  * Locale - Язык интерфейса, писем и смс, которые будет видеть или получать пользователь
- * |Код|Описание|
- * --- | ---
- * |ru_RU|Русский|
- * |en_US|English|
+ *
+ * Возможные значения:
+ * - `ru_RU` - Русский
+ * - `en_US` - English
  */
 class Locale extends AbstractEnum
 {
+    /** Русский */
     const RUSSIAN = 'ru_RU';
+    /** English */
     const ENGLISH = 'en_US';
 
     protected static $validValues = array(

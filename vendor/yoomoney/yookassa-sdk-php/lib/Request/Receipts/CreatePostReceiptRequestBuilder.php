@@ -1,9 +1,9 @@
 <?php
 
-/**
+/*
  * The MIT License
  *
- * Copyright (c) 2020 "YooMoney", NBСO LLC
+ * Copyright (c) 2025 "YooMoney", NBСO LLC
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,15 +26,18 @@
 
 namespace YooKassa\Request\Receipts;
 
-
+use YooKassa\Common\AbstractPaymentRequestBuilder;
 use YooKassa\Common\AbstractRequest;
 use YooKassa\Common\AbstractRequestBuilder;
 use YooKassa\Common\Exceptions\InvalidRequestException;
 use YooKassa\Model\AmountInterface;
 use YooKassa\Model\MonetaryAmount;
+use YooKassa\Model\Receipt\AdditionalUserProps;
+use YooKassa\Model\Receipt\IndustryDetails;
 use YooKassa\Model\ReceiptCustomer;
 use YooKassa\Model\ReceiptCustomerInterface;
 use YooKassa\Model\ReceiptItemInterface;
+use YooKassa\Model\ReceiptType;
 use YooKassa\Model\SettlementInterface;
 
 /**
@@ -170,6 +173,41 @@ class CreatePostReceiptRequestBuilder extends AbstractRequestBuilder
     }
 
     /**
+     * Устанавливает дополнительный реквизит пользователя
+     *
+     * @param AdditionalUserProps|array $value Дополнительный реквизит пользователя
+     * @return CreatePostReceiptRequestBuilder Инстанс билдера запросов
+     */
+    public function setAdditionalUserProps($value)
+    {
+        $this->currentObject->setAdditionalUserProps($value);
+        return $this;
+    }
+
+    /**
+     * Устанавливает отраслевой реквизит чека
+     *
+     * @param array|IndustryDetails[] $value Отраслевой реквизит чека
+    CreatePostReceiptRequestBuilder     */
+    public function setReceiptIndustryDetails($value)
+    {
+        $this->currentObject->setReceiptIndustryDetails($value);
+        return $this;
+    }
+
+    /**
+     * Устанавливает отраслевой реквизит чека
+     *
+     * @param array|IndustryDetails[] $value Отраслевой реквизит чека
+     * @return CreatePostReceiptRequestBuilder Инстанс билдера запросов
+     */
+    public function setReceiptOperationalDetails($value)
+    {
+        $this->currentObject->setReceiptOperationalDetails($value);
+        return $this;
+    }
+
+    /**
      * Устанавливает тип чека в онлайн-кассе
      *
      * @param string $value Тип чека в онлайн-кассе: приход "payment" или возврат "refund".
@@ -223,11 +261,27 @@ class CreatePostReceiptRequestBuilder extends AbstractRequestBuilder
      * Устанавливает Id объекта чека
      *
      * @param string $value Id объекта чека
+     * @param string|null $type Тип объекта чека
      * @return CreatePostReceiptRequestBuilder
      */
-    public function setObjectId($value)
+    public function setObjectId($value, $type = null)
     {
         $this->currentObject->setObjectId($value);
+        if (!empty($type)) {
+            $this->currentObject->setObjectType($type);
+        }
+        return $this;
+    }
+
+    /**
+     * Устанавливает тип объекта чека
+     *
+     * @param string $value Тип объекта чека
+     * @return CreatePostReceiptRequestBuilder
+     */
+    public function setObjectType($value)
+    {
+        $this->currentObject->setObjectType($value);
         return $this;
     }
 
@@ -246,12 +300,13 @@ class CreatePostReceiptRequestBuilder extends AbstractRequestBuilder
 
             if (!empty($options['payment_id'])) {
                 $this->setObjectId($options['payment_id']);
+                $this->setObjectType(ReceiptType::PAYMENT);
             } elseif (!empty($options['refund_id'])) {
                 $this->setObjectId($options['refund_id']);
+                $this->setObjectType(ReceiptType::REFUND);
             }
         }
 
         return parent::build($options);
     }
-
 }

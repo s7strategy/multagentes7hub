@@ -53,6 +53,9 @@ class Uploads {
     }
 
     public static function array_to_list_format($array) {
+        if(!is_array($array)) {
+            return '';
+        }
         return implode(', ', array_map(function($value) { return '.' . $value; }, $array));
     }
 

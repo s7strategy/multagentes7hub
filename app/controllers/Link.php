@@ -41,7 +41,7 @@ class Link extends Controller {
         $biolink_blocks = require APP_PATH . 'includes/biolink_blocks.php';
         $links_types = require APP_PATH . 'includes/links_types.php';
 
-        $this->link->settings = json_decode($this->link->settings ?? '');
+        $this->link->settings = \Altum\Link::get_safe_settings($this->link->settings);
         $this->link->pixels_ids = json_decode($this->link->pixels_ids ?? '[]');
         $this->link->email_reports = json_decode($this->link->email_reports ?? '[]');
 
@@ -75,14 +75,19 @@ class Link extends Controller {
 
                     /* Add the modals for creating the links inside the biolink */
                     foreach($biolink_blocks as $key => $value) {
-                        if(!settings()->links->available_biolink_blocks->{$key}) continue;
+                        if(!isset(settings()->links->available_biolink_blocks->{$key}) || !settings()->links->available_biolink_blocks->{$key}) continue;
 
                         $data = [
                             'link' => $this->link,
                             'biolink_blocks' => $biolink_blocks,
                         ];
 
-                        $view = new \Altum\View('link/settings/biolink_blocks/' . $key . '/' . $key . '_create_modal', (array) $this);
+                        $view_name = 'link/settings/biolink_blocks/' . $key . '/' . $key . '_create_modal';
+                        if(!file_exists(THEME_PATH . 'views/' . $view_name . '.php')) {
+                            continue;
+                        }
+
+                        $view = new \Altum\View($view_name, (array) $this);
 
                         \Altum\Event::add_content($view->run($data), 'modals');
                     }

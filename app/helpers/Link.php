@@ -719,4 +719,67 @@ class Link {
         return include_view($view_path, $data);
 
     }
+
+    public static function get_safe_settings($settings) {
+        $decoded = is_string($settings) ? json_decode($settings) : $settings;
+        if(!is_object($decoded)) {
+            $decoded = new \stdClass();
+        }
+
+        $defaults = [
+            'background_type' => 'preset',
+            'background' => 'zero',
+            'background_attachment' => 'scroll',
+            'background_blur' => 0,
+            'background_brightness' => 100,
+            'favicon' => null,
+            'font' => 'default',
+            'font_size' => 16,
+            'width' => 8,
+            'block_spacing' => 2,
+            'hover_animation' => 'smooth',
+            'verified_location' => 'top',
+            'display_branding' => true,
+            'text_color' => '#ffffff',
+            'password' => null,
+            'sensitive_content' => false,
+            'pwa_is_enabled' => false,
+            'pwa_display_install_bar' => false,
+            'pwa_display_install_bar_delay' => 3,
+            'pwa_theme_color' => '#000000',
+            'pwa_icon' => null,
+            'share_is_enabled' => true,
+            'scroll_buttons_is_enabled' => true,
+        ];
+
+        foreach($defaults as $key => $val) {
+            if(!isset($decoded->{$key})) {
+                $decoded->{$key} = $val;
+            }
+        }
+
+        if(!isset($decoded->branding) || !is_object($decoded->branding)) {
+            $decoded->branding = new \stdClass();
+        }
+        if(!isset($decoded->branding->name)) $decoded->branding->name = '';
+        if(!isset($decoded->branding->url)) $decoded->branding->url = '';
+
+        if(!isset($decoded->seo) || !is_object($decoded->seo)) {
+            $decoded->seo = new \stdClass();
+        }
+        if(!isset($decoded->seo->block)) $decoded->seo->block = false;
+        if(!isset($decoded->seo->title)) $decoded->seo->title = '';
+        if(!isset($decoded->seo->meta_description)) $decoded->seo->meta_description = '';
+        if(!isset($decoded->seo->meta_keywords)) $decoded->seo->meta_keywords = '';
+        if(!isset($decoded->seo->image)) $decoded->seo->image = '';
+
+        if(!isset($decoded->utm) || !is_object($decoded->utm)) {
+            $decoded->utm = new \stdClass();
+        }
+        if(!isset($decoded->utm->source)) $decoded->utm->source = '';
+        if(!isset($decoded->utm->medium)) $decoded->utm->medium = '';
+
+        return $decoded;
+    }
 }
+

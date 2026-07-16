@@ -877,7 +877,12 @@
                                 </div>
 
                                 <div class="collapse mt-3 <?= isset($_GET['biolink_block_id']) && $_GET['biolink_block_id'] == $row->biolink_block_id ? 'show' : null ?>" id="biolink_block_expanded_content_<?= $row->biolink_block_id ?>" data-link-type="<?= $row->type ?>" data-parent="#biolink_blocks">
-                                    <?php require THEME_PATH . 'views/link/settings/biolink_blocks/' . $row->type . '/' . $row->type . '_update_form.php' ?>
+                                    <?php
+                                    $update_form_path = THEME_PATH . 'views/link/settings/biolink_blocks/' . $row->type . '/' . $row->type . '_update_form.php';
+                                    if(file_exists($update_form_path)) {
+                                        require $update_form_path;
+                                    }
+                                    ?>
                                 </div>
                             </div>
                         </div>

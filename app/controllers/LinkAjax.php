@@ -1123,7 +1123,7 @@ class LinkAjax extends Controller {
         $splash_pages = (new \Altum\Models\SplashPages())->get_splash_pages_by_user_id($this->user->user_id);
         $_POST['splash_page_id'] = !empty($_POST['splash_page_id']) && array_key_exists($_POST['splash_page_id'], $splash_pages) ? (int) $_POST['splash_page_id'] : null;
 
-        $link->settings = json_decode($link->settings ?? '');
+        $link->settings = \Altum\Link::get_safe_settings($link->settings);
 
         /* Get available themes */
         $biolinks_themes = (new BiolinksThemes())->get_biolinks_themes();

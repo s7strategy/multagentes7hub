@@ -103,7 +103,7 @@ class Link extends Controller {
 
         /* Parse the settings */
         $this->link->additional = json_decode($this->link->additional ?? '');
-        $this->link->settings = json_decode($this->link->settings ?? '');
+        $this->link->settings = \Altum\Link::get_safe_settings($this->link->settings);
         $this->link->pixels_ids = json_decode($this->link->pixels_ids ?? '[]');
 
         /* Determine the actual full url */

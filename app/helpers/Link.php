@@ -726,6 +726,15 @@ class Link {
             $decoded = new \stdClass();
         }
 
+        // Convert old background gradient format to new top-level format
+        if(isset($decoded->background_type) && $decoded->background_type == 'gradient') {
+            if(is_object($decoded->background) && isset($decoded->background->color_one)) {
+                $decoded->background_color_one = $decoded->background->color_one;
+                $decoded->background_color_two = $decoded->background->color_two;
+                $decoded->background = '';
+            }
+        }
+
         $defaults = [
             'background_type' => 'preset',
             'background' => 'zero',
